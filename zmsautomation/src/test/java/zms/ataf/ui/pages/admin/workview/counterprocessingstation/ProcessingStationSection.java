@@ -188,6 +188,30 @@ public class ProcessingStationSection extends CounterProcessingStationPage {
         clickQueueCallLinkWhenReady(queueCallLinkByName(name));
     }
 
+    public boolean calledCustomerPanelVisible() {
+        for (WebElement button : DRIVER.findElements(By.cssSelector("button.client-called_button-abort"))) {
+            try {
+                if (button.isDisplayed()) {
+                    return true;
+                }
+            } catch (StaleElementReferenceException ignored) {
+                // The no-show click replaced the panel.
+            }
+        }
+        return false;
+    }
+
+    public void waitUntilCalledCustomerPanelClosed() {
+        new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME))
+                .ignoring(StaleElementReferenceException.class)
+                .withMessage("Called-customer panel stayed open after Nein, nicht erschienen.")
+                .until(driver -> !calledCustomerPanelVisible());
+    }
+
+    public boolean isCustomerCallLinkVisible(String name) {
+        return queueCallLinkDisplayed(name);
+    }
+
     /** After the no-show lockout ends, the bold lockout text is replaced by the call link. */
     public void waitUntilCustomerCallLinkVisible(String name) {
         long[] lastReload = {System.currentTimeMillis()};
@@ -208,7 +232,12 @@ public class ProcessingStationSection extends CounterProcessingStationPage {
             if (queueLoaderVisible(driver) && !due) {
                 return false;
             }
-            if (due && (queueLoaderVisible(driver) || noShowSentenceShown(driver, name))) {
+            // The called-customer panel is the no-show that never left the screen. Reloading
+            // is not enough on its own; the step confirms Nein, nicht erschienen first.
+            if (due
+                    && (queueLoaderVisible(driver)
+                            || noShowSentenceShown(driver, name)
+                            || calledCustomerPanelVisible())) {
                 reloads[0]++;
                 lastReload[0] = now;
                 ScenarioLogManager.getLogger()

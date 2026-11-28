@@ -2125,9 +2125,25 @@ public class AdminSteps {
     @When("the no-show lockout for {string} has passed.")
     public void theNoShowLockoutHasPassed(String familyName) {
         String name = TestDataHelper.transformTestData(familyName);
-        COUNTER_PROCESSING_STATION_PAGE.waitUntilCustomerIsBackInQueue(name);
-        endNoShowLockout(name);
-        COUNTER_PROCESSING_STATION_PAGE.reloadWorkstationPage();
+        // A reload can restore the called-customer panel, which has no queue link. Confirm the
+        // no-show, clear the lockout that click starts, then load the workstation again.
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            if (PROCESSING_STATION_SECTION.calledCustomerPanelVisible()) {
+                ScenarioLogManager.getLogger()
+                        .warn(
+                                "Called-customer panel still open for \"{}\" (attempt {}); confirming the no-show",
+                                name,
+                                attempt);
+                PROCESSING_STATION_SECTION.clickOnNoCustomerDidNotAppear();
+                PROCESSING_STATION_SECTION.waitUntilCalledCustomerPanelClosed();
+            }
+            COUNTER_PROCESSING_STATION_PAGE.waitUntilCustomerIsBackInQueue(name);
+            endNoShowLockout(name);
+            COUNTER_PROCESSING_STATION_PAGE.reloadWorkstationPage();
+            if (PROCESSING_STATION_SECTION.isCustomerCallLinkVisible(name)) {
+                return;
+            }
+        }
         PROCESSING_STATION_SECTION.waitUntilCustomerCallLinkVisible(name);
     }
 
