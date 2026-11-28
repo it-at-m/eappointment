@@ -584,6 +584,52 @@ public final class ContactStep {
         CitizenViewWaits.waitWithThreeWindows(() -> shadow.shadowDomContainsText("Sie sind angemeldet"), "Logged-in callout");
         Assert.assertTrue(shadow.shadowDomContainsText("Sie sind angemeldet."), "Expected 'Sie sind angemeldet.'.");
     }
+
+    /**
+     * A reschedule hop can drop Bürger-Login before {@code Termin verschieben}. Confirming then
+     * books the replacement without the account, and Meine Termine keeps only the other appointment
+     * (ZMSKVR-1576). Guest rebooking never set {@code lastCitizenLoginUsername}, so it stays logged out.
+     */
+    public void ensureLoggedInBeforeRebookingConfirm() {
+        context.set();
+        String username = context.lastCitizenLoginUsername;
+        if (username == null || username.isBlank()) {
+            return;
+        }
+        if (rebookingSummaryStillLoggedIn()) {
+            return;
+        }
+        if (!shadow.shadowDomContainsText("Anmelden")) {
+            return;
+        }
+        ScenarioLogManager.getLogger()
+                .warn(
+                        "zmscitizenview: rebooking summary shows Anmelden; logging in again before Termin verschieben");
+        try {
+            if (!clickInAppBuergerLoginAnmelden()) {
+                shadow.waitForAndClickButtonContaining("Anmelden", defaultWaitSeconds);
+            }
+            WebDriverWait wait = new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds));
+            wait.until(d -> rebookingSummaryStillLoggedIn() || !d.findElements(By.id("username")).isEmpty());
+            if (!DriverUtil.getDriver().findElements(By.id("username")).isEmpty()) {
+                String password =
+                        TestPropertiesHelper.getPropertyAsString("citizenUserPassword", true, "vorschau");
+                completeKeycloakLoginForm(AccountCheckout.assignCitizenLogin(username), password);
+            }
+            CitizenViewWaits.waitWithThreeWindows(
+                    () -> rebookingSummaryStillLoggedIn()
+                            || shadow.shadowDomContainsText("Termin verschieben"),
+                    "rebooking summary after re-login");
+        } catch (Exception e) {
+            ScenarioLogManager.getLogger().warn("zmscitizenview: rebooking re-login failed", e);
+        }
+    }
+
+    /** Header session, not the Kontakt sentence. Mein Bereich can be absent while Anmelden is showing. */
+    private boolean rebookingSummaryStillLoggedIn() {
+        return shadow.shadowDomContainsText("Mein Bereich")
+                || shadow.shadowDomContainsText("Sie sind angemeldet.");
+    }
     public void cancelBuergerLoginOnKeycloakForm() throws Exception {
         context.set();
         String citizenUrl = DriverUtil.getDriver().getCurrentUrl();

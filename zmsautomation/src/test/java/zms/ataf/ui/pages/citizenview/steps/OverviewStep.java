@@ -1074,6 +1074,9 @@ public final class OverviewStep {
             if (shadow.shadowDomContainsText(CONFIRMATION_SUCCESS_HEADING)) {
                 break;
             }
+            // Session can die on the way back from the slot grid. Confirming while Anmelden
+            // is showing stores the new appointment off the Bürger account.
+            page.ensureLoggedInBeforeRebookingConfirm();
             if (shadow.visibleButtonContaining(RESCHEDULE_APPOINTMENT_BUTTON)
                     || shadow.shadowDomContainsText(RESCHEDULE_APPOINTMENT_BUTTON)) {
                 shadow.waitForAndClickButtonContaining(RESCHEDULE_APPOINTMENT_BUTTON, defaultWaitSeconds);
