@@ -1,6 +1,10 @@
 package zms.ataf.ui.pages.citizenview.steps;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
@@ -1371,8 +1375,9 @@ public final class TimeSlotStep {
 
     /**
      * Several locations show only the current hour. Switching back to the calendar reloads that hour
-     * to the earliest one, so a slot picked after Später in the list is not in the DOM until Später
-     * is opened again.
+     * to the earliest one, and paging only forward walks past the marked time to the end of the day.
+     * The slot id is {@code provider-…-timeslot-<unix>}; page toward that Berlin hour and wait until
+     * the hour label actually changes before looking for the id again.
      */
     private void revealMarkedTimeslot() {
         String slotId = slotState.markedTimeslotId;
@@ -1381,8 +1386,8 @@ public final class TimeSlotStep {
         }
         long deadline = System.currentTimeMillis() + Math.max(defaultWaitSeconds, 45) * 1000L;
         int pages = 0;
-        int missedClicks = 0;
-        while (System.currentTimeMillis() < deadline && pages < 12) {
+        boolean loggedWaiting = false;
+        while (System.currentTimeMillis() < deadline && pages < 16) {
             if (timeslotStyle(slotId).path("found").asBoolean()) {
                 return;
             }
@@ -1390,17 +1395,88 @@ public final class TimeSlotStep {
                 CitizenViewWaits.sleepQuiet(400L);
                 continue;
             }
-            if (!clickCitizenViewLaterOnceIfAvailable()) {
-                missedClicks++;
-                if (missedClicks >= 3) {
-                    return;
+            Integer targetHour = markedSlotHour(slotId);
+            Integer visibleHour = visibleCalendarHour();
+            if (targetHour != null && visibleHour != null && visibleHour.equals(targetHour)) {
+                if (!loggedWaiting) {
+                    ScenarioLogManager.getLogger()
+                            .warn(
+                                    "zmscitizenview: marked timeslot {} belongs to hour {} but is not in the DOM yet",
+                                    slotId,
+                                    targetHour);
+                    loggedWaiting = true;
                 }
-                CitizenViewWaits.sleepQuiet(500L);
+                CitizenViewWaits.sleepQuiet(400L);
                 continue;
             }
-            missedClicks = 0;
+            if (!pageOnceTowardMarkedTimeslot(slotId)) {
+                return;
+            }
             pages++;
+        }
+    }
+
+    /** One Früher or Später, chosen so the open hour moves toward the marked slot. */
+    private boolean pageOnceTowardMarkedTimeslot(String slotId) {
+        Integer targetHour = markedSlotHour(slotId);
+        Integer visibleHour = visibleCalendarHour();
+        if (targetHour != null && visibleHour != null && !visibleHour.equals(targetHour)) {
+            String before = hourLabelOrEmpty(calendarSnapshot());
+            boolean later = visibleHour < targetHour;
+            boolean clicked = later ? clickCitizenViewLaterOnceIfAvailable() : clickOpenListEarlierOnce();
+            if (!clicked) {
+                ScenarioLogManager.getLogger()
+                        .warn(
+                                "zmscitizenview: cannot page {} from {} toward hour {}",
+                                later ? "Später" : "Früher",
+                                before,
+                                targetHour);
+                return false;
+            }
+            ScenarioLogManager.getLogger()
+                    .warn(
+                            "zmscitizenview: marked hour is {}; open hour is {}; clicked {}",
+                            targetHour,
+                            before,
+                            later ? "Später" : "Früher");
+            waitForHourLabelChange(before);
+            return true;
+        }
+        if (clickCitizenViewLaterOnceIfAvailable()) {
             CitizenViewWaits.sleepQuiet(500L);
+            return true;
+        }
+        return clickOpenListEarlierOnce();
+    }
+
+    private static Integer markedSlotHour(String slotId) {
+        if (slotId == null || slotId.isEmpty()) {
+            return null;
+        }
+        Matcher matcher = Pattern.compile("timeslot-(\\d+)").matcher(slotId);
+        if (!matcher.find()) {
+            return null;
+        }
+        long epochSeconds = Long.parseLong(matcher.group(1));
+        return Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.of("Europe/Berlin")).getHour();
+    }
+
+    private Integer visibleCalendarHour() {
+        Matcher matcher = Pattern.compile("^(\\d{1,2}):00-").matcher(hourLabelOrEmpty(calendarSnapshot()));
+        if (!matcher.find()) {
+            return null;
+        }
+        return Integer.parseInt(matcher.group(1));
+    }
+
+    private void waitForHourLabelChange(String before) {
+        long deadline = System.currentTimeMillis() + 8_000L;
+        while (System.currentTimeMillis() < deadline) {
+            String now = hourLabelOrEmpty(calendarSnapshot());
+            if (!now.isEmpty() && !now.equals(before)) {
+                return;
+            }
+            CitizenViewWaits.sleepQuiet(200L);
         }
     }
 
@@ -1422,8 +1498,8 @@ public final class TimeSlotStep {
                 slotId);
     }
 
-    /** One Früher in the open list hour, when Später has already moved past the marked slot. */
-    private void clickOpenListEarlierOnce() {
+    /** One Früher in the open list hour, or on the calendar when the list is closed. */
+    private boolean clickOpenListEarlierOnce() {
         JsonNode earlier = json.citizenJson(
                 "(function(){var open=cssAll('#listViewAccordion section.m-accordion__section-content.show')[0];"
                         + "var btn=findButton(open||document.body,'Früher');if(!btn||isDisabled(btn))return {clicked:false};"
@@ -1432,7 +1508,9 @@ public final class TimeSlotStep {
         if (earlier.path("clicked").asBoolean()) {
             ScenarioLogManager.getLogger()
                     .warn("zmscitizenview: marked timeslot not in the open hour; clicked Früher");
+            return true;
         }
+        return false;
     }
 
     public void assertMarkedTimeslotIsWhiteOnBlue() {
@@ -1454,8 +1532,8 @@ public final class TimeSlotStep {
                         nudges[0]++;
                         if (node.path("found").asBoolean()) {
                             reclickMarkedTimeslot();
-                        } else if (!clickCitizenViewLaterOnceIfAvailable()) {
-                            clickOpenListEarlierOnce();
+                        } else {
+                            pageOnceTowardMarkedTimeslot(slotState.markedTimeslotId);
                         }
                     }
                     return null;
