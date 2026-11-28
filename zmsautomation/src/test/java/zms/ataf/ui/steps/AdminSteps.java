@@ -2128,13 +2128,12 @@ public class AdminSteps {
         // A reload can restore the called-customer panel, which has no queue link. Confirm the
         // no-show, clear the lockout that click starts, then load the workstation again.
         for (int attempt = 1; attempt <= 2; attempt++) {
-            if (PROCESSING_STATION_SECTION.calledCustomerPanelVisible()) {
+            if (PROCESSING_STATION_SECTION.dismissCalledCustomerPanelIfOpen()) {
                 ScenarioLogManager.getLogger()
                         .warn(
                                 "Called-customer panel still open for \"{}\" (attempt {}); confirming the no-show",
                                 name,
                                 attempt);
-                PROCESSING_STATION_SECTION.clickOnNoCustomerDidNotAppear();
                 PROCESSING_STATION_SECTION.waitUntilCalledCustomerPanelClosed();
             }
             COUNTER_PROCESSING_STATION_PAGE.waitUntilCustomerIsBackInQueue(name);

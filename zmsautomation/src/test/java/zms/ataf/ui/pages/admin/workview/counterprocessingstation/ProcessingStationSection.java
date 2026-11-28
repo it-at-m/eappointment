@@ -189,16 +189,38 @@ public class ProcessingStationSection extends CounterProcessingStationPage {
     }
 
     public boolean calledCustomerPanelVisible() {
+        return displayedNoShowButton() != null;
+    }
+
+    /**
+     * The abort control's label sits in a child node, so an XPath {@code text()} match never sees
+     * "Nein, nicht erschienen". Any displayed {@code client-called_button-abort} is also too wide.
+     */
+    private WebElement displayedNoShowButton() {
         for (WebElement button : DRIVER.findElements(By.cssSelector("button.client-called_button-abort"))) {
             try {
-                if (button.isDisplayed()) {
-                    return true;
+                if (!button.isDisplayed()) {
+                    continue;
+                }
+                String text = button.getText().replace('\u00a0', ' ').replaceAll("\\s+", " ").trim();
+                if (text.contains("nicht erschienen")) {
+                    return button;
                 }
             } catch (StaleElementReferenceException ignored) {
                 // The no-show click replaced the panel.
             }
         }
-        return false;
+        return null;
+    }
+
+    /** Clicks the open no-show button when it is already on screen. Does not wait for it to appear. */
+    public boolean dismissCalledCustomerPanelIfOpen() {
+        WebElement button = displayedNoShowButton();
+        if (button == null) {
+            return false;
+        }
+        ((JavascriptExecutor) DRIVER).executeScript("arguments[0].click();", button);
+        return true;
     }
 
     public void waitUntilCalledCustomerPanelClosed() {
