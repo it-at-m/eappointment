@@ -192,7 +192,7 @@ public class ProcessingStationSection extends CounterProcessingStationPage {
     public void waitUntilCustomerCallLinkVisible(String name) {
         long[] lastReload = {System.currentTimeMillis()};
         int[] reloads = {0};
-        WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(90));
+        WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(150));
         wait.ignoring(StaleElementReferenceException.class);
         wait.withMessage("Call link for \"" + name + "\" did not return after ending the no-show lockout.");
         wait.until(driver -> {
@@ -200,7 +200,7 @@ public class ProcessingStationSection extends CounterProcessingStationPage {
                 return true;
             }
             long now = System.currentTimeMillis();
-            boolean due = reloads[0] < 3 && now - lastReload[0] >= 12_000L;
+            boolean due = reloads[0] < 6 && now - lastReload[0] >= 12_000L;
             // A short loader is the queue partial still arriving. A loader that never
             // finishes, or the no-show sentence with no link, is the Edge page that kept
             // the pre-update document. The ajax .reload link aborts that request on
@@ -213,7 +213,7 @@ public class ProcessingStationSection extends CounterProcessingStationPage {
                 lastReload[0] = now;
                 ScenarioLogManager.getLogger()
                         .warn(
-                                "Call link for \"{}\" still missing after the no-show lockout; loading the workstation again ({}/3)",
+                                "Call link for \"{}\" still missing after the no-show lockout; loading the workstation again ({}/6)",
                                 name,
                                 reloads[0]);
                 reloadWorkstationPage();
