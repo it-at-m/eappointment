@@ -605,6 +605,7 @@ public final class ContactStep {
         ScenarioLogManager.getLogger()
                 .warn(
                         "zmscitizenview: rebooking summary shows Anmelden; logging in again before Termin verschieben");
+        String summaryUrl = DriverUtil.getDriver().getCurrentUrl();
         try {
             if (!clickInAppBuergerLoginAnmelden()) {
                 shadow.waitForAndClickButtonContaining("Anmelden", defaultWaitSeconds);
@@ -622,6 +623,30 @@ public final class ContactStep {
                     "rebooking summary after re-login");
         } catch (Exception e) {
             ScenarioLogManager.getLogger().warn("zmscitizenview: rebooking re-login failed", e);
+        }
+        // Keycloak returns to Mein Bereich on a different route. Termin verschieben is still
+        // on the summary we left.
+        returnToRebookingSummary(summaryUrl);
+    }
+
+    private void returnToRebookingSummary(String summaryUrl) {
+        if (shadow.shadowDomContainsText("Termin verschieben")
+                || shadow.shadowDomContainsText("Ihr Termin wurde gebucht.")) {
+            return;
+        }
+        if (summaryUrl == null || summaryUrl.isBlank()) {
+            return;
+        }
+        ScenarioLogManager.getLogger()
+                .warn("zmscitizenview: re-login left the rebooking summary; opening it again {}", summaryUrl);
+        DriverUtil.getDriver().navigate().to(summaryUrl);
+        try {
+            CitizenViewWaits.waitWithThreeWindows(
+                    () -> shadow.shadowDomContainsText("Termin verschieben")
+                            || shadow.shadowDomContainsText("Ihr Termin wurde gebucht."),
+                    "Termin verschieben after re-login");
+        } catch (Exception e) {
+            ScenarioLogManager.getLogger().warn("zmscitizenview: rebooking summary did not return", e);
         }
     }
 
