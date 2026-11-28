@@ -1,10 +1,10 @@
 {
   "branch": "next",
   "branchSlug": "next",
-  "runId": "46169284338",
-  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
-  "runStartedAt": "2026-11-28T17:12:56Z",
-  "publishedAt": "2026-11-28T17:23:17.055Z",
+  "runId": "46170459149",
+  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46170459149",
+  "runStartedAt": "2026-11-28T17:26:09Z",
+  "publishedAt": "2026-11-28T17:36:00.081Z",
   "features": {
     "feature-rest-zmsapi-zmskvr-1328": {
       "status": "passed",
@@ -2995,36 +2995,36 @@
       "runStartedAt": "2026-11-28T15:50:45Z"
     },
     "feature-ui-zmsadmin-queue-zmskvr-1633-zmskvr-1397-resume-waiting-time": {
-      "status": "failed",
+      "status": "passed",
       "shard": "custom",
       "browser": "chrome",
       "browsers": {
         "chrome": {
-          "status": "failed",
+          "status": "passed",
           "shard": "custom",
-          "runId": "46169284338",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
-          "runStartedAt": "2026-11-28T17:12:56Z"
+          "runId": "46170459149",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46170459149",
+          "runStartedAt": "2026-11-28T17:26:09Z"
         },
         "edge": {
-          "status": "failed",
+          "status": "passed",
           "shard": "custom",
-          "runId": "46169284338",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
-          "runStartedAt": "2026-11-28T17:12:56Z"
+          "runId": "46170459149",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46170459149",
+          "runStartedAt": "2026-11-28T17:26:09Z"
         },
         "firefox": {
-          "status": "failed",
+          "status": "passed",
           "shard": "custom",
-          "runId": "46169284338",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
-          "runStartedAt": "2026-11-28T17:12:56Z"
+          "runId": "46170459149",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46170459149",
+          "runStartedAt": "2026-11-28T17:26:09Z"
         }
       },
       "rel": "ui/zmsadmin/queue/zmskvr-1633_zmskvr-1397_resume_waiting_time.feature",
-      "runId": "46169284338",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
-      "runStartedAt": "2026-11-28T17:12:56Z"
+      "runId": "46170459149",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46170459149",
+      "runStartedAt": "2026-11-28T17:26:09Z"
     },
     "feature-ui-zmsadmin-roles-zmskvr-1580-zmskvr-1349-status-access": {
       "status": "passed",
