@@ -862,18 +862,109 @@ public final class TimeSlotStep {
     }
 
     public void assertOpenListGroupsByHour() {
+        // Hour groups need more than 18 appointments on that day. A late clock leaves
+        // today under that threshold (leftover evening slots, or Vormittag only), and
+        // the list always opens the first date. Walk later dates, loading more when
+        // the visible ones are all short, until the open date groups by hour.
+        for (int move = 0; move < 16; move++) {
+            JsonNode snap = waitForOpenListLabels(move == 0 ? 15 : 12);
+            if (hasHourRange(snap)) {
+                assertHourLabels(snap);
+                slotState.listHourLabel = firstHourLabel(snap);
+                ScenarioLogManager.getLogger()
+                        .info("zmscitizenview: list groups by hour after {} date move(s)", move);
+                return;
+            }
+            if (openFollowingListDate()) {
+                ScenarioLogManager.getLogger()
+                        .info(
+                                "zmscitizenview: open list has no hour groups; opened the next date (move {})",
+                                move + 1);
+                continue;
+            }
+            if (loadMoreListDatesQuietly()) {
+                ScenarioLogManager.getLogger()
+                        .info(
+                                "zmscitizenview: no later list date in view; loaded more dates (move {})",
+                                move + 1);
+                continue;
+            }
+            break;
+        }
         JsonNode state = new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
                 .until(d -> {
                     JsonNode node = listSnapshot();
-                    for (JsonNode label : node.path("timeLabels")) {
-                        if (label.asText().matches("\\d{1,2}:00-\\d{1,2}:59")) {
-                            return node;
-                        }
-                    }
-                    return null;
+                    return hasHourRange(node) ? node : null;
                 });
         assertHourLabels(state);
         slotState.listHourLabel = firstHourLabel(state);
+    }
+
+    /** The open accordion has rendered its time labels, or the last snapshot if none arrived. */
+    private JsonNode waitForOpenListLabels(int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        JsonNode last = listSnapshot();
+        while (System.currentTimeMillis() < deadline) {
+            last = listSnapshot();
+            if (last.path("timeLabels").size() > 0) {
+                return last;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        return last;
+    }
+
+    private static boolean hasHourRange(JsonNode node) {
+        if (node == null) {
+            return false;
+        }
+        for (JsonNode label : node.path("timeLabels")) {
+            if (label.asText().matches("\\d{1,2}:00-\\d{1,2}:59")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Opens the date after the one that is open. The first collapsed date would be an earlier short day. */
+    private boolean openFollowingListDate() {
+        JsonNode clicked = json.citizenJson(
+                "(function(){var headers=cssAll('#listViewAccordion h4.m-accordion__section-header');"
+                        + "var openIdx=-1;"
+                        + "for(var i=0;i<headers.length;i++){var b=headers[i].querySelector('button');"
+                        + "if(b&&b.getAttribute('aria-expanded')==='true')openIdx=i;}"
+                        + "var next=headers[openIdx+1];if(!next)return {clicked:false,len:headers.length};"
+                        + "var b=next.querySelector('button');if(!b)return {clicked:false};"
+                        + "b.scrollIntoView({block:'center'});b.click();"
+                        + "return {clicked:true,targetLabel:textOf(b)};})()");
+        if (!clicked.path("clicked").asBoolean()) {
+            return false;
+        }
+        String target = clicked.path("targetLabel").asText("");
+        long deadline = System.currentTimeMillis() + 12_000L;
+        while (System.currentTimeMillis() < deadline) {
+            JsonNode snap = listSnapshot();
+            if (target.equals(expandedListHeading(snap)) && snap.path("timeLabels").size() > 0) {
+                return true;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        return true;
+    }
+
+    private boolean loadMoreListDatesQuietly() {
+        JsonNode before = listSnapshot();
+        int beforeCount = before.path("count").asInt();
+        if (beforeCount < 1 || !shadow.clickButtonContaining("Mehr laden")) {
+            return false;
+        }
+        try {
+            new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(20))
+                    .until(d -> listSnapshot().path("count").asInt() > beforeCount);
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public void assertCalendarGroupsByHour() {
@@ -1224,7 +1315,10 @@ public final class TimeSlotStep {
     public void loadMoreListDates() {
         JsonNode before = waitForListAccordionCount(slotState.listAccordionCount);
         int beforeCount = before.path("count").asInt();
-        slotState.openListHeading = before.path("labels").get(0).asText();
+        String firstHeading = before.path("labels").get(0).asText();
+        String openHeading = expandedListHeading(before);
+        Assert.assertFalse(openHeading.isEmpty(), "Mehr laden needs an open date: " + before);
+        slotState.openListHeading = openHeading;
         Assert.assertTrue(shadow.clickButtonContaining("Mehr laden"), "Could not click Mehr laden");
         JsonNode after = waitForListToGrow(beforeCount);
         int count = after.path("count").asInt();
@@ -1235,9 +1329,18 @@ public final class TimeSlotStep {
         Assert.assertTrue(
                 count > beforeCount && count <= allowed,
                 "Mehr laden adds at most three dates once five are shown: " + after);
-        Assert.assertEquals(after.path("labels").get(0).asText(), slotState.openListHeading, "Mehr laden keeps the open date");
-        Assert.assertEquals(after.path("expanded").get(0).asText(), "true", "The open date stays open after Mehr laden");
+        Assert.assertEquals(after.path("labels").get(0).asText(), firstHeading, "Mehr laden keeps the first date");
+        Assert.assertEquals(expandedListHeading(after), openHeading, "Mehr laden keeps the open date");
         slotState.listAccordionCount = count;
+    }
+
+    private static String expandedListHeading(JsonNode state) {
+        for (int i = 0; i < state.path("labels").size(); i++) {
+            if ("true".equals(state.path("expanded").get(i).asText())) {
+                return state.path("labels").get(i).asText();
+            }
+        }
+        return "";
     }
 
     public void openTheNextListDate() {
