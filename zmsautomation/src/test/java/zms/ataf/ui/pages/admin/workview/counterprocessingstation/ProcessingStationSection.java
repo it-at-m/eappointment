@@ -7,8 +7,10 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.ElementClickInterceptedException;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.ExpectedCondition;
@@ -186,22 +188,129 @@ public class ProcessingStationSection extends CounterProcessingStationPage {
         clickQueueCallLinkWhenReady(queueCallLinkByName(name));
     }
 
+    public boolean calledCustomerPanelVisible() {
+        return displayedNoShowButton() != null;
+    }
+
+    /**
+     * The abort control's label sits in a child node, so an XPath {@code text()} match never sees
+     * "Nein, nicht erschienen". Any displayed {@code client-called_button-abort} is also too wide.
+     */
+    private WebElement displayedNoShowButton() {
+        for (WebElement button : DRIVER.findElements(By.cssSelector("button.client-called_button-abort"))) {
+            try {
+                if (!button.isDisplayed()) {
+                    continue;
+                }
+                String text = button.getText().replace('\u00a0', ' ').replaceAll("\\s+", " ").trim();
+                if (text.contains("nicht erschienen")) {
+                    return button;
+                }
+            } catch (StaleElementReferenceException ignored) {
+                // The no-show click replaced the panel.
+            }
+        }
+        return null;
+    }
+
+    /** Clicks the open no-show button when it is already on screen. Does not wait for it to appear. */
+    public boolean dismissCalledCustomerPanelIfOpen() {
+        WebElement button = displayedNoShowButton();
+        if (button == null) {
+            return false;
+        }
+        ((JavascriptExecutor) DRIVER).executeScript("arguments[0].click();", button);
+        return true;
+    }
+
+    public void waitUntilCalledCustomerPanelClosed() {
+        new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME))
+                .ignoring(StaleElementReferenceException.class)
+                .withMessage("Called-customer panel stayed open after Nein, nicht erschienen.")
+                .until(driver -> !calledCustomerPanelVisible());
+    }
+
+    public boolean isCustomerCallLinkVisible(String name) {
+        return queueCallLinkDisplayed(name);
+    }
+
     /** After the no-show lockout ends, the bold lockout text is replaced by the call link. */
     public void waitUntilCustomerCallLinkVisible(String name) {
-        WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(90));
+        long[] lastReload = {System.currentTimeMillis()};
+        int[] reloads = {0};
+        WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(150));
         wait.ignoring(StaleElementReferenceException.class);
         wait.withMessage("Call link for \"" + name + "\" did not return after ending the no-show lockout.");
-        wait.until(driver -> queueCallLinkDisplayed(name));
+        wait.until(driver -> {
+            if (queueCallLinkDisplayed(name)) {
+                return true;
+            }
+            long now = System.currentTimeMillis();
+            boolean due = reloads[0] < 6 && now - lastReload[0] >= 12_000L;
+            // A short loader is the queue partial still arriving. A loader that never
+            // finishes, or the no-show sentence with no link, is the Edge page that kept
+            // the pre-update document. The ajax .reload link aborts that request on
+            // Firefox, so this is a full navigation (ZMSKVR-1633).
+            if (queueLoaderVisible(driver) && !due) {
+                return false;
+            }
+            // The called-customer panel is the no-show that never left the screen. Reloading
+            // is not enough on its own; the step confirms Nein, nicht erschienen first.
+            if (due
+                    && (queueLoaderVisible(driver)
+                            || noShowSentenceShown(driver, name)
+                            || calledCustomerPanelVisible())) {
+                reloads[0]++;
+                lastReload[0] = now;
+                ScenarioLogManager.getLogger()
+                        .warn(
+                                "Call link for \"{}\" still missing after the no-show lockout; loading the workstation again ({}/6)",
+                                name,
+                                reloads[0]);
+                reloadWorkstationPage();
+            }
+            return queueCallLinkDisplayed(name);
+        });
     }
 
     private boolean queueCallLinkDisplayed(String name) {
         for (WebElement link : DRIVER.findElements(queueCallLinkByName(name))) {
             try {
+                ((JavascriptExecutor) DRIVER)
+                        .executeScript(
+                                "arguments[0].scrollIntoView({block:'center',inline:'nearest'});", link);
                 if (link.isDisplayed()) {
                     return true;
                 }
             } catch (StaleElementReferenceException ignored) {
                 // The reload replaced the row.
+            }
+        }
+        return false;
+    }
+
+    private static boolean queueLoaderVisible(WebDriver driver) {
+        for (WebElement loader : driver.findElements(By.cssSelector("div.loader"))) {
+            try {
+                if (loader.isDisplayed()) {
+                    return true;
+                }
+            } catch (StaleElementReferenceException ignored) {
+                // The queue partial replaced the loader.
+            }
+        }
+        return false;
+    }
+
+    private static boolean noShowSentenceShown(WebDriver driver, String name) {
+        for (WebElement table : driver.findElements(By.id("table-queued-appointments"))) {
+            try {
+                String text = table.getText();
+                if (text.contains(name) && text.contains("nicht anwesend")) {
+                    return true;
+                }
+            } catch (StaleElementReferenceException ignored) {
+                // The queue partial replaced the table.
             }
         }
         return false;

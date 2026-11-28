@@ -1759,6 +1759,10 @@ public class CitizenViewPage extends BasePage {
         contact.loginViaBuergerLoginWithKeycloakIfNeeded();
     }
 
+    public void ensureLoggedInBeforeRebookingConfirm() {
+        contact.ensureLoggedInBeforeRebookingConfirm();
+    }
+
     public void cancelBuergerLoginOnKeycloakForm() throws Exception {
         contact.cancelBuergerLoginOnKeycloakForm();
     }
