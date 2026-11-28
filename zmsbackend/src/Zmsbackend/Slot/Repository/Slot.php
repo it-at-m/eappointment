@@ -92,6 +92,7 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
         WHERE
             sp.processID = :processId
             AND s.status IN ("free", "full")
+        ORDER BY s.year, s.month, s.day, s.time, s.slotID
         LIMIT 1
     ';
 
@@ -113,7 +114,7 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
         FROM slot s
           INNER JOIN buerger b ON
             s.scopeID = b.StandortID
-            AND s.status = "free"
+            AND s.status IN ("free", "full")
             AND (
               (
                 s.slotTimeInMinutes = 5
@@ -155,28 +156,45 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
                   AND SEC_TO_TIME(TIME_TO_SEC(s.time) + (s.slotTimeInMinutes * 60) - 1)
               )
             )
-          LEFT JOIN slot_process sp ON sp.processID = b.BuergerID
-            AND (IFNULL(s.slotTimeInMinutes, 0) <> 5 OR sp.slotID = s.slotID)
-        WHERE
-          sp.processID IS NULL
+          LEFT JOIN (slot_process sp INNER JOIN slot mapped ON mapped.slotID = sp.slotID)
+            ON sp.processID = b.BuergerID
+            AND mapped.scopeID = b.StandortID
+            AND (
+              IFNULL(s.slotTimeInMinutes, 0) <> 5
+              OR (
+                mapped.status IN ("free", "full")
+                AND mapped.year = s.year AND mapped.month = s.month AND mapped.day = s.day
+                AND mapped.time = s.time
+              )
+            )
+        WHERE sp.processID IS NULL
     ';
+    const string QUERY_SELECT_MISSING_PROCESS_FROM_DATE = ' AND b.Datum >= :fromDate';
+
     const string QUERY_SELECT_MISSING_PROCESS_BY_SCOPE = '
           AND s.scopeID = :scopeID
     ';
 
     /**
-     * Book every step of this appointment immediately, on the given availability only.
-     * hatFolgetermine is the extra-step count, so one process row covers the whole visit.
+     * Candidates for the whole booked interval, including continuations in other opening sections.
+     * Keep the booking grid and prefer shorter availabilities when a continuation has several candidates.
      */
-    const string QUERY_INSERT_SLOT_PROCESS_ID = '
-        INSERT INTO slot_process (slotID, processID, updateTimestamp)
+    const string QUERY_SELECT_SLOT_PROCESS_CANDIDATES = '
         SELECT
-          s.slotID,
-          b.BuergerID,
-          NOW()
+          s.slotID, s.availabilityID, s.year, s.month, s.day, s.time, s.intern,
+          (SELECT COUNT(*) FROM slot_process sp WHERE sp.slotID = s.slotID) AS confirmed
         FROM buerger b
+          INNER JOIN oeffnungszeit booked ON booked.OeffnungszeitID = :availabilityId
           INNER JOIN slot s ON s.scopeID = b.StandortID
             AND s.status IN ("free", "full")
+            AND s.slotTimeInMinutes = COALESCE((
+              SELECT original.slotTimeInMinutes FROM slot original
+              WHERE original.availabilityID = booked.OeffnungszeitID
+                AND original.scopeID = b.StandortID
+                AND original.year = YEAR(b.Datum) AND original.month = MONTH(b.Datum)
+                AND original.day = DAY(b.Datum) AND original.status IN ("free", "full")
+              LIMIT 1
+            ), FLOOR(TIME_TO_SEC(booked.time_slot) / 60))
             AND (
               (
                 s.year = YEAR(b.Datum)
@@ -205,10 +223,17 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
                 )
               )
             )
+          INNER JOIN oeffnungszeit a ON a.OeffnungszeitID = s.availabilityID
         WHERE
           b.BuergerID = :processId
-          AND s.availabilityID = :availabilityId
+        ORDER BY s.year, s.month, s.day, s.time,
+          TIMEDIFF(IF(a.appointment_start_time, a.appointment_end_time, a.end_time),
+            IF(a.appointment_start_time, a.appointment_start_time, a.start_time)),
+          s.availabilityID
     ';
+
+    const string QUERY_INSERT_SLOT_PROCESS = 'INSERT INTO slot_process (slotID, processID) VALUES ';
+
     const string QUERY_DELETE_SLOT_PROCESS_CANCELLED = '
         DELETE sp 
             FROM slot_process sp LEFT JOIN slot s USING (slotID)
@@ -338,6 +363,8 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
       AND availabilityID = :availabilityID
     LIMIT 1
 ';
+
+    const string QUERY_SELECT_SLOT_FOR_UPDATE = self::QUERY_SELECT_SLOT . ' FOR UPDATE';
 
     const string QUERY_SELECT_SLOTS_IN_RANGE = '
     SELECT slotID, time, year, month, day FROM slot WHERE
@@ -502,6 +529,17 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
     {
         $this->query->where('slot.slotID', '=', $slotID);
         return $this;
+    }
+
+    public static function deleteStaleSlotProcessSql(bool $byScope): string
+    {
+        $select = self::QUERY_SELECT_DELETABLE_SLOT_PROCESS;
+        if ($byScope) {
+            $select .= self::QUERY_SELECT_DELETABLE_SLOT_PROCESS_BY_SCOPE;
+        }
+        return 'DELETE sp_del FROM slot_process sp_del INNER JOIN (
+            SELECT slotID, processID FROM (' . $select . ') stale_ids
+        ) stale ON stale.processID = sp_del.processID AND stale.slotID = sp_del.slotID';
     }
 
     /**
