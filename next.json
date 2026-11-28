@@ -1,10 +1,10 @@
 {
   "branch": "next",
   "branchSlug": "next",
-  "runId": "46161998235",
-  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-  "runStartedAt": "2026-11-28T15:50:45Z",
-  "publishedAt": "2026-11-28T16:38:24.089Z",
+  "runId": "46169284338",
+  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+  "runStartedAt": "2026-11-28T17:12:56Z",
+  "publishedAt": "2026-11-28T17:23:17.055Z",
   "features": {
     "feature-rest-zmsapi-zmskvr-1328": {
       "status": "passed",
@@ -2265,36 +2265,36 @@
       "runStartedAt": "2026-10-08T13:20:16Z"
     },
     "feature-ui-zmsadmin-slot-calculation-zmskvr-1509-zmskvr-1501-forty-five-minute-slot": {
-      "status": "failed",
-      "shard": "zmsadmin",
+      "status": "passed",
+      "shard": "custom",
       "browser": "chrome",
       "browsers": {
         "chrome": {
           "status": "passed",
-          "shard": "zmsadmin",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         },
         "edge": {
           "status": "passed",
-          "shard": "zmsadmin",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         },
         "firefox": {
-          "status": "failed",
-          "shard": "zmsadmin",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "status": "passed",
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         }
       },
       "rel": "ui/zmsadmin/slot-calculation/zmskvr-1509_zmskvr-1501_forty_five_minute_slot.feature",
-      "runId": "46161998235",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-      "runStartedAt": "2026-11-28T15:50:45Z"
+      "runId": "46169284338",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+      "runStartedAt": "2026-11-28T17:12:56Z"
     },
     "feature-rest-zmscitizenapi-slot-calculation-zmskvr-1509-zmskvr-1501-forty-five-minute-slot": {
       "status": "passed",
@@ -2316,35 +2316,35 @@
     },
     "feature-ui-zmscitizenview-slot-calculation-zmskvr-1509-zmskvr-1501-forty-five-minute-slot": {
       "status": "passed",
-      "shard": "zmscitizenview",
+      "shard": "custom",
       "browser": "chrome",
       "browsers": {
         "chrome": {
           "status": "passed",
-          "shard": "zmscitizenview",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         },
         "edge": {
           "status": "passed",
-          "shard": "zmscitizenview",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         },
         "firefox": {
           "status": "passed",
-          "shard": "zmscitizenview",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         }
       },
       "rel": "ui/zmscitizenview/slot-calculation/zmskvr-1509_zmskvr-1501_forty_five_minute_slot.feature",
-      "runId": "46161998235",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-      "runStartedAt": "2026-11-28T15:50:45Z"
+      "runId": "46169284338",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+      "runStartedAt": "2026-11-28T17:12:56Z"
     },
     "feature-ui-zmsadmin-citizen-search-zmskvr-1502-zmskvr-1384-name-search-ranking": {
       "status": "passed",
@@ -2996,35 +2996,35 @@
     },
     "feature-ui-zmsadmin-queue-zmskvr-1633-zmskvr-1397-resume-waiting-time": {
       "status": "failed",
-      "shard": "zmsadmin",
+      "shard": "custom",
       "browser": "chrome",
       "browsers": {
         "chrome": {
-          "status": "passed",
-          "shard": "zmsadmin",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "status": "failed",
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         },
         "edge": {
           "status": "failed",
-          "shard": "zmsadmin",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         },
         "firefox": {
-          "status": "passed",
-          "shard": "zmsadmin",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "status": "failed",
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         }
       },
       "rel": "ui/zmsadmin/queue/zmskvr-1633_zmskvr-1397_resume_waiting_time.feature",
-      "runId": "46161998235",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-      "runStartedAt": "2026-11-28T15:50:45Z"
+      "runId": "46169284338",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+      "runStartedAt": "2026-11-28T17:12:56Z"
     },
     "feature-ui-zmsadmin-roles-zmskvr-1580-zmskvr-1349-status-access": {
       "status": "passed",
@@ -4648,36 +4648,36 @@
       "runStartedAt": "2026-10-11T20:56:53Z"
     },
     "feature-ui-zmscitizenview-calendar-zmskvr-236-zmskvr-701-zmskvr-739-zmskvr-110-zmskvr-513-zmskvr-707-zmskvr-1656-zmskvr-1685-calendar-list-view": {
-      "status": "failed",
-      "shard": "zmscitizenview",
+      "status": "passed",
+      "shard": "custom",
       "browser": "chrome",
       "browsers": {
         "chrome": {
           "status": "passed",
-          "shard": "zmscitizenview",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         },
         "edge": {
-          "status": "failed",
-          "shard": "zmscitizenview",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "status": "passed",
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         },
         "firefox": {
-          "status": "failed",
-          "shard": "zmscitizenview",
-          "runId": "46161998235",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-          "runStartedAt": "2026-11-28T15:50:45Z"
+          "status": "passed",
+          "shard": "custom",
+          "runId": "46169284338",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+          "runStartedAt": "2026-11-28T17:12:56Z"
         }
       },
       "rel": "ui/zmscitizenview/calendar/zmskvr-236_zmskvr-701_zmskvr-739_zmskvr-110_zmskvr-513_zmskvr-707_zmskvr-1656_zmskvr-1685_calendar_list_view.feature",
-      "runId": "46161998235",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46161998235",
-      "runStartedAt": "2026-11-28T15:50:45Z"
+      "runId": "46169284338",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46169284338",
+      "runStartedAt": "2026-11-28T17:12:56Z"
     },
     "feature-ui-zmscitizenview-callouts-zmskvr-444-zmskvr-596-zmskvr-1440-zmskvr-1451-zmskvr-1458-session-and-reservation-callouts": {
       "status": "passed",
