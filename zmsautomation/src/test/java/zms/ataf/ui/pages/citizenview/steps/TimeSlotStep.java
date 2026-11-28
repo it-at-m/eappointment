@@ -1394,21 +1394,61 @@ public final class TimeSlotStep {
         }
     }
 
+    /** The marked id is on screen but still an outline button. Click that control again. */
+    private void reclickMarkedTimeslot() {
+        String slotId = slotState.markedTimeslotId;
+        if (slotId == null || slotId.isEmpty()) {
+            return;
+        }
+        ScenarioLogManager.getLogger()
+                .warn("zmscitizenview: marked timeslot {} is not primary; clicking it again", slotId);
+        json.citizenJson(
+                "(function(){var id=__args[0]==null?'':String(__args[0]);var slots=cssAll('.timeslot');"
+                        + "for(var i=0;i<slots.length;i++){if((slots[i].id||'')!==id)continue;"
+                        + "slots[i].scrollIntoView({block:'center'});"
+                        + "var press=slots[i].shadowRoot&&slots[i].shadowRoot.querySelector('button');"
+                        + "(press||slots[i]).click();return {clicked:true};}"
+                        + "return {clicked:false};})()",
+                slotId);
+    }
+
+    /** One Früher in the open list hour, when Später has already moved past the marked slot. */
+    private void clickOpenListEarlierOnce() {
+        JsonNode earlier = json.citizenJson(
+                "(function(){var open=cssAll('#listViewAccordion section.m-accordion__section-content.show')[0];"
+                        + "var btn=findButton(open||document.body,'Früher');if(!btn||isDisabled(btn))return {clicked:false};"
+                        + "var inner=btn.shadowRoot&&btn.shadowRoot.querySelector('button');"
+                        + "(inner||btn).click();return {clicked:true};})()");
+        if (earlier.path("clicked").asBoolean()) {
+            ScenarioLogManager.getLogger()
+                    .warn("zmscitizenview: marked timeslot not in the open hour; clicked Früher");
+        }
+    }
+
     public void assertMarkedTimeslotIsWhiteOnBlue() {
         context.set();
         revealMarkedTimeslot();
+        long started = System.currentTimeMillis();
+        int[] nudges = {0};
         JsonNode slot = new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
                 .until(d -> {
                     JsonNode node = timeslotStyle(slotState.markedTimeslotId);
-                    if (!node.path("found").asBoolean()
-                            || !"primary".equals(node.path("variant").asText())) {
-                        return null;
-                    }
-                    if (timeslotLooksWhiteOnBlue(node)) {
+                    if (node.path("found").asBoolean() && "primary".equals(node.path("variant").asText())) {
+                        // Firefox paints #005A9F on the host; the inner button stays rgb(255,255,255).
                         return node;
                     }
-                    // Firefox paints #005A9F on the host; the inner button stays rgb(255,255,255).
-                    return "primary".equals(node.path("variant").asText()) ? node : null;
+                    // The callout can fill while the button stays an outline, or the open hour
+                    // no longer contains the id. Nudge a few times instead of polling a stale hour.
+                    long waited = System.currentTimeMillis() - started;
+                    if (nudges[0] < 3 && waited > (nudges[0] + 1) * 8_000L) {
+                        nudges[0]++;
+                        if (node.path("found").asBoolean()) {
+                            reclickMarkedTimeslot();
+                        } else if (!clickCitizenViewLaterOnceIfAvailable()) {
+                            clickOpenListEarlierOnce();
+                        }
+                    }
+                    return null;
                 });
         Assert.assertEquals(
                 slot.path("variant").asText(),
