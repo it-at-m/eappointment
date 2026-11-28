@@ -1234,14 +1234,27 @@ public class CounterProcessingStationPage extends AdminPage {
         WebElement serviceCheckbox = chosen.findElement(By.xpath("./../input[contains(@class,'form-check-input')]"));
         scrollToCenterByVisibleElement(serviceCheckbox);
         ((JavascriptExecutor) DRIVER).executeScript("arguments[0].click();", serviceCheckbox);
-        String plainName = chosenText.replaceFirst(" \\(\\d+ min\\)$", "");
-        Assert.assertTrue(
-                isWebElementVisible(
-                        DEFAULT_EXPLICIT_WAIT_TIME,
-                        "//ul[@aria-label='Dienstleistungen Abwahlliste']//span[contains(text(),'" + plainName + "')]",
-                        LocatorType.XPATH,
-                        false),
-                "Selecting service \"" + chosenText + "\" in new appointment multi list has failed...");
+        // Abwahlliste keeps a hidden row for every service. "Personalausweis" is also contained in
+        // "Verlust oder Diebstahl Personalausweis", so the first match stays hidden after the short name is selected.
+        final String selectedName = chosenText.replaceFirst(" \\(\\d+ min\\)$", "");
+        By selectedNames = By.cssSelector("#deselect-requests li span:not(.request-count)");
+        wait.withMessage("Selected service \"" + chosenText + "\" did not appear in Ausgewählte Dienstleistungen.");
+        wait.until(driver -> {
+            for (WebElement span : driver.findElements(selectedNames)) {
+                try {
+                    if (!span.isDisplayed()) {
+                        continue;
+                    }
+                    String text = normalizedText(span);
+                    if (selectedName.equals(text) || chosenText.equals(text)) {
+                        return true;
+                    }
+                } catch (StaleElementReferenceException ignored) {
+                    return null;
+                }
+            }
+            return null;
+        });
         TestDataHelper.setTestData("new_appointment_service", serviceName);
     }
 
