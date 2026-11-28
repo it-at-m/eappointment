@@ -1223,15 +1223,47 @@ public class CounterProcessingStationPage extends AdminPage {
             service = availableServices.get(SECURE_RANDOM.nextInt(availableServices.size() - 1)).getText().replaceAll(" \\([0-9]+ min\\)$", "");
             ScenarioLogManager.getLogger().info("Randomly found service \"" + service + "\"");
         }
-        String checkboxXpath = "//div[@id='select-requests']/ul/li/div/label/span[contains(text(),'" + service + "')]/../input[@class='form-check-input']";
-        WebElement serviceCheckbox = new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME))
-                .until(ExpectedConditions.presenceOfElementLocated(By.xpath(checkboxXpath)));
+        By serviceLabels = By.cssSelector("#select-requests ul li label span");
+        WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME));
+        wait.ignoring(StaleElementReferenceException.class);
+        WebElement chosen = wait.until(driver -> closestServiceLabel(driver.findElements(serviceLabels), service));
+        String chosenText = normalizedText(chosen);
+        ScenarioLogManager.getLogger().info("Selecting closest service label \"{}\"", chosenText);
+        WebElement serviceCheckbox = chosen.findElement(By.xpath("./../input[contains(@class,'form-check-input')]"));
         scrollToCenterByVisibleElement(serviceCheckbox);
-        clickOnWebElement(DEFAULT_EXPLICIT_WAIT_TIME, checkboxXpath, LocatorType.XPATH, false);
+        ((JavascriptExecutor) DRIVER).executeScript("arguments[0].click();", serviceCheckbox);
+        String plainName = chosenText.replaceFirst(" \\(\\d+ min\\)$", "");
         Assert.assertTrue(
-                isWebElementVisible(DEFAULT_EXPLICIT_WAIT_TIME, "//ul[@aria-label='Dienstleistungen Abwahlliste']//span[contains(text(),'" + service + "')]",
-                        LocatorType.XPATH, false), "Selecting service \"" + service + "\" in new appointment multi list has failed...");
+                isWebElementVisible(
+                        DEFAULT_EXPLICIT_WAIT_TIME,
+                        "//ul[@aria-label='Dienstleistungen Abwahlliste']//span[contains(text(),'" + plainName + "')]",
+                        LocatorType.XPATH,
+                        false),
+                "Selecting service \"" + chosenText + "\" in new appointment multi list has failed...");
         TestDataHelper.setTestData("new_appointment_service", service);
+    }
+
+    /**
+     * A prefix such as "Einsicht in Bauakten für Finanz" also matches the longer
+     * Zentralregistratur service. The shortest label is the service the step named.
+     */
+    private WebElement closestServiceLabel(List<WebElement> labels, String service) {
+        WebElement best = null;
+        int bestLength = Integer.MAX_VALUE;
+        for (WebElement label : labels) {
+            String text;
+            try {
+                text = normalizedText(label);
+            } catch (StaleElementReferenceException ignored) {
+                return null;
+            }
+            if (!text.contains(service) || text.length() >= bestLength) {
+                continue;
+            }
+            best = label;
+            bestLength = text.length();
+        }
+        return best;
     }
 
     /**
@@ -2302,15 +2334,67 @@ public class CounterProcessingStationPage extends AdminPage {
     public void assertAppointmentFormDuration(String serviceFragment, int minutes, int wrongMinutes) {
         CONTEXT.set();
         CONTEXT.waitForSpinners();
-        By label = By.xpath(
-                "//ul[@aria-label='Dienstleistungen Auswahlliste']//span[contains(.,'" + serviceFragment + "')]");
+        By labels = By.cssSelector("#select-requests ul li label span");
+        By selectedNames = By.cssSelector("#deselect-requests li span:not(.request-count)");
         WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME));
-        WebElement span = wait.until(ExpectedConditions.presenceOfElementLocated(label));
-        String text = String.valueOf(((JavascriptExecutor) DRIVER)
-                        .executeScript("return (arguments[0].textContent || '').replace(/\\s+/g, ' ').trim();", span));
+        wait.ignoring(StaleElementReferenceException.class);
+        AtomicReference<String> seen = new AtomicReference<>("");
+        wait.withMessage(() -> "Expected (" + minutes + " min) on the selected service. actual=" + seen.get());
+        WebElement span = wait.until(driver -> {
+            StringBuilder actual = new StringBuilder();
+            WebElement expected = null;
+            WebElement checked = null;
+            for (WebElement candidate : driver.findElements(labels)) {
+                String candidateText;
+                try {
+                    candidateText = normalizedText(candidate);
+                } catch (StaleElementReferenceException ignored) {
+                    return null;
+                }
+                if (!candidateText.contains(serviceFragment)) {
+                    continue;
+                }
+                if (actual.length() > 0) {
+                    actual.append("; ");
+                }
+                actual.append(candidateText);
+                if (!candidateText.contains("(" + minutes + " min)")) {
+                    continue;
+                }
+                expected = candidate;
+                try {
+                    WebElement input = candidate.findElement(
+                            By.xpath("./../input[contains(@class,'form-check-input')]"));
+                    if (input.isSelected()) {
+                        checked = candidate;
+                    }
+                } catch (org.openqa.selenium.NoSuchElementException ignored) {
+                    // A label without a checkbox is not the selected service.
+                }
+            }
+            seen.set(actual.toString());
+            if (checked != null) {
+                return checked;
+            }
+            if (expected == null) {
+                return null;
+            }
+            String plainName = normalizedText(expected).replaceFirst(" \\(\\d+ min\\)$", "");
+            for (WebElement selected : driver.findElements(selectedNames)) {
+                try {
+                    if (selected.isDisplayed() && plainName.equals(normalizedText(selected))) {
+                        return expected;
+                    }
+                } catch (StaleElementReferenceException ignored) {
+                    return null;
+                }
+            }
+            return null;
+        });
+        String text = normalizedText(span);
         Assert.assertTrue(
                 text.contains("(" + minutes + " min)"),
-                "Expected (" + minutes + " min) on the service. actual=" + text);
+                "Expected (" + minutes + " min) on the selected service. actual=" + seen.get());
         Assert.assertFalse(
                 text.contains("(" + wrongMinutes + " min)"),
                 "Service duration must not be (" + wrongMinutes + " min). actual=" + text);
