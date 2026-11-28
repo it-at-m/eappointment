@@ -793,6 +793,9 @@ public final class TimeSlotStep {
                 "Could not switch to the calendar");
         new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
                 .until(d -> !shadow.deepElementExists("#listViewAccordion"));
+        // The calendar remounts on the earliest hour, so a slot picked later in the list
+        // is not in the DOM until Später is opened again.
+        revealMarkedTimeslot();
     }
 
     public void assertListDateAccordions(int expectedCount) {
@@ -1376,9 +1379,10 @@ public final class TimeSlotStep {
         if (slotId == null || slotId.isEmpty()) {
             return;
         }
-        long deadline = System.currentTimeMillis() + Math.min(defaultWaitSeconds, 30) * 1000L;
+        long deadline = System.currentTimeMillis() + Math.max(defaultWaitSeconds, 45) * 1000L;
         int pages = 0;
-        while (System.currentTimeMillis() < deadline && pages < 6) {
+        int missedClicks = 0;
+        while (System.currentTimeMillis() < deadline && pages < 12) {
             if (timeslotStyle(slotId).path("found").asBoolean()) {
                 return;
             }
@@ -1387,8 +1391,14 @@ public final class TimeSlotStep {
                 continue;
             }
             if (!clickCitizenViewLaterOnceIfAvailable()) {
-                return;
+                missedClicks++;
+                if (missedClicks >= 3) {
+                    return;
+                }
+                CitizenViewWaits.sleepQuiet(500L);
+                continue;
             }
+            missedClicks = 0;
             pages++;
             CitizenViewWaits.sleepQuiet(500L);
         }
