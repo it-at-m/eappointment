@@ -1213,6 +1213,7 @@ public class CounterProcessingStationPage extends AdminPage {
     public void selectServiceInNewAppointmentMultiList(String service) {
         ScenarioLogManager.getLogger().info("Trying to select service \"" + service + "\" in new appointment multi list...");
         CONTEXT.set();
+        String resolvedService = service;
         if (service.equals("<beliebig>")) {
             WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME));
             wait.until(ExpectedConditions.numberOfElementsToBeMoreThan(By.xpath("//div[@id='select-requests']/ul/li/div/label/span"), 1));
@@ -1220,13 +1221,14 @@ public class CounterProcessingStationPage extends AdminPage {
                     TestPropertiesHelper.getPropertyAsLong("defaultImplicitWaitTime", true, DefaultValues.DEFAULT_IMPLICIT_WAIT_TIME),
                     "//div[@id='select-requests']/ul/li/div/label/span", LocatorType.XPATH);
             final SecureRandom SECURE_RANDOM = new SecureRandom();
-            service = availableServices.get(SECURE_RANDOM.nextInt(availableServices.size() - 1)).getText().replaceAll(" \\([0-9]+ min\\)$", "");
-            ScenarioLogManager.getLogger().info("Randomly found service \"" + service + "\"");
+            resolvedService = availableServices.get(SECURE_RANDOM.nextInt(availableServices.size() - 1)).getText().replaceAll(" \\([0-9]+ min\\)$", "");
+            ScenarioLogManager.getLogger().info("Randomly found service \"" + resolvedService + "\"");
         }
+        final String serviceName = resolvedService;
         By serviceLabels = By.cssSelector("#select-requests ul li label span");
         WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME));
         wait.ignoring(StaleElementReferenceException.class);
-        WebElement chosen = wait.until(driver -> closestServiceLabel(driver.findElements(serviceLabels), service));
+        WebElement chosen = wait.until(driver -> closestServiceLabel(driver.findElements(serviceLabels), serviceName));
         String chosenText = normalizedText(chosen);
         ScenarioLogManager.getLogger().info("Selecting closest service label \"{}\"", chosenText);
         WebElement serviceCheckbox = chosen.findElement(By.xpath("./../input[contains(@class,'form-check-input')]"));
@@ -1240,7 +1242,7 @@ public class CounterProcessingStationPage extends AdminPage {
                         LocatorType.XPATH,
                         false),
                 "Selecting service \"" + chosenText + "\" in new appointment multi list has failed...");
-        TestDataHelper.setTestData("new_appointment_service", service);
+        TestDataHelper.setTestData("new_appointment_service", serviceName);
     }
 
     /**
