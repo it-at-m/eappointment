@@ -864,13 +864,14 @@ public final class TimeSlotStep {
     public void assertOpenListGroupsByHour() {
         // Hour groups need more than 18 appointments on that day. A late clock leaves
         // today under that threshold (leftover evening slots, or Vormittag only), and
-        // the list always opens the first date. Walk later dates, loading more when
-        // the visible ones are all short, until the open date groups by hour.
+        // the list always opens the first date. Timestamps on the open date can lag,
+        // so the three waits stay on that date. The next date is opened only after
+        // all three miss.
         for (int move = 0; move < 16; move++) {
-            JsonNode snap = waitForOpenListLabels(move == 0 ? 15 : 12);
-            if (hasHourRange(snap)) {
-                assertHourLabels(snap);
-                slotState.listHourLabel = firstHourLabel(snap);
+            JsonNode grouped = waitThreeTimesForOpenListHourGroups();
+            if (grouped != null) {
+                assertHourLabels(grouped);
+                slotState.listHourLabel = firstHourLabel(grouped);
                 ScenarioLogManager.getLogger()
                         .info("zmscitizenview: list groups by hour after {} date move(s)", move);
                 return;
@@ -878,11 +879,11 @@ public final class TimeSlotStep {
             if (openFollowingListDate()) {
                 ScenarioLogManager.getLogger()
                         .info(
-                                "zmscitizenview: open list has no hour groups; opened the next date (move {})",
+                                "zmscitizenview: open list has no hour groups after 3 waits; opened the next date (move {})",
                                 move + 1);
                 continue;
             }
-            if (loadMoreListDatesQuietly()) {
+            if (loadMoreListDatesQuietly() && openFollowingListDate()) {
                 ScenarioLogManager.getLogger()
                         .info(
                                 "zmscitizenview: no later list date in view; loaded more dates (move {})",
@@ -891,13 +892,39 @@ public final class TimeSlotStep {
             }
             break;
         }
-        JsonNode state = new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
-                .until(d -> {
-                    JsonNode node = listSnapshot();
-                    return hasHourRange(node) ? node : null;
-                });
-        assertHourLabels(state);
-        slotState.listHourLabel = firstHourLabel(state);
+        Assert.fail("Open list date did not group times by hour after 3 waits on each date");
+    }
+
+    /** 15s, then 12s, then the default 60s, all on the date that is already open. */
+    private JsonNode waitThreeTimesForOpenListHourGroups() {
+        int[] waits = {15, 12, defaultWaitSeconds};
+        JsonNode last = listSnapshot();
+        for (int attempt = 0; attempt < waits.length; attempt++) {
+            last = waitForOpenListHourRange(waits[attempt]);
+            if (hasHourRange(last)) {
+                return last;
+            }
+            ScenarioLogManager.getLogger()
+                    .info(
+                            "zmscitizenview: open list date has no hour groups after wait {} of 3 ({}s)",
+                            attempt + 1,
+                            waits[attempt]);
+        }
+        return null;
+    }
+
+    /** Polls the open accordion for an hour bucket, or returns the last snapshot. */
+    private JsonNode waitForOpenListHourRange(int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        JsonNode last = listSnapshot();
+        while (System.currentTimeMillis() < deadline) {
+            last = listSnapshot();
+            if (hasHourRange(last)) {
+                return last;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        return last;
     }
 
     /** The open accordion has rendered its time labels, or the last snapshot if none arrived. */
@@ -941,10 +968,9 @@ public final class TimeSlotStep {
             return false;
         }
         String target = clicked.path("targetLabel").asText("");
-        long deadline = System.currentTimeMillis() + 12_000L;
+        long deadline = System.currentTimeMillis() + 3_000L;
         while (System.currentTimeMillis() < deadline) {
-            JsonNode snap = listSnapshot();
-            if (target.equals(expandedListHeading(snap)) && snap.path("timeLabels").size() > 0) {
+            if (target.equals(expandedListHeading(listSnapshot()))) {
                 return true;
             }
             CitizenViewWaits.sleepQuiet(300L);
