@@ -56,16 +56,16 @@
         },
         {
             "name": "aura/sql",
-            "version": "6.1.0",
+            "version": "6.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/auraphp/Aura.Sql.git",
-                "reference": "90546f4771ea7ea38eb17a135936ad554d268a9d"
+                "reference": "9904018e5bd16333ee9139513d05ebee074bb319"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/auraphp/Aura.Sql/zipball/90546f4771ea7ea38eb17a135936ad554d268a9d",
-                "reference": "90546f4771ea7ea38eb17a135936ad554d268a9d",
+                "url": "https://api.github.com/repos/auraphp/Aura.Sql/zipball/9904018e5bd16333ee9139513d05ebee074bb319",
+                "reference": "9904018e5bd16333ee9139513d05ebee074bb319",
                 "shasum": ""
             },
             "require": {
@@ -108,9 +108,10 @@
             ],
             "support": {
                 "issues": "https://github.com/auraphp/Aura.Sql/issues",
-                "source": "https://github.com/auraphp/Aura.Sql/tree/6.1.0"
+                "source": "https://github.com/auraphp/Aura.Sql/tree/6.1.1"
             },
-            "time": "2026-09-29T06:10:04+00:00"
+            "time": "2026-11-28T06:36:26+00:00",
+            "published-time": "2026-11-28T06:37:09+00:00"
         },
         {
             "name": "clue/stream-filter",
