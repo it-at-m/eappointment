@@ -12,3 +12,4 @@ includes:
   - path: 11_add-parallel-test-users.yml
   - path: 12_add-citizen-without-given-name.yml
   - path: 13_allow-citizen-without-given-name-login.yml
+  - path: 14_lengthen-zms-access-token.yml
