@@ -36,6 +36,14 @@
       <version>${restassured.version}</version>
       <scope>test</scope>
     </dependency>
+    <!-- Rest Assured 7 renames json-path to json-path-gpath and makes it optional.
+         6.3.0 relocates this coordinate back to json-path, so the Renovate major bump can rebase. -->
+    <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>json-path-gpath</artifactId>
+      <version>${restassured.version}</version>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
