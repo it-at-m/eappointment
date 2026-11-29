@@ -170,20 +170,34 @@ services:
           - keycloak
     restart: unless-stopped
 
+  # Master admin login lasts 60s. keycloakmigration keeps that one token for the
+  # whole changelog, so lengthen it before init-keycloak logs in.
   init-keycloak-token:
-    image: curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
     container_name: zms-init-keycloak-token
     depends_on:
       keycloak:
         condition: service_started
-    environment:
-      - ADMIN_USER=admin
-      - ADMIN_PASSWORD=admin
-      - BASEURL=http://keycloak:8080/auth
-      - KEYCLOAK_ADMIN_TOKEN_LIFESPAN=1800
-    volumes:
-      - ../.resources/keycloak/extend-admin-token-lifespan.sh:/extend-admin-token-lifespan.sh:ro,z
-    entrypoint: ["/bin/sh", "/extend-admin-token-lifespan.sh"]
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -eu
+        export HOME=/tmp
+        i=0
+        until /opt/keycloak/bin/kcadm.sh config credentials \
+          --server http://keycloak:8080/auth \
+          --realm master \
+          --user admin \
+          --password admin
+        do
+          i=$$((i + 1))
+          if [ "$$i" -ge 90 ]; then
+            echo "Keycloak did not become ready" >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        /opt/keycloak/bin/kcadm.sh update realms/master -s accessTokenLifespan=1800
     networks:
       - default
     restart: "no"
