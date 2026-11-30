@@ -71,6 +71,8 @@ class Slot extends \BO\Zmsbackend\Base
             $appointment,
             $overwriteSlotsCount
         );
+        // Extending the slot list needs the real slot length, an empty availability assumes 10 minutes
+        $appointment->availability = ['slotTimeInMinutes' => $availability->slotTimeInMinutes];
         $slotList = $availability->getSlotList()->withSlotsForAppointment($appointment, $extendSlotList);
         if ($lockSlots && count($slotList) > 0) {
             // One FOR UPDATE for all slots avoids row-by-row lock interleaving (deadlocks with calculateSlots).
@@ -164,6 +166,7 @@ class Slot extends \BO\Zmsbackend\Base
                 $appointment,
                 $overwriteSlotsCount
             );
+            $candidateAppointment->availability = ['slotTimeInMinutes' => $candidate->slotTimeInMinutes];
             try {
                 $slotList = $candidate->getSlotList()->withSlotsForAppointment($candidateAppointment, $extendSlotList);
             } catch (\BO\Zmsentities\Exception\AppointmentNotFitInSlotList) {
@@ -311,10 +314,9 @@ class Slot extends \BO\Zmsbackend\Base
         $data['month'] = $date->format('m');
         $data['day'] = $date->format('d');
         $data['time'] = $slot->getTimeString();
-        $sql = \BO\Zmsbackend\Slot\Repository\Slot::QUERY_SELECT_SLOT;
-        if ($getLock) {
-            $sql .= ' FOR UPDATE';
-        }
+        $sql = $getLock
+            ? \BO\Zmsbackend\Slot\Repository\Slot::QUERY_SELECT_SLOT_FOR_UPDATE
+            : \BO\Zmsbackend\Slot\Repository\Slot::QUERY_SELECT_SLOT;
         $slotID = $this->fetchRow(
             $sql,
             $data
@@ -856,7 +858,7 @@ class Slot extends \BO\Zmsbackend\Base
         $sql = \BO\Zmsbackend\Slot\Repository\Slot::QUERY_SELECT_MISSING_PROCESS;
         $params = [];
         if ($now !== null) {
-            $sql .= ' AND b.Datum >= :fromDate';
+            $sql .= \BO\Zmsbackend\Slot\Repository\Slot::QUERY_SELECT_MISSING_PROCESS_FROM_DATE;
             $params['fromDate'] = \DateTimeImmutable::createFromInterface($now)->modify('-1 day')->format('Y-m-d');
         }
         if ($scopeID) {
@@ -889,23 +891,20 @@ class Slot extends \BO\Zmsbackend\Base
 
     public function deleteSlotProcessOnProcess(int|string|null $scopeID = null): int
     {
-        $select = \BO\Zmsbackend\Slot\Repository\Slot::QUERY_SELECT_DELETABLE_SLOT_PROCESS;
         $params = [];
         if ($scopeID) {
-            $select .= \BO\Zmsbackend\Slot\Repository\Slot::QUERY_SELECT_DELETABLE_SLOT_PROCESS_BY_SCOPE;
             $params['scopeID'] = $scopeID;
         }
         // Delete the stale link only. A slot that still belongs to the appointment stays mapped.
-        $sql = 'DELETE sp_del FROM slot_process sp_del INNER JOIN (
-            SELECT slotID, processID FROM (' . $select . ') stale_ids
-        ) stale ON stale.processID = sp_del.processID AND stale.slotID = sp_del.slotID';
-
-        return $this->fetchAffected($sql, $params);
+        return $this->fetchAffected(
+            \BO\Zmsbackend\Slot\Repository\Slot::deleteStaleSlotProcessSql((bool) $scopeID),
+            $params
+        );
     }
 
     /**
-     * Map a process to exactly one slot. With overlapping availabilities a process and its following
-     * processes are mapped to slots of the same availability, otherwise the booking would be counted twice.
+     * Map every booked step once. Prefer the chosen availability and continue in other opening sections
+     * where it no longer provides slots, without counting overlapping availabilities twice.
      *
      * @param int|null $availabilityId availability already chosen (and locked) by the reservation, otherwise the
      *        availability is chosen like in readAvailabilityByAppointment()
@@ -1006,10 +1005,42 @@ class Slot extends \BO\Zmsbackend\Base
     protected function writeSlotProcessMappingForAvailability(string|int $processId, int $availabilityId): void
     {
         $this->deleteSlotProcessMappingFor($processId);
-        $this->perform(\BO\Zmsbackend\Slot\Repository\Slot::QUERY_INSERT_SLOT_PROCESS_ID, [
+        $candidates = $this->fetchAll(\BO\Zmsbackend\Slot\Repository\Slot::QUERY_SELECT_SLOT_PROCESS_CANDIDATES, [
             'processId' => $processId,
             'availabilityId' => $availabilityId,
         ]);
+        $this->writeSlotProcessMappingForSlots($processId, static::selectProcessSlotIds($candidates, $availabilityId));
+    }
+
+    /** @param list<int> $slotIds */
+    public function writeSlotProcessMappingForSlots(string|int $processId, array $slotIds): void
+    {
+        $rows = array_map(static fn (int $slotId) => [$slotId, $processId], $slotIds);
+        $this->writeChunks(\BO\Zmsbackend\Slot\Repository\Slot::QUERY_INSERT_SLOT_PROCESS, '', $rows);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $candidates ordered by date, time, availability duration and id
+     * @return list<int>
+     */
+    private static function selectProcessSlotIds(array $candidates, int $availabilityId): array
+    {
+        $byTime = [];
+        foreach ($candidates as $slot) {
+            $time = implode('-', [$slot['year'], $slot['month'], $slot['day'], $slot['time']]);
+            $byTime[$time][(int) $slot['availabilityID']] = $slot;
+        }
+        $selected = [];
+        $previousId = $availabilityId;
+        foreach ($byTime as $slots) {
+            $free = array_filter($slots, static fn (array $slot) => (int) $slot['confirmed'] < (int) $slot['intern']);
+            // Keep the chosen resource even if full: existing overbookings must still consume capacity.
+            $slot = $slots[$availabilityId] ?? $free[$previousId]
+                ?? (reset($free) ?: ($slots[$previousId] ?? reset($slots)));
+            $selected[] = (int) $slot['slotID'];
+            $previousId = (int) $slot['availabilityID'];
+        }
+        return $selected;
     }
 
     public function readMappedAvailabilityId($processId): ?int
@@ -1026,6 +1057,14 @@ class Slot extends \BO\Zmsbackend\Base
             'processId' => $processId,
         ]);
         return $this;
+    }
+
+    public function reassignSlotProcessMapping(string|int $oldProcessId, string|int $newProcessId): void
+    {
+        $this->perform(\BO\Zmsbackend\Slot\Repository\Slot::QUERY_REASSIGN_SLOT_PROCESS, [
+            'oldProcessId' => $oldProcessId,
+            'newProcessId' => $newProcessId,
+        ]);
     }
 
     public function writeCanceledByTimeAndScope(\DateTimeInterface $dateTime, \BO\Zmsentities\Scope $scope): bool

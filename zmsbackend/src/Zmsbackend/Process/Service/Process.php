@@ -213,12 +213,8 @@ class Process extends \BO\Zmsbackend\Base implements \BO\Zmsbackend\Interfaces\R
 // update new process with old credentials, also assigned requests and following slots
         $this->updateFollowingProcesses($processTempNewId, $processNew);
         $this->updateReassignedRequests($processTempNewId, $processNew->getId());
-//keep the availability chosen by the reservation, then delete slot mapping for temp process id
-        $slotService = new \BO\Zmsbackend\Slot\Service\Slot();
-        $reservedAvailabilityId = $slotService->readMappedAvailabilityId($processTempNewId);
-        $slotService->deleteSlotProcessMappingFor($processTempNewId);
-//write new slot mapping for changed process with old credentials because new appointment data
-        $slotService->writeSlotProcessMappingFor($processNew->getId(), $reservedAvailabilityId);
+        // Keep the exact slots reserved, including any continuation in another opening section.
+        (new \BO\Zmsbackend\Slot\Service\Slot())->reassignSlotProcessMapping($processTempNewId, $processNew->getId());
         \BO\Zmsbackend\Log\Service\Log::writeProcessLog("UPDATE (\BO\Zmsbackend\Process\Service\Process::writeEntityWithNewAppointment) $process ", \BO\Zmsbackend\Log\Service\Log::ACTION_EDITED, $process);
         $status = ($keepReserved) ? Entity::STATUS_RESERVED : ENTITY::STATUS_CONFIRMED;
         return $this->updateProcessStatus($processNew, $status, $now, $resolveReferences);
@@ -260,10 +256,18 @@ class Process extends \BO\Zmsbackend\Base implements \BO\Zmsbackend\Interfaces\R
 
     /**
      * write a new process to DB
-     *
+     * @param list<int>|null $slotIds exact slots already selected and locked for a split reservation
      */
-    protected function writeNewProcess(\BO\Zmsentities\Process $process, \DateTimeInterface $dateTime, int $parentProcess = 0, int $childProcessCount = 0, bool $retry = true, \BO\Zmsentities\Useraccount|null $userAccount = null, ?int $availabilityId = null)
-    {
+    protected function writeNewProcess(
+        \BO\Zmsentities\Process $process,
+        \DateTimeInterface $dateTime,
+        int $parentProcess = 0,
+        int $childProcessCount = 0,
+        bool $retry = true,
+        ?\BO\Zmsentities\Useraccount $userAccount = null,
+        ?int $availabilityId = null,
+        ?array $slotIds = null
+    ) {
         $query = new \BO\Zmsbackend\Process\Repository\Process(\BO\Zmsbackend\Query\Base::INSERT);
         $process->id = $this->readNewProcessId();
         $process->setRandomAuthKey();
@@ -288,11 +292,16 @@ class Process extends \BO\Zmsbackend\Base implements \BO\Zmsbackend\Interfaces\R
         // First try might fail if two processes are created with the same number at the same time
                 sleep(1);
         // Let the other process complete his transaction
-                return $this->writeNewProcess($process, $dateTime, $parentProcess, $childProcessCount, false, $userAccount, $availabilityId);
+                return $this->writeNewProcess($process, $dateTime, $parentProcess, $childProcessCount, false, $userAccount, $availabilityId, $slotIds);
             }
             throw new \BO\Zmsbackend\Process\Exception\ProcessCreateFailed($exception->getMessage());
         }
-        (new \BO\Zmsbackend\Slot\Service\Slot())->writeSlotProcessMappingFor($process->id, $availabilityId);
+        $slotService = new \BO\Zmsbackend\Slot\Service\Slot();
+        if ($slotIds !== null) {
+            $slotService->writeSlotProcessMappingForSlots($process->id, $slotIds);
+        } else {
+            $slotService->writeSlotProcessMappingFor($process->id, $availabilityId);
+        }
         $checksum = ($userAccount) ? sha1($process->id . '-' . $userAccount->getId()) : '';
 
         \BO\Zmsbackend\Log\Service\Log::writeProcessLog("CREATE (\BO\Zmsbackend\Process\Service\Process::writeNewProcess) $process $checksum ", \BO\Zmsbackend\Log\Service\Log::ACTION_NEW, $process, $userAccount);

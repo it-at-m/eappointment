@@ -27,6 +27,11 @@ class AvailabilityTest extends EntityCommonTests
         'saturday'
     ];
 
+    public function testDefaultSlotTimeInMinutesIsFive(): void
+    {
+        $this->assertSame(5, (new Availability())->slotTimeInMinutes);
+    }
+
     public function testHasDay()
     {
         $entity = new $this->entityclass();
