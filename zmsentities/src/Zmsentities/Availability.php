@@ -80,7 +80,7 @@ class Availability extends Schema\Entity
             ],
             'lastChange' => 0,
             'multipleSlotsAllowed' => true,
-            'slotTimeInMinutes' => 5,
+            'slotTimeInMinutes' => 10,
             'startDate' => 0,
             'endDate' => 0,
             'startTime' => '0:00',
