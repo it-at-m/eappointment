@@ -32,7 +32,7 @@
         "intern": "3"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1453935600,
       "endDate": 1463868000,
       "startTime": "08:00:00",
@@ -368,7 +368,7 @@
         "intern": "3"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1454108400,
       "endDate": 1463868000,
       "startTime": "08:00:00",
@@ -704,7 +704,7 @@
         "intern": "3"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1452553200,
       "endDate": 1463868000,
       "startTime": "08:00:00",
@@ -1040,7 +1040,7 @@
         "intern": "0"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1467151200,
       "endDate": 1467151200,
       "startTime": "08:00:00",
@@ -1376,7 +1376,7 @@
         "intern": "2"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1467237600,
       "endDate": 1609369200,
       "startTime": "08:00:00",
@@ -1712,7 +1712,7 @@
         "intern": "2"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1609369200,
       "startTime": "08:00:00",
@@ -2048,7 +2048,7 @@
         "intern": "2"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1467064800,
       "startTime": "08:00:00",
@@ -2384,7 +2384,7 @@
         "intern": "2"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1609369200,
       "startTime": "08:00:00",
@@ -2720,7 +2720,7 @@
         "intern": "3"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1454022000,
       "endDate": 1463868000,
       "startTime": "10:00:00",
@@ -3056,7 +3056,7 @@
         "intern": "2"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1609369200,
       "startTime": "10:00:00",
@@ -3392,7 +3392,7 @@
         "intern": "3"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1453849200,
       "endDate": 1463868000,
       "startTime": "11:00:00",
@@ -3728,7 +3728,7 @@
         "intern": "2"
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1609369200,
       "startTime": "11:00:00",
@@ -4064,7 +4064,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1453935600,
       "endDate": 1463868000,
       "startTime": "08:00:00",
@@ -4400,7 +4400,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1454108400,
       "endDate": 1463868000,
       "startTime": "08:00:00",
@@ -4736,7 +4736,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1452553200,
       "endDate": 1463868000,
       "startTime": "08:00:00",
@@ -5072,7 +5072,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1467151200,
       "endDate": 1467151200,
       "startTime": "08:00:00",
@@ -5408,7 +5408,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1467237600,
       "endDate": 1609369200,
       "startTime": "08:00:00",
@@ -5744,7 +5744,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1609369200,
       "startTime": "08:00:00",
@@ -6080,7 +6080,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1467064800,
       "startTime": "08:00:00",
@@ -6416,7 +6416,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1609369200,
       "startTime": "08:00:00",
@@ -6752,7 +6752,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1454022000,
       "endDate": 1463868000,
       "startTime": "10:00:00",
@@ -7088,7 +7088,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1609369200,
       "startTime": "10:00:00",
@@ -7424,7 +7424,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1453849200,
       "endDate": 1463868000,
       "startTime": "11:00:00",
@@ -7760,7 +7760,7 @@
         "intern": 0
       },
       "multipleSlotsAllowed": "0",
-      "slotTimeInMinutes": "10",
+      "slotTimeInMinutes": 5,
       "startDate": 1463954400,
       "endDate": 1609369200,
       "startTime": "11:00:00",

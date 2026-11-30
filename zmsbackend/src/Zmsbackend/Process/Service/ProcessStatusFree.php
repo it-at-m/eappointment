@@ -161,17 +161,9 @@ class ProcessStatusFree extends Process
         bool $groupData,
         ?\DateTimeInterface $appointmentTime
     ): Collection {
-        $processData = $this->getProcessDataHandle(
-            $days,
-            $slotType,
-            $slotsRequired,
-            $groupData,
-            false,
-            $appointmentTime
-        );
         $processList = new Collection();
         $scopeList = [];
-        while ($item = $processData->fetch(\PDO::FETCH_ASSOC)) {
+        foreach ($this->readClassicFreeProcessRows($days, $slotType, $slotsRequired, $groupData, $appointmentTime) as $item) {
             $process = new \BO\Zmsentities\Process($item);
             $process->requests = $calendar->requests;
             $process->appointments->getFirst()->setDateByString(
@@ -188,8 +180,36 @@ class ProcessStatusFree extends Process
             $process->appointments->getFirst()->scope = $process->scope;
             $processList->addEntity($process);
         }
-        $processData->closeCursor();
         return $processList;
+    }
+
+    private function readClassicFreeProcessRows(
+        array $days,
+        string $slotType,
+        ?int $slotsRequired,
+        bool $groupData,
+        ?\DateTimeInterface $appointmentTime = null
+    ): iterable {
+        $includeSplitSlots = $slotType === 'intern' && $appointmentTime === null && $slotsRequired !== 1;
+        $regularStarts = [];
+        $handle = $this->getProcessDataHandle($days, $slotType, $slotsRequired, $groupData, false, $appointmentTime);
+        while ($row = $handle->fetch(\PDO::FETCH_ASSOC)) {
+            if ($includeSplitSlots) {
+                $regularStarts[$row['scope__id']][$row['appointments__0__date']] = true;
+            }
+            yield $row;
+        }
+        $handle->closeCursor();
+
+        // Prefer regular bookings; offer split capacity only where there is no regular start.
+        if ($includeSplitSlots) {
+            foreach ((new SplitInternalSlots())->readPlans($days, $slotsRequired) as $plan) {
+                if (!isset($regularStarts[$plan['scope__id']][$plan['appointments__0__date']])) {
+                    unset($plan['slotIds']);
+                    yield $plan;
+                }
+            }
+        }
     }
 
     public function readFreeProcessesMinimalDeduplicated(
@@ -200,17 +220,14 @@ class ProcessStatusFree extends Process
         bool $groupData = false
     ): array {
         list($calendar, $dayquery, $days) = $this->prepareCalendarAndDays($calendar, $now, $slotsRequired);
-        $processData = $this->getProcessDataHandle($days, $slotType, $slotsRequired, $groupData);
-
         $processInfos = [];
-        while ($item = $processData->fetch(\PDO::FETCH_ASSOC)) {
+        foreach ($this->readClassicFreeProcessRows($days, $slotType, $slotsRequired, $groupData) as $item) {
             $processInfo = $this->extractProcessInfo($item, $calendar);
             if ($processInfo) {
                 $processInfos[] = $processInfo;
             }
         }
 
-        $processData->closeCursor();
         unset($dayquery);
 
         return $this->deduplicateWithRoundRobin($processInfos);
@@ -479,33 +496,27 @@ class ProcessStatusFree extends Process
             false,
             $appointmentTime
         );
-        if (!$freeProcessList->getAppointmentList()->hasAppointment($appointment)) {
-            throw new \BO\Zmsbackend\Process\Exception\ProcessReserveFailed();
-        }
-
+        $availabilityId = $slotIds = null;
         try {
-            // The availability chosen under the slot locks is the one the reservation is mapped to.
-            $reservation = (new \BO\Zmsbackend\Slot\Service\Slot())->readReservationByAppointment(
-                $appointment,
-                $slotsRequired,
-                (null !== $userAccount),
-                true,
-                $slotType
-            );
+            if ($freeProcessList->getAppointmentList()->hasAppointment($appointment)) {
+                [$availabilityId, $slotCount] = $this->lockRegularReservation(
+                    $appointment,
+                    $calendar,
+                    $days,
+                    $slotType,
+                    $slotsRequired,
+                    $userAccount !== null
+                );
+            } elseif ($slotType === 'intern' && $slotsRequired !== 1) {
+                $slotIds = (new SplitInternalSlots())->lockPlan($days, $slotsRequired, $appointment);
+                $slotCount = count($slotIds);
+            } else {
+                $slotCount = 0;
+            }
         } catch (\BO\Zmsbackend\Exception\Pdo\LockTimeout) {
             throw new \BO\Zmsbackend\Process\Exception\ProcessReserveFailed();
         }
-        $slotList = $reservation['slotList'];
-        $availabilityId = (int) $reservation['availability']->getId() ?: null;
-        $freeProcessList = $this->readPreparedFreeProcesses(
-            $calendar,
-            $days,
-            $slotType,
-            $slotsRequired,
-            false,
-            $appointmentTime
-        );
-        if (!$freeProcessList->getAppointmentList()->hasAppointment($appointment) || ! $slotList) {
+        if ($slotCount === 0) {
             throw new \BO\Zmsbackend\Process\Exception\ProcessReserveFailed();
         }
         unset($dayquery);
@@ -516,10 +527,11 @@ class ProcessStatusFree extends Process
                 $process,
                 $now,
                 0,
-                count($slotList) - 1,
+                $slotCount - 1,
                 true,
                 $userAccount,
-                $availabilityId
+                $availabilityId,
+                $slotIds
             );
         } elseif ($process->id <= 99999) {
             throw new \Exception("SQL UPDATE error on inserting new $process");
@@ -528,6 +540,27 @@ class ProcessStatusFree extends Process
         }
         $this->writeRequestsToDb($process);
         return $this->readEntity($process->getId(), new \BO\Zmsbackend\Helper\NoAuth(), $resolveReferences);
+    }
+
+    /** @return array{?int, int} */
+    private function lockRegularReservation(
+        \BO\Zmsentities\Appointment $appointment,
+        \BO\Zmsentities\Calendar $calendar,
+        array $days,
+        string $slotType,
+        int $slotsRequired,
+        bool $extendSlotList
+    ): array {
+        $reservation = (new \BO\Zmsbackend\Slot\Service\Slot())->readReservationByAppointment(
+            $appointment,
+            $slotsRequired,
+            $extendSlotList,
+            true,
+            $slotType
+        );
+        $free = $this->readPreparedFreeProcesses($calendar, $days, $slotType, $slotsRequired, false, $appointment->toDateTime());
+        $count = $free->getAppointmentList()->hasAppointment($appointment) ? count($reservation['slotList']) : 0;
+        return [(int) $reservation['availability']->getId() ?: null, $count];
     }
 
     /**
