@@ -52,8 +52,8 @@ class Day extends \BO\Zmsbackend\Query\Base
      * appointment step, measured from the opening start. Any other stored slot
      * length already is the step, so those starts stay.
      */
-    const string QUERY_ON_APPOINTMENT_INTERVAL = '
-        AND (
+    const string EXPR_ON_APPOINTMENT_INTERVAL = '
+        (
             IFNULL(s.`slotTimeInMinutes`, 0) <> 5
             OR MOD(
                 TIME_TO_SEC(s.`time`) - TIME_TO_SEC(
@@ -63,6 +63,8 @@ class Day extends \BO\Zmsbackend\Query\Base
             ) = 0
         )
     ';
+
+    const string QUERY_ON_APPOINTMENT_INTERVAL = ' AND ' . self::EXPR_ON_APPOINTMENT_INTERVAL;
 
     const string QUERY_DROP_TEMPORARY_SCOPELIST = 'DROP TEMPORARY TABLE IF EXISTS calendarscope;';
 

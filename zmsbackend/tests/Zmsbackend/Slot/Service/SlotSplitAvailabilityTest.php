@@ -8,6 +8,7 @@ use BO\Zmsbackend\Process\Exception\ProcessReserveFailed;
 use BO\Zmsbackend\Process\Service\Process;
 use BO\Zmsbackend\Process\Service\ProcessStatusFree;
 use BO\Zmsbackend\Slot\Service\Slot;
+use BO\Zmsentities\Availability as AvailabilityEntity;
 use BO\Zmsentities\Process as ProcessEntity;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -119,6 +120,40 @@ class SlotSplitAvailabilityTest extends \BO\Zmsbackend\Tests\Service\Base
         $this->reserveAt('04:00', 6, 'public');
     }
 
+    public function testClerkCanBookRemainingCapacityAcrossAdjacentOpenings(): void
+    {
+        $first = $this->updateOpening('03:00:00', '04:00:00');
+        $second = $this->addOpening($first, '04:00:00', '06:00:00');
+        $overlap = $this->addOpening($first, '03:45:00', '04:15:00');
+        (new CalculateSlots())->writePostProcessingByScope($first->scope, static::$now);
+
+        $existing = $this->reserveAt('03:45');
+        $this->assertSame(
+            [(int) $overlap->id => 6],
+            array_count_values(array_column($this->readMappings($existing), 'availabilityID'))
+        );
+
+        $service = new ProcessStatusFree();
+        $calendar = $existing->toCalendar();
+        $appointment = $existing->getFirstAppointment();
+        $offered = $service->readFreeProcesses($calendar, static::$now, 'intern', 6)->getAppointmentList();
+        $this->assertTrue($offered->hasAppointment($appointment));
+        $offeredPublic = $service->readFreeProcesses($calendar, static::$now, 'public', 6)->getAppointmentList();
+        $this->assertFalse($offeredPublic->hasAppointment($appointment));
+
+        $secondBooking = $this->reserveAt('03:45');
+        $this->assertSame(6, (int) $secondBooking->getFirstAppointment()->getSlotCount());
+        $this->assertSame(
+            [(int) $first->id => 3, (int) $second->id => 3],
+            array_count_values(array_column($this->readMappings($secondBooking), 'availabilityID'))
+        );
+        $offered = $service->readFreeProcesses($calendar, static::$now, 'intern', 6)->getAppointmentList();
+        $this->assertFalse($offered->hasAppointment($appointment));
+
+        $this->expectException(ProcessReserveFailed::class);
+        $this->reserveAt('03:45');
+    }
+
     public function testRepairDoesNotTreatMappingsAtAnotherScopeAsOccupied(): void
     {
         [$process, $first] = $this->splitOpeningAroundBooking();
@@ -146,20 +181,7 @@ class SlotSplitAvailabilityTest extends \BO\Zmsbackend\Tests\Service\Base
     private function splitOpeningAroundBooking(int $slotCount = 6): array
     {
         $availabilityService = new Availability();
-        $first = $availabilityService->readEntity(self::AVAILABILITY_ID, 2);
-        $first->startDate = strtotime('2016-05-30');
-        $first->endDate = strtotime('2016-05-30');
-        $first->startTime = '00:05:00';
-        $first->endTime = '07:00:00';
-        $first->slotTimeInMinutes = 5;
-        $first->multipleSlotsAllowed = true;
-        $first->bookable['startInDays'] = 0;
-        $first->bookable['endInDays'] = 60;
-        $first->workstationCount['intern'] = 1;
-        $first->workstationCount['public'] = 1;
-        $first->version++;
-        $first = $availabilityService->updateEntity($first->id, $first, 2);
-        (new Slot())->writeByAvailability($first, static::$now);
+        $first = $this->updateOpening('00:05:00', '07:00:00');
         $process = $this->reserveAt('03:45', $slotCount);
         $this->assertCount($slotCount, $this->readMappings($process));
 
@@ -167,16 +189,42 @@ class SlotSplitAvailabilityTest extends \BO\Zmsbackend\Tests\Service\Base
         $first->version++;
         $first = $availabilityService->updateEntity($first->id, $first, 2);
         (new Slot())->writeByAvailability($first, static::$now);
-        $second = clone $first;
-        $second->id = null;
-        $second->startTime = '04:00:00';
-        $second->endTime = '07:00:00';
-        $second->version = 1;
-        $second = $availabilityService->writeEntity($second, 2);
-        (new Slot())->writeByAvailability($second, static::$now);
+        $second = $this->addOpening($first, '04:00:00', '07:00:00');
         (new CalculateSlots())->writePostProcessingByScope($first->scope, static::$now);
 
         return [$process, $first, $second];
+    }
+
+    private function updateOpening(string $start, string $end): AvailabilityEntity
+    {
+        $service = new Availability();
+        $opening = $service->readEntity(self::AVAILABILITY_ID, 2);
+        $opening->startDate = strtotime('2016-05-30');
+        $opening->endDate = strtotime('2016-05-30');
+        $opening->startTime = $start;
+        $opening->endTime = $end;
+        $opening->slotTimeInMinutes = 5;
+        $opening->multipleSlotsAllowed = true;
+        $opening->bookable['startInDays'] = 0;
+        $opening->bookable['endInDays'] = 60;
+        $opening->workstationCount['intern'] = 1;
+        $opening->workstationCount['public'] = 1;
+        $opening->version++;
+        $opening = $service->updateEntity($opening->id, $opening, 2);
+        (new Slot())->writeByAvailability($opening, static::$now);
+        return $opening;
+    }
+
+    private function addOpening(AvailabilityEntity $template, string $start, string $end): AvailabilityEntity
+    {
+        $opening = clone $template;
+        $opening->id = null;
+        $opening->startTime = $start;
+        $opening->endTime = $end;
+        $opening->version = 1;
+        $opening = (new Availability())->writeEntity($opening, 2);
+        (new Slot())->writeByAvailability($opening, static::$now);
+        return $opening;
     }
 
     private function reserveAt(string $time, int $slotCount = 6, string $slotType = 'intern'): ProcessEntity

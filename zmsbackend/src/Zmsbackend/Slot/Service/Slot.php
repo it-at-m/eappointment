@@ -1006,10 +1006,13 @@ class Slot extends \BO\Zmsbackend\Base
             'processId' => $processId,
             'availabilityId' => $availabilityId,
         ]);
-        $rows = [];
-        foreach (static::selectProcessSlotIds($candidates, $availabilityId) as $slotId) {
-            $rows[] = [$slotId, $processId];
-        }
+        $this->writeSlotProcessMappingForSlots($processId, static::selectProcessSlotIds($candidates, $availabilityId));
+    }
+
+    /** @param list<int> $slotIds */
+    public function writeSlotProcessMappingForSlots(string|int $processId, array $slotIds): void
+    {
+        $rows = array_map(static fn (int $slotId) => [$slotId, $processId], $slotIds);
         $this->writeChunks(\BO\Zmsbackend\Slot\Repository\Slot::QUERY_INSERT_SLOT_PROCESS, '', $rows);
     }
 
