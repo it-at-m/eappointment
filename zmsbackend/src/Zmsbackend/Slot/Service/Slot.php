@@ -1053,6 +1053,14 @@ class Slot extends \BO\Zmsbackend\Base
         return $this;
     }
 
+    public function reassignSlotProcessMapping(string|int $oldProcessId, string|int $newProcessId): void
+    {
+        $this->perform(\BO\Zmsbackend\Slot\Repository\Slot::QUERY_REASSIGN_SLOT_PROCESS, [
+            'oldProcessId' => $oldProcessId,
+            'newProcessId' => $newProcessId,
+        ]);
+    }
+
     public function writeCanceledByTimeAndScope(\DateTimeInterface $dateTime, \BO\Zmsentities\Scope $scope): bool
     {
         $status = $this->perform(\BO\Zmsbackend\Slot\Repository\Slot::QUERY_UPDATE_SLOT_MISSING_AVAILABILITY_BY_SCOPE, [

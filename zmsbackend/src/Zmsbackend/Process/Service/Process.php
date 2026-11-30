@@ -213,12 +213,8 @@ class Process extends \BO\Zmsbackend\Base implements \BO\Zmsbackend\Interfaces\R
 // update new process with old credentials, also assigned requests and following slots
         $this->updateFollowingProcesses($processTempNewId, $processNew);
         $this->updateReassignedRequests($processTempNewId, $processNew->getId());
-//keep the availability chosen by the reservation, then delete slot mapping for temp process id
-        $slotService = new \BO\Zmsbackend\Slot\Service\Slot();
-        $reservedAvailabilityId = $slotService->readMappedAvailabilityId($processTempNewId);
-        $slotService->deleteSlotProcessMappingFor($processTempNewId);
-//write new slot mapping for changed process with old credentials because new appointment data
-        $slotService->writeSlotProcessMappingFor($processNew->getId(), $reservedAvailabilityId);
+        // Keep the exact slots reserved, including any continuation in another opening section.
+        (new \BO\Zmsbackend\Slot\Service\Slot())->reassignSlotProcessMapping($processTempNewId, $processNew->getId());
         \BO\Zmsbackend\Log\Service\Log::writeProcessLog("UPDATE (\BO\Zmsbackend\Process\Service\Process::writeEntityWithNewAppointment) $process ", \BO\Zmsbackend\Log\Service\Log::ACTION_EDITED, $process);
         $status = ($keepReserved) ? Entity::STATUS_RESERVED : ENTITY::STATUS_CONFIRMED;
         return $this->updateProcessStatus($processNew, $status, $now, $resolveReferences);

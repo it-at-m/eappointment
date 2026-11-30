@@ -234,6 +234,10 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
 
     const string QUERY_INSERT_SLOT_PROCESS = 'INSERT INTO slot_process (slotID, processID) VALUES ';
 
+    const string QUERY_REASSIGN_SLOT_PROCESS = '
+        UPDATE slot_process SET processID = :newProcessId WHERE processID = :oldProcessId
+    ';
+
     const string QUERY_DELETE_SLOT_PROCESS_CANCELLED = '
         DELETE sp 
             FROM slot_process sp LEFT JOIN slot s USING (slotID)
