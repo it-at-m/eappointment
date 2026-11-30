@@ -15,7 +15,7 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     container:
-      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:09ecca92248f9521714fe94bb00c2dbd87464e01c00ce984ac218e7dc1e509c3"
+      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:cc7a480b36865376d46cfa528a7114141ad9356c29958d8990f0bfad3d02a276"
     services:
       mariadb:
         image: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
