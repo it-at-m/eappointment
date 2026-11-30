@@ -71,6 +71,8 @@ class Slot extends \BO\Zmsbackend\Base
             $appointment,
             $overwriteSlotsCount
         );
+        // Extending the slot list needs the real slot length, an empty availability assumes 10 minutes
+        $appointment->availability = ['slotTimeInMinutes' => $availability->slotTimeInMinutes];
         $slotList = $availability->getSlotList()->withSlotsForAppointment($appointment, $extendSlotList);
         if ($lockSlots && count($slotList) > 0) {
             // One FOR UPDATE for all slots avoids row-by-row lock interleaving (deadlocks with calculateSlots).
@@ -164,6 +166,7 @@ class Slot extends \BO\Zmsbackend\Base
                 $appointment,
                 $overwriteSlotsCount
             );
+            $candidateAppointment->availability = ['slotTimeInMinutes' => $candidate->slotTimeInMinutes];
             try {
                 $slotList = $candidate->getSlotList()->withSlotsForAppointment($candidateAppointment, $extendSlotList);
             } catch (\BO\Zmsentities\Exception\AppointmentNotFitInSlotList) {
