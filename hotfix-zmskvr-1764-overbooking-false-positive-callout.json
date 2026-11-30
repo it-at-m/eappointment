@@ -1,10 +1,10 @@
 {
   "branch": "hotfix-zmskvr-1764-overbooking-false-positive-callout",
   "branchSlug": "hotfix-zmskvr-1764-overbooking-false-positive-callout",
-  "runId": "46415532760",
-  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46415532760",
-  "runStartedAt": "2026-11-30T12:07:13Z",
-  "publishedAt": "2026-11-30T12:43:18.262Z",
+  "runId": "46421759980",
+  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46421759980",
+  "runStartedAt": "2026-11-30T12:45:54Z",
+  "publishedAt": "2026-11-30T12:55:20.929Z",
   "features": {
     "feature-ui-zmsadmin-booking-zmskvr-1328": {
       "status": "passed",
@@ -2617,20 +2617,20 @@
       }
     },
     "feature-ui-zmscitizenview-calendar-zmskvr-236-zmskvr-701-zmskvr-739-zmskvr-110-zmskvr-513-zmskvr-707-zmskvr-1656-zmskvr-1685-calendar-list-view": {
-      "status": "failed",
-      "shard": "zmscitizenview",
+      "status": "passed",
+      "shard": "custom",
       "browser": "chrome",
       "rel": "ui/zmscitizenview/calendar/zmskvr-236_zmskvr-701_zmskvr-739_zmskvr-110_zmskvr-513_zmskvr-707_zmskvr-1656_zmskvr-1685_calendar_list_view.feature",
-      "runId": "46415532760",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46415532760",
-      "runStartedAt": "2026-11-30T12:07:13Z",
+      "runId": "46421759980",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46421759980",
+      "runStartedAt": "2026-11-30T12:45:54Z",
       "browsers": {
         "chrome": {
-          "status": "failed",
-          "shard": "zmscitizenview",
-          "runId": "46415532760",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46415532760",
-          "runStartedAt": "2026-11-30T12:07:13Z"
+          "status": "passed",
+          "shard": "custom",
+          "runId": "46421759980",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/46421759980",
+          "runStartedAt": "2026-11-30T12:45:54Z"
         }
       }
     },
