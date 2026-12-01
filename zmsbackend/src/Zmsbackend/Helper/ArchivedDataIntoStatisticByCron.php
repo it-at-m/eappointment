@@ -19,6 +19,8 @@ class ArchivedDataIntoStatisticByCron
 
     protected $archivedList = [];
 
+    protected int $failureCount = 0;
+
     public function __construct(?int $limit = null, bool $verbose = false)
     {
         if ($verbose) {
@@ -72,6 +74,16 @@ class ArchivedDataIntoStatisticByCron
         return $this->archivedList;
     }
 
+    public function hasFailures(): bool
+    {
+        return $this->failureCount > 0;
+    }
+
+    public function getFailureCount(): int
+    {
+        return $this->failureCount;
+    }
+
     protected function logMessage(string $message, string $level = 'info'): void
     {
         $this->writeVerboseCronLog($message, $level);
@@ -118,9 +130,12 @@ class ArchivedDataIntoStatisticByCron
                     . " for scope {$scope->getId()} archived on $processDate"
                 );
             } else {
-                $this->logMessage(
-                    "WARN: Could not archive process {$process->archiveId} with request {$requestId}!"
-                );
+                $this->failureCount++;
+                \App::$log->warning('Could not archive process into statistic table', [
+                    'process_id' => $process->archiveId,
+                    'request_id' => $requestId,
+                    'scope_id' => $scope->getId(),
+                ]);
             }
         }
     }
