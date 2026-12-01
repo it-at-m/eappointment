@@ -37,9 +37,63 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
     const string QUERY_LAST_CHANGED_SCOPE = '
         SELECT MAX(updateTimestamp) AS dateString FROM slot WHERE scopeID = :scopeID;';
 
-    const string QUERY_INSERT_SLOT_PROCESS = '
-        INSERT INTO slot_process
-        VALUES(?,?,?) 
+    /**
+     * Active (free or full, not cancelled) slots of one scope and day with their current occupancy,
+     * used to decide which of several overlapping availabilities gets an appointment.
+     * Full slots are needed, otherwise a full slot looks like a gap in its availability.
+     */
+    const string QUERY_SELECT_SLOT_OCCUPANCY_BY_SCOPE_AND_DAY = '
+        SELECT
+            s.slotID,
+            s.availabilityID,
+            s.time,
+            s.slotTimeInMinutes,
+            s.public,
+            s.intern,
+            COUNT(sp.processID) AS confirmed
+        FROM slot s
+            LEFT JOIN slot_process sp ON sp.slotID = s.slotID
+        WHERE
+            s.scopeID = :scopeID
+            AND s.year = :year
+            AND s.month = :month
+            AND s.day = :day
+            AND s.status IN ("free", "full")
+        GROUP BY s.slotID
+        ORDER BY s.availabilityID, s.time
+    ';
+
+    const string QUERY_SELECT_PROCESS_FOR_SLOT_MAPPING = '
+        SELECT
+            b.BuergerID,
+            b.StandortID,
+            b.Datum,
+            b.Uhrzeit,
+            b.istFolgeterminvon,
+            b.hatFolgetermine,
+            b.apiClientID,
+            ac.accesslevel
+        FROM buerger b
+            LEFT JOIN apiclient ac ON ac.apiClientID = b.apiClientID
+        WHERE b.BuergerID = :processId
+    ';
+
+    const string QUERY_SELECT_FOLLOWING_PROCESS_IDS = '
+        SELECT b.BuergerID
+        FROM buerger b
+        WHERE b.istFolgeterminvon = :processId
+        ORDER BY b.Uhrzeit, b.BuergerID
+    ';
+
+    const string QUERY_SELECT_MAPPED_AVAILABILITY_BY_PROCESS = '
+        SELECT s.availabilityID
+        FROM slot_process sp
+            INNER JOIN slot s ON s.slotID = sp.slotID
+        WHERE
+            sp.processID = :processId
+            AND s.status IN ("free", "full")
+        ORDER BY s.year, s.month, s.day, s.time, s.slotID
+        LIMIT 1
     ';
 
     const string QUERY_SELECT_BY_SCOPE_AND_DAY = '
@@ -54,44 +108,136 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
     ';
 
     const string QUERY_SELECT_MISSING_PROCESS = '
-        SELECT 
-          s.slotID,
+        SELECT DISTINCT
           b.BuergerID,
-          NOW() updateTimestamp
+          b.istFolgeterminvon
         FROM slot s
           INNER JOIN buerger b ON
-            s.year = YEAR(b.Datum)
-            AND s.month = MONTH(b.Datum)
-            AND s.day = DAY(b.Datum)
-            AND s.scopeID = b.StandortID
-            AND b.Uhrzeit BETWEEN s.time AND SEC_TO_TIME(TIME_TO_SEC(s.time) + (s.slotTimeInMinutes * 60) - 1)
-            AND s.status = "free"
-          LEFT JOIN slot_process sp ON b.BuergerID = sp.processID
-        WHERE
-          sp.processID IS NULL
+            s.scopeID = b.StandortID
+            AND s.status IN ("free", "full")
+            AND (
+              (
+                s.slotTimeInMinutes = 5
+                AND (b.istFolgeterminvon IS NULL OR b.istFolgeterminvon = 0)
+                AND (
+                  (
+                    s.year = YEAR(b.Datum)
+                    AND s.month = MONTH(b.Datum)
+                    AND s.day = DAY(b.Datum)
+                    AND s.time < ADDTIME(
+                        b.Uhrzeit,
+                        SEC_TO_TIME((IFNULL(b.hatFolgetermine, 0) + 1) * s.slotTimeInMinutes * 60)
+                    )
+                    AND ADDTIME(s.time, SEC_TO_TIME(s.slotTimeInMinutes * 60)) > b.Uhrzeit
+                  )
+                  OR (
+                    ADDTIME(
+                        b.Uhrzeit,
+                        SEC_TO_TIME((IFNULL(b.hatFolgetermine, 0) + 1) * s.slotTimeInMinutes * 60)
+                    ) >= "24:00:00"
+                    AND STR_TO_DATE(CONCAT(s.year, "-", s.month, "-", s.day), "%Y-%m-%d")
+                        = DATE_ADD(b.Datum, INTERVAL 1 DAY)
+                    AND s.time < SUBTIME(
+                        ADDTIME(
+                            b.Uhrzeit,
+                            SEC_TO_TIME((IFNULL(b.hatFolgetermine, 0) + 1) * s.slotTimeInMinutes * 60)
+                        ),
+                        "24:00:00"
+                    )
+                  )
+                )
+              )
+              OR (
+                IFNULL(s.slotTimeInMinutes, 0) <> 5
+                AND s.year = YEAR(b.Datum)
+                AND s.month = MONTH(b.Datum)
+                AND s.day = DAY(b.Datum)
+                AND b.Uhrzeit BETWEEN s.time
+                  AND SEC_TO_TIME(TIME_TO_SEC(s.time) + (s.slotTimeInMinutes * 60) - 1)
+              )
+            )
+          LEFT JOIN (slot_process sp INNER JOIN slot mapped ON mapped.slotID = sp.slotID)
+            ON sp.processID = b.BuergerID
+            AND mapped.scopeID = b.StandortID
+            AND (
+              IFNULL(s.slotTimeInMinutes, 0) <> 5
+              OR (
+                mapped.status IN ("free", "full")
+                AND mapped.year = s.year AND mapped.month = s.month AND mapped.day = s.day
+                AND mapped.time = s.time
+              )
+            )
+        WHERE sp.processID IS NULL
     ';
+    const string QUERY_SELECT_MISSING_PROCESS_FROM_DATE = ' AND b.Datum >= :fromDate';
+
     const string QUERY_SELECT_MISSING_PROCESS_BY_SCOPE = '
           AND s.scopeID = :scopeID
     ';
 
-
-    const string QUERY_INSERT_SLOT_PROCESS_ID = '
-        REPLACE INTO slot_process
-        SELECT 
-          s.slotID,
-          b.BuergerID,
-          NOW()
-        FROM slot s
-          INNER JOIN buerger b ON
-            s.year = YEAR(b.Datum)
-            AND s.month = MONTH(b.Datum)
-            AND s.day = DAY(b.Datum)
-            AND s.scopeID = b.StandortID
-            AND s.status = "free"
-            AND b.Uhrzeit BETWEEN s.time AND SEC_TO_TIME(TIME_TO_SEC(s.time) + (s.slotTimeInMinutes * 60) - 1)
+    /**
+     * Candidates for the whole booked interval, including continuations in other opening sections.
+     * Keep the booking grid and prefer shorter availabilities when a continuation has several candidates.
+     */
+    const string QUERY_SELECT_SLOT_PROCESS_CANDIDATES = '
+        SELECT
+          s.slotID, s.availabilityID, s.year, s.month, s.day, s.time, s.intern,
+          (SELECT COUNT(*) FROM slot_process sp WHERE sp.slotID = s.slotID) AS confirmed
+        FROM buerger b
+          INNER JOIN oeffnungszeit booked ON booked.OeffnungszeitID = :availabilityId
+          INNER JOIN slot s ON s.scopeID = b.StandortID
+            AND s.status IN ("free", "full")
+            AND s.slotTimeInMinutes = COALESCE((
+              SELECT original.slotTimeInMinutes FROM slot original
+              WHERE original.availabilityID = booked.OeffnungszeitID
+                AND original.scopeID = b.StandortID
+                AND original.year = YEAR(b.Datum) AND original.month = MONTH(b.Datum)
+                AND original.day = DAY(b.Datum) AND original.status IN ("free", "full")
+              LIMIT 1
+            ), FLOOR(TIME_TO_SEC(booked.time_slot) / 60))
+            AND (
+              (
+                s.year = YEAR(b.Datum)
+                AND s.month = MONTH(b.Datum)
+                AND s.day = DAY(b.Datum)
+                AND s.time < ADDTIME(
+                  b.Uhrzeit,
+                  SEC_TO_TIME((IFNULL(b.hatFolgetermine, 0) + 1) * s.slotTimeInMinutes * 60)
+                )
+                AND ADDTIME(s.time, SEC_TO_TIME(s.slotTimeInMinutes * 60)) > b.Uhrzeit
+              )
+              OR (
+                ADDTIME(
+                  b.Uhrzeit,
+                  SEC_TO_TIME((IFNULL(b.hatFolgetermine, 0) + 1) * s.slotTimeInMinutes * 60)
+                ) >= "24:00:00"
+                AND s.year = YEAR(DATE_ADD(b.Datum, INTERVAL 1 DAY))
+                AND s.month = MONTH(DATE_ADD(b.Datum, INTERVAL 1 DAY))
+                AND s.day = DAY(DATE_ADD(b.Datum, INTERVAL 1 DAY))
+                AND s.time < SUBTIME(
+                  ADDTIME(
+                    b.Uhrzeit,
+                    SEC_TO_TIME((IFNULL(b.hatFolgetermine, 0) + 1) * s.slotTimeInMinutes * 60)
+                  ),
+                  "24:00:00"
+                )
+              )
+            )
+          INNER JOIN oeffnungszeit a ON a.OeffnungszeitID = s.availabilityID
         WHERE
           b.BuergerID = :processId
+        ORDER BY s.year, s.month, s.day, s.time,
+          TIMEDIFF(IF(a.appointment_start_time, a.appointment_end_time, a.end_time),
+            IF(a.appointment_start_time, a.appointment_start_time, a.start_time)),
+          s.availabilityID
     ';
+
+    const string QUERY_INSERT_SLOT_PROCESS = 'INSERT INTO slot_process (slotID, processID) VALUES ';
+
+    const string QUERY_REASSIGN_SLOT_PROCESS = '
+        UPDATE slot_process SET processID = :newProcessId WHERE processID = :oldProcessId
+    ';
+
     const string QUERY_DELETE_SLOT_PROCESS_CANCELLED = '
         DELETE sp 
             FROM slot_process sp LEFT JOIN slot s USING (slotID)
@@ -126,19 +272,63 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
     ';
 
     const string QUERY_SELECT_DELETABLE_SLOT_PROCESS = '
-        SELECT sp.processID AS processId
+        SELECT sp.slotID AS slotID, sp.processID AS processID
             FROM slot_process sp
               LEFT JOIN buerger b ON sp.processID = b.BuergerID
               LEFT JOIN slot s ON sp.slotID = s.slotID
             WHERE (
                 b.BuergerID IS NULL
                 OR (
+                  s.slotTimeInMinutes = 5
+                  AND b.istFolgeterminvon IS NOT NULL
+                  AND b.istFolgeterminvon <> 0
+                )
+                OR (
                   b.updateTimestamp > sp.updateTimestamp
                   AND (
-                    b.Uhrzeit NOT BETWEEN s.time AND SEC_TO_TIME(TIME_TO_SEC(s.time) + (s.slotTimeInMinutes * 60) - 1)
-                    OR s.month != MONTH(b.Datum)
-                    OR s.day != DAY(b.Datum)
-                    OR s.scopeID != b.StandortID
+                    s.scopeID != b.StandortID
+                    OR (
+                      NOT (
+                        s.year = YEAR(b.Datum)
+                        AND s.month = MONTH(b.Datum)
+                        AND s.day = DAY(b.Datum)
+                      )
+                      AND NOT (
+                        s.slotTimeInMinutes = 5
+                        AND (b.istFolgeterminvon IS NULL OR b.istFolgeterminvon = 0)
+                        AND ADDTIME(
+                            b.Uhrzeit,
+                            SEC_TO_TIME((IFNULL(b.hatFolgetermine, 0) + 1) * s.slotTimeInMinutes * 60)
+                        ) >= "24:00:00"
+                        AND STR_TO_DATE(CONCAT(s.year, "-", s.month, "-", s.day), "%Y-%m-%d")
+                            = DATE_ADD(b.Datum, INTERVAL 1 DAY)
+                        AND s.time < SUBTIME(
+                            ADDTIME(
+                                b.Uhrzeit,
+                                SEC_TO_TIME((IFNULL(b.hatFolgetermine, 0) + 1) * s.slotTimeInMinutes * 60)
+                            ),
+                            "24:00:00"
+                        )
+                      )
+                    )
+                    OR (
+                      s.slotTimeInMinutes = 5
+                      AND s.year = YEAR(b.Datum)
+                      AND s.month = MONTH(b.Datum)
+                      AND s.day = DAY(b.Datum)
+                      AND (
+                        s.time >= ADDTIME(
+                            b.Uhrzeit,
+                            SEC_TO_TIME((IFNULL(b.hatFolgetermine, 0) + 1) * s.slotTimeInMinutes * 60)
+                        )
+                        OR ADDTIME(s.time, SEC_TO_TIME(s.slotTimeInMinutes * 60)) <= b.Uhrzeit
+                      )
+                    )
+                    OR (
+                      IFNULL(s.slotTimeInMinutes, 0) <> 5
+                      AND b.Uhrzeit NOT BETWEEN s.time
+                        AND SEC_TO_TIME(TIME_TO_SEC(s.time) + (s.slotTimeInMinutes * 60) - 1)
+                    )
                   )
                 )
               ) 
@@ -178,6 +368,56 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
     LIMIT 1
 ';
 
+    const string QUERY_SELECT_SLOT_FOR_UPDATE = self::QUERY_SELECT_SLOT . ' FOR UPDATE';
+
+    const string QUERY_SELECT_SLOTS_IN_RANGE = '
+    SELECT slotID, time, year, month, day FROM slot WHERE
+      scopeID = :scopeID
+      AND availabilityID = :availabilityID
+      AND year >= :yearFrom
+      AND year <= :yearTo
+';
+
+    /**
+     * Columns written for one slot row, apart from slotID.
+     *
+     * @var list<string>
+     */
+    const array SLOT_WRITE_COLUMNS = [
+        'scopeID',
+        'availabilityID',
+        'version',
+        'year',
+        'month',
+        'day',
+        'time',
+        'public',
+        'intern',
+        'status',
+        'slotTimeInMinutes',
+        'createTimestamp',
+    ];
+
+    const string QUERY_CREATE_CALC_SLOT_ORDER = '
+        CREATE TEMPORARY TABLE IF NOT EXISTS `zms_calc_slot_order` (
+            `dayKey` CHAR(10) NOT NULL,
+            `sequence` SMALLINT UNSIGNED NOT NULL,
+            `slotID` INT UNSIGNED NOT NULL,
+            PRIMARY KEY (`dayKey`, `sequence`)
+        ) ENGINE=MEMORY
+    ';
+
+    const string QUERY_DELETE_CALC_SLOT_ORDER = 'DELETE FROM `zms_calc_slot_order`';
+
+    const string QUERY_INSERT_CALC_SLOT_ORDER = '
+        INSERT INTO `zms_calc_slot_order` (`dayKey`, `sequence`, `slotID`) VALUES
+    ';
+
+    const string QUERY_DELETE_HIERA_FOR_CALC_ORDER = '
+        DELETE `hiera` FROM `slot_hiera` `hiera`
+        INNER JOIN `zms_calc_slot_order` `orderedSlot` ON `orderedSlot`.`slotID` = `hiera`.`slotID`
+    ';
+
     /**
      * Lock multiple appointment slots in one statement.
      * Placeholders for time IN (...) are injected by Slot::lockSlotsForAppointment.
@@ -195,12 +435,19 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
     FOR UPDATE
 ';
 
-    const string QUERY_INSERT_ANCESTOR = '
-    INSERT INTO slot_hiera SET slotID = :slotID, ancestorID = :ancestorID, ancestorLevel = :ancestorLevel
-';
-
-    const string QUERY_DELETE_ANCESTOR = '
-    DELETE FROM slot_hiera WHERE slotID = :slotID
+    /**
+     * Lock the slots of several overlapping availabilities in one statement (consistent slotID order)
+     */
+    public const string QUERY_SELECT_CANDIDATE_SLOTS_FOR_UPDATE = '
+    SELECT slotID FROM slot WHERE
+      scopeID = ?
+      AND year = ?
+      AND month = ?
+      AND day = ?
+      AND availabilityID IN (%s)
+      AND time IN (%s)
+    ORDER BY slotID ASC
+    FOR UPDATE
 ';
 
     const string QUERY_CANCEL_AVAILABILITY = '
@@ -286,5 +533,110 @@ class Slot extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Query\Map
     {
         $this->query->where('slot.slotID', '=', $slotID);
         return $this;
+    }
+
+    public static function deleteStaleSlotProcessSql(bool $byScope): string
+    {
+        $select = self::QUERY_SELECT_DELETABLE_SLOT_PROCESS;
+        if ($byScope) {
+            $select .= self::QUERY_SELECT_DELETABLE_SLOT_PROCESS_BY_SCOPE;
+        }
+        return 'DELETE sp_del FROM slot_process sp_del INNER JOIN (
+            SELECT slotID, processID FROM (' . $select . ') stale_ids
+        ) stale ON stale.processID = sp_del.processID AND stale.slotID = sp_del.slotID';
+    }
+
+    /**
+     * Ancestor level 1 is the slot itself. Higher levels are the earlier slots that day.
+     */
+    public static function insertAncestorChainsSql(int $maximumEarlierSlots): string
+    {
+        return '
+            INSERT INTO `slot_hiera` (`slotID`, `ancestorID`, `ancestorLevel`)
+            SELECT `slotRow`.`slotID`, `ancestorRow`.`slotID`, `slotRow`.`sequence` - `ancestorRow`.`sequence` + 1
+            FROM `zms_calc_slot_order` `slotRow`
+            INNER JOIN `zms_calc_slot_order` `ancestorRow`
+              ON `ancestorRow`.`dayKey` = `slotRow`.`dayKey`
+             AND `ancestorRow`.`sequence` <= `slotRow`.`sequence`
+             AND `ancestorRow`.`sequence` + ' . $maximumEarlierSlots . ' >= `slotRow`.`sequence`
+        ';
+    }
+
+    /**
+     * @return array{prefix: string, suffix: string}
+     */
+    public static function upsertSlotRowsSql(): array
+    {
+        $columns = array_merge(['slotID'], self::SLOT_WRITE_COLUMNS);
+        $assignments = [];
+        foreach (self::SLOT_WRITE_COLUMNS as $column) {
+            $assignments[] = sprintf('`%s` = VALUES(`%s`)', $column, $column);
+        }
+
+        return [
+            'prefix' => 'INSERT INTO `slot` (' . self::quotedColumns($columns) . ') VALUES ',
+            'suffix' => ' ON DUPLICATE KEY UPDATE ' . implode(', ', $assignments),
+        ];
+    }
+
+    /**
+     * @return array{prefix: string, suffix: string}
+     */
+    public static function insertSlotRowsSql(): array
+    {
+        return [
+            'prefix' => 'INSERT INTO `slot` (' . self::quotedColumns(self::SLOT_WRITE_COLUMNS) . ') VALUES ',
+            'suffix' => '',
+        ];
+    }
+
+    /**
+     * @param array<string, int|string> $values
+     * @return list<int|string>
+     */
+    public static function packSlotRow(array $values, ?int $slotId = null): array
+    {
+        $packedRow = [];
+        foreach (self::SLOT_WRITE_COLUMNS as $column) {
+            $packedRow[] = $values[$column];
+        }
+        if ($slotId !== null) {
+            array_unshift($packedRow, $slotId);
+        }
+
+        return $packedRow;
+    }
+
+    /**
+     * @param list<string> $columns
+     */
+    public static function quotedColumns(array $columns): string
+    {
+        return implode(',', array_map(static fn (string $column): string => '`' . $column . '`', $columns));
+    }
+
+    /**
+     * @param list<list<int|string>> $rows
+     * @return list<array{sql: string, parameters: list<int|string>}>
+     */
+    public static function chunkedStatements(string $prefix, string $suffix, array $rows): array
+    {
+        $statements = [];
+        foreach (array_chunk($rows, 1000) as $chunk) {
+            $columnCount = count($chunk[0]);
+            $rowPlaceholder = '(' . implode(',', array_fill(0, $columnCount, '?')) . ')';
+            $parameters = [];
+            foreach ($chunk as $row) {
+                foreach ($row as $value) {
+                    $parameters[] = $value;
+                }
+            }
+            $statements[] = [
+                'sql' => $prefix . implode(',', array_fill(0, count($chunk), $rowPlaceholder)) . $suffix,
+                'parameters' => $parameters,
+            ];
+        }
+
+        return $statements;
     }
 }

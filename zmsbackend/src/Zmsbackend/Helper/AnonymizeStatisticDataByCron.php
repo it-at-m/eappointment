@@ -33,7 +33,7 @@ class AnonymizeStatisticDataByCron
         }
     }
 
-    public function startAnonymizing(\DateTimeImmutable $currentDate, bool $commit = false): void
+    public function startAnonymizing(\DateTimeImmutable $currentDate, bool $commit = false): bool
     {
         // Adjust the currentDate based on the numeric timespan
         $targetDate = $currentDate->modify("-{$this->timespan} days");
@@ -49,15 +49,18 @@ class AnonymizeStatisticDataByCron
                 \App::$log->info('Anonymization process completed successfully', [
                     'olderThan' => $targetDate->format('Y-m-d'),
                 ]);
+                return true;
             } else {
                 \App::$log->error('Anonymization process failed', [
                     'olderThan' => $targetDate->format('Y-m-d'),
                 ]);
+                return false;
             }
         } else {
             \App::$log->notice('Anonymization dry run — no database changes', [
                 'olderThan' => $targetDate->format('Y-m-d'),
             ]);
+            return true;
         }
     }
 }

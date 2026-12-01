@@ -9,11 +9,11 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 
@@ -31,6 +31,9 @@ public class AdminPage extends BasePage {
 
     private static final String HEADER_CHANGE_SELECTION_LOCATOR = ".page-header__scope a[title=\"Auswahl ändern\"]";
     private static final String NAV_SELECT_LOCATION_LOCATOR = "//nav//a[normalize-space()='Standort auswählen']";
+    /** Workstation select form. The queue cluster switch is also name="scope" and must not match. */
+    private static final By WORKSTATION_SELECT_FORM = By.cssSelector("[data-scope-select-form]");
+    private static final String WORKSTATION_SCOPE_SELECT = "[data-scope-select-form] select[name='scope']";
 
     protected final AdminPageContext CONTEXT;
 
@@ -130,12 +133,12 @@ public class AdminPage extends BasePage {
         ensureScopeSelectionForm();
         ScenarioLogManager.getLogger().info("Trying to select location \"" + location + "\"");
         AccountCheckout.checkout("scope:" + location);
-        // Firefox can rebuild the scope <select> while option text is read → StaleElementReference.
+        // The combobox clips the native <select>. Firefox will not click that option, so
+        // select-by-visible-text waits out. Set the option value once its label is present.
         StaleElementReferenceException lastStale = null;
         for (int attempt = 1; attempt <= 3; attempt++) {
             try {
-                selectDropDownListValueByVisibleText(
-                        DEFAULT_EXPLICIT_WAIT_TIME, "scope", LocatorType.NAME, location);
+                setScopeValue(waitForScopeValueByLabel(location));
                 TestDataHelper.setTestData("location", location);
                 return;
             } catch (StaleElementReferenceException stale) {
@@ -158,12 +161,11 @@ public class AdminPage extends BasePage {
         ensureScopeSelectionForm();
         String scopeValue = Integer.toString(scopeId);
         WebElement selectEl = new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME))
-                .until(ExpectedConditions.presenceOfElementLocated(By.name("scope")));
-        Select select = new Select(selectEl);
+                .until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(WORKSTATION_SCOPE_SELECT)));
         String visible = null;
-        for (WebElement option : select.getOptions()) {
+        for (WebElement option : selectEl.findElements(By.tagName("option"))) {
             if (scopeValue.equals(option.getAttribute("value"))) {
-                visible = option.getText();
+                visible = optionLabel(option);
                 break;
             }
         }
@@ -172,8 +174,55 @@ public class AdminPage extends BasePage {
         }
         ScenarioLogManager.getLogger().info("Trying to select location \"" + visible + "\" for scope " + scopeId);
         AccountCheckout.checkout("scope:" + visible);
-        select.selectByValue(scopeValue);
+        setScopeValue(scopeValue);
         TestDataHelper.setTestData("location", visible);
+    }
+
+    /** textContent stays readable after the combobox clips the native options. */
+    private static String optionLabel(WebElement option) {
+        String text = option.getAttribute("textContent");
+        if (text == null || text.isBlank()) {
+            text = option.getText();
+        }
+        return text == null ? "" : text.trim().replaceAll("\\s+", " ");
+    }
+
+    private String waitForScopeValueByLabel(String location) {
+        String wanted = location.trim().replaceAll("\\s+", " ");
+        WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME));
+        wait.ignoring(StaleElementReferenceException.class);
+        return wait.until(driver -> {
+            WebElement selectEl = driver.findElement(By.cssSelector(WORKSTATION_SCOPE_SELECT));
+            for (WebElement option : selectEl.findElements(By.tagName("option"))) {
+                if (!wanted.equals(optionLabel(option))) {
+                    continue;
+                }
+                String value = option.getAttribute("value");
+                if (value != null && !value.isBlank()) {
+                    return value;
+                }
+            }
+            return null;
+        });
+    }
+
+    /** Same assignment as the combobox choose(): the clipped option is not clickable in Firefox. */
+    private void setScopeValue(String scopeValue) {
+        WebElement selectEl = new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME))
+                .ignoring(StaleElementReferenceException.class)
+                .until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(WORKSTATION_SCOPE_SELECT)));
+        ((JavascriptExecutor) DRIVER).executeScript(
+                "const select = arguments[0];"
+                        + "const value = String(arguments[1]);"
+                        + "select.value = value;"
+                        + "select.dispatchEvent(new Event('change', { bubbles: true }));"
+                        + "const toggle = select.closest('.scope-combobox')?.querySelector('.scope-combobox__toggle');"
+                        + "const option = [...select.options].find((item) => item.value === value);"
+                        + "if (toggle && option) {"
+                        + "  toggle.textContent = '(Id: ' + value + ') ' + option.textContent.trim();"
+                        + "}",
+                selectEl,
+                scopeValue);
     }
 
     public void enterWorkstation(String workstation) {
@@ -212,23 +261,76 @@ public class AdminPage extends BasePage {
     public void clickInHeaderOnChangeSelectionButton() {
         CONTEXT.set();
         ScenarioLogManager.getLogger().info("Trying to click on 'Auswahl ändern' Button");
-        if (isWebElementVisible(3, HEADER_CHANGE_SELECTION_LOCATOR, LocatorType.CSSSELECTOR, true)) {
-            clickOnWebElement(DEFAULT_EXPLICIT_WAIT_TIME, HEADER_CHANGE_SELECTION_LOCATOR, LocatorType.CSSSELECTOR, true, CONTEXT);
-            return;
+        // The queue renders its own select[name=scope] (cluster switch, often disabled).
+        // Treating that as the Standort form skips "Auswahl ändern" and then waits on a
+        // control that never lists the target location.
+        By header = By.cssSelector(HEADER_CHANGE_SELECTION_LOCATOR);
+        By nav = By.xpath(NAV_SELECT_LOCATION_LOCATOR);
+        WebDriverWait wait = new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME));
+        wait.pollingEvery(Duration.ofMillis(250));
+        wait.ignoring(StaleElementReferenceException.class);
+        wait.withMessage("Waited " + DEFAULT_EXPLICIT_WAIT_TIME
+                + " seconds for the Standort form or 'Auswahl ändern'.");
+        boolean[] opened = {false};
+        wait.until((ExpectedCondition<Boolean>) driver -> openScopeSelection(driver, header, nav, opened));
+    }
+
+    private boolean workstationSelectFormOpen(WebDriver driver) {
+        return !driver.findElements(WORKSTATION_SELECT_FORM).isEmpty();
+    }
+
+    private boolean openScopeSelection(WebDriver driver, By header, By nav, boolean[] opened) {
+        if (workstationSelectFormOpen(driver)) {
+            if (!opened[0]) {
+                ScenarioLogManager.getLogger().info("Standort form already open; skipping 'Auswahl ändern'.");
+            }
+            return true;
         }
-        ScenarioLogManager.getLogger().info("Header 'Auswahl ändern' not visible, using nav link 'Standort auswählen'");
-        clickOnWebElement(DEFAULT_EXPLICIT_WAIT_TIME, NAV_SELECT_LOCATION_LOCATOR, LocatorType.XPATH, true, CONTEXT);
+        // One navigation. Polling used to click again every 250ms, and Firefox was still
+        // loading the select page, so each click cancelled the previous one.
+        if (opened[0]) {
+            return false;
+        }
+        if (openFirstDisplayed(driver, header)) {
+            opened[0] = true;
+            return workstationSelectFormOpen(driver);
+        }
+        if (openFirstDisplayed(driver, nav)) {
+            opened[0] = true;
+            ScenarioLogManager.getLogger().info("Header 'Auswahl ändern' not visible, using nav link 'Standort auswählen'");
+            return workstationSelectFormOpen(driver);
+        }
+        return false;
+    }
+
+    private boolean openFirstDisplayed(WebDriver driver, By locator) {
+        for (WebElement element : driver.findElements(locator)) {
+            try {
+                if (!element.isDisplayed()) {
+                    continue;
+                }
+                String href = element.getAttribute("href");
+                if (href == null || href.isBlank()) {
+                    continue;
+                }
+                driver.navigate().to(href);
+                return true;
+            } catch (StaleElementReferenceException ex) {
+                return false;
+            }
+        }
+        return false;
     }
 
     /** Opens the Standort form when SSO restored an existing workstation session. */
     private void ensureScopeSelectionForm() {
-        if (!DRIVER.findElements(By.name("scope")).isEmpty()) {
+        if (workstationSelectFormOpen(DRIVER)) {
             return;
         }
         ScenarioLogManager.getLogger().info("Scope form missing after login; opening Standort selection.");
         clickInHeaderOnChangeSelectionButton();
         new WebDriverWait(DRIVER, Duration.ofSeconds(DEFAULT_EXPLICIT_WAIT_TIME))
-                .until(ExpectedConditions.presenceOfElementLocated(By.name("scope")));
+                .until(ExpectedConditions.presenceOfElementLocated(WORKSTATION_SELECT_FORM));
     }
 
     public void clickInNavigationOnOverallCalendar() {

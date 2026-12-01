@@ -15,10 +15,10 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     container:
-      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:2f4879da68218931d1d356cf230c5056c6791979cecdb4317f4c28299211e885"
+      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:cc7a480b36865376d46cfa528a7114141ad9356c29958d8990f0bfad3d02a276"
     services:
       mariadb:
-        image: mariadb:10.11@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae
+        image: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
         env:
           MYSQL_ROOT_PASSWORD: zmsbackend
           MYSQL_DATABASE: zmsbo

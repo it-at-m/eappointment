@@ -27,7 +27,7 @@ class CalendarPage extends BaseController
         $validator = $request->getAttribute('validator');
         $selectedDate = $validator->getParameter('selecteddate')->isString()->getValue();
         $slotType = $validator->getParameter('slotType')->isString()->getValue();
-        $slotsRequired = $validator->getParameter('slotsRequired')->isNumber()->getValue();
+        $slotsRequired = (int) ($validator->getParameter('slotsRequired')->isNumber()->getValue() ?? 0);
         $selectedScopeId = $validator->getParameter('selectedscope')->isNumber()->getValue();
 
         $scope = Helper\AppointmentFormHelper::readSelectedScope($request, $workstation);

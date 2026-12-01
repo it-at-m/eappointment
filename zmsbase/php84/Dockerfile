@@ -3,10 +3,10 @@ ARG NODE_MAJOR="22"
 ARG PHP_VERSION="8.4-fpm-trixie"
 
 # composer version to make available in built image
-FROM composer:2@sha256:4d71c3c2109c61d5415544264b59ad4087e4c5b7244481723664138fd36d5040 AS composer-image
+FROM composer:2@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS composer-image
 
 # php version to actually build
-FROM php:8.4-fpm-trixie@sha256:73e0fe5a155d3d35f3a5d464e17c23021772bae65452a3d26f7725fd829f3ba4 AS base
+FROM php:8.4-fpm-trixie@sha256:89598ce2b089ebe8dd3772f7188a2d47300145fbcea6578de2db96c8e8f026bb AS base
 
 # bash as default shell should exit on non-zero exit-codes in piped commands
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -111,5 +111,5 @@ ARG NODE_MAJOR
 RUN docker-node-install node_${NODE_MAJOR}.x
 
 # Add current Python libraries
-RUN apt update && apt install -y python3 python3-click python3-git && \
+RUN apt update && apt install -y python3 python3-click python3-colorama python3-git && \
     apt clean && rm -rf /var/lib/apt/lists/*

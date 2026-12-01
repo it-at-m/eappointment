@@ -141,17 +141,29 @@ class ProcessStatusFree extends Process
         ?\DateTimeInterface $appointmentTime = null
     ): Collection {
         list($calendar, $dayquery, $days) = $this->prepareCalendarAndDays($calendar, $now, $slotsRequired);
-        $processData = $this->getProcessDataHandle(
+        $processList = $this->readPreparedFreeProcesses(
+            $calendar,
             $days,
             $slotType,
             $slotsRequired,
             $groupData,
-            false,
             $appointmentTime
         );
+        unset($dayquery);
+        return $processList;
+    }
+
+    private function readPreparedFreeProcesses(
+        \BO\Zmsentities\Calendar $calendar,
+        array $days,
+        string $slotType,
+        int|null $slotsRequired,
+        bool $groupData,
+        ?\DateTimeInterface $appointmentTime
+    ): Collection {
         $processList = new Collection();
         $scopeList = [];
-        while ($item = $processData->fetch(\PDO::FETCH_ASSOC)) {
+        foreach ($this->readClassicFreeProcessRows($days, $slotType, $slotsRequired, $groupData, $appointmentTime) as $item) {
             $process = new \BO\Zmsentities\Process($item);
             $process->requests = $calendar->requests;
             $process->appointments->getFirst()->setDateByString(
@@ -168,9 +180,36 @@ class ProcessStatusFree extends Process
             $process->appointments->getFirst()->scope = $process->scope;
             $processList->addEntity($process);
         }
-        $processData->closeCursor();
-        unset($dayquery);
         return $processList;
+    }
+
+    private function readClassicFreeProcessRows(
+        array $days,
+        string $slotType,
+        ?int $slotsRequired,
+        bool $groupData,
+        ?\DateTimeInterface $appointmentTime = null
+    ): iterable {
+        $includeSplitSlots = $slotType === 'intern' && $appointmentTime === null && $slotsRequired !== 1;
+        $regularStarts = [];
+        $handle = $this->getProcessDataHandle($days, $slotType, $slotsRequired, $groupData, false, $appointmentTime);
+        while ($row = $handle->fetch(\PDO::FETCH_ASSOC)) {
+            if ($includeSplitSlots) {
+                $regularStarts[$row['scope__id']][$row['appointments__0__date']] = true;
+            }
+            yield $row;
+        }
+        $handle->closeCursor();
+
+        // Prefer regular bookings; offer split capacity only where there is no regular start.
+        if ($includeSplitSlots) {
+            foreach ((new SplitInternalSlots())->readPlans($days, $slotsRequired) as $plan) {
+                if (!isset($regularStarts[$plan['scope__id']][$plan['appointments__0__date']])) {
+                    unset($plan['slotIds']);
+                    yield $plan;
+                }
+            }
+        }
     }
 
     public function readFreeProcessesMinimalDeduplicated(
@@ -181,17 +220,14 @@ class ProcessStatusFree extends Process
         bool $groupData = false
     ): array {
         list($calendar, $dayquery, $days) = $this->prepareCalendarAndDays($calendar, $now, $slotsRequired);
-        $processData = $this->getProcessDataHandle($days, $slotType, $slotsRequired, $groupData);
-
         $processInfos = [];
-        while ($item = $processData->fetch(\PDO::FETCH_ASSOC)) {
+        foreach ($this->readClassicFreeProcessRows($days, $slotType, $slotsRequired, $groupData) as $item) {
             $processInfo = $this->extractProcessInfo($item, $calendar);
             if ($processInfo) {
                 $processInfos[] = $processInfo;
             }
         }
 
-        $processData->closeCursor();
         unset($dayquery);
 
         return $this->deduplicateWithRoundRobin($processInfos);
@@ -444,38 +480,87 @@ class ProcessStatusFree extends Process
         $process = clone $process;
         $process->status = 'reserved';
         $appointment = $process->getAppointments()->getFirst();
-        $slotList = (new \BO\Zmsbackend\Slot\Service\Slot())->readByAppointment(
-            $appointment,
-            $slotsRequired,
-            (null !== $userAccount),
-            true
-        );
-        $freeProcessList = $this->readFreeProcesses(
+        $appointmentTime = $appointment->toDateTime();
+        // Calendar lookup and the first free-slot check stay outside the slot lock.
+        $this->getWriter();
+        [$calendar, $dayquery, $days] = $this->prepareCalendarAndDays(
             $process->toCalendar(),
             $now,
+            $slotsRequired
+        );
+        $freeProcessList = $this->readPreparedFreeProcesses(
+            $calendar,
+            $days,
             $slotType,
             $slotsRequired,
             false,
-            $appointment->toDateTime()
+            $appointmentTime
         );
-
-        if (!$freeProcessList->getAppointmentList()->hasAppointment($appointment) || ! $slotList) {
+        $availabilityId = $slotIds = null;
+        try {
+            if ($freeProcessList->getAppointmentList()->hasAppointment($appointment)) {
+                [$availabilityId, $slotCount] = $this->lockRegularReservation(
+                    $appointment,
+                    $calendar,
+                    $days,
+                    $slotType,
+                    $slotsRequired,
+                    $userAccount !== null
+                );
+            } elseif ($slotType === 'intern' && $slotsRequired !== 1) {
+                $slotIds = (new SplitInternalSlots())->lockPlan($days, $slotsRequired, $appointment);
+                $slotCount = count($slotIds);
+            } else {
+                $slotCount = 0;
+            }
+        } catch (\BO\Zmsbackend\Exception\Pdo\LockTimeout) {
             throw new \BO\Zmsbackend\Process\Exception\ProcessReserveFailed();
         }
+        if ($slotCount === 0) {
+            throw new \BO\Zmsbackend\Process\Exception\ProcessReserveFailed();
+        }
+        unset($dayquery);
 
-        foreach ($slotList as $slot) {
-            if ($process->id > 99999) {
-                $newProcess = clone $process;
-                $newProcess->getFirstAppointment()->setTime($slot->time);
-                $this->writeNewProcess($newProcess, $now, $process->id, 0, true, $userAccount);
-            } elseif ($process->id === 0) {
-                $process = $this->writeNewProcess($process, $now, 0, count($slotList) - 1, true, $userAccount);
-            } else {
-                throw new \Exception("SQL UPDATE error on inserting new $process on $slot");
-            }
+        // One row stores the length. The save maps every step of that length on the chosen availability.
+        if ($process->id === 0) {
+            $process = $this->writeNewProcess(
+                $process,
+                $now,
+                0,
+                $slotCount - 1,
+                true,
+                $userAccount,
+                $availabilityId,
+                $slotIds
+            );
+        } elseif ($process->id <= 99999) {
+            throw new \Exception("SQL UPDATE error on inserting new $process");
+        } else {
+            throw new \BO\Zmsbackend\Process\Exception\ProcessReserveFailed();
         }
         $this->writeRequestsToDb($process);
         return $this->readEntity($process->getId(), new \BO\Zmsbackend\Helper\NoAuth(), $resolveReferences);
+    }
+
+    /** @return array{?int, int} */
+    private function lockRegularReservation(
+        \BO\Zmsentities\Appointment $appointment,
+        \BO\Zmsentities\Calendar $calendar,
+        array $days,
+        string $slotType,
+        int $slotsRequired,
+        bool $extendSlotList
+    ): array {
+        $reservation = (new \BO\Zmsbackend\Slot\Service\Slot())->readReservationByAppointment(
+            $appointment,
+            $slotsRequired,
+            $extendSlotList,
+            true,
+            $slotType
+        );
+        $free = $this->readPreparedFreeProcesses($calendar, $days, $slotType, $slotsRequired, false, $appointment->toDateTime());
+        $count = $free->getAppointmentList()->hasAppointment($appointment) ? count($reservation['slotList']) : 0;
+        return [(int) $reservation['availability']->getId() ?: null, $count];
     }
 
     /**

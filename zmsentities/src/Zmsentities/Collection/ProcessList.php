@@ -6,6 +6,7 @@ use BO\Zmsentities\Helper\Sorter;
 use BO\Zmsentities\Helper\Property;
 use BO\Zmsentities\Helper\Messaging;
 use BO\Zmsentities\Process;
+use BO\Zmsentities\Slot;
 
 /**
  * @SuppressWarnings(Complexity)
@@ -17,6 +18,8 @@ use BO\Zmsentities\Process;
 class ProcessList extends Base
 {
     public const string ENTITY_CLASS = '\BO\Zmsentities\Process';
+
+    private const int APPOINTMENT_SLOT_MINUTES = 5;
 
     public function toProcessListByTime(string|null $format = null): self
     {
@@ -256,29 +259,137 @@ class ProcessList extends Base
         return $this;
     }
 
-    public function withOutAvailability(\BO\Zmsentities\Collection\AvailabilityList $availabilityList): static
+    public function withOutAvailability(AvailabilityList $availabilityList): static
     {
-        $processList = new static();
+        return $this->getAvailabilitySlotUsage($availabilityList)['conflicts'];
+    }
+
+    /**
+     * @return array<int|string, int>
+     */
+    public function getCalculatedSlotCountByAvailability(AvailabilityList $availabilityList): array
+    {
+        return $this->getAvailabilitySlotUsage($availabilityList)['busySlots'];
+    }
+
+    /**
+     * Count booked five-minute steps per availability and report missing or full slots as conflicts.
+     * The graph tracks the booked interval even if some steps cannot be allocated.
+     * The graph passes one day; occupiedByTime totals matching clock times if given multiple days.
+     *
+     * @return array{busySlots: array<int|string, int>, occupiedByTime: array<string, int>, conflicts: static}
+     */
+    public function getAvailabilitySlotUsage(AvailabilityList $availabilityList): array
+    {
+        $busySlots = array_fill_keys(array_keys($availabilityList->getSortedByDuration()), 0);
+        $occupiedByTime = [];
+        $conflicts = new static();
         foreach ($this->toProcessListByTime('Y-m-d') as $processListByDate) {
             $dateTime = $processListByDate[0]->getFirstAppointment()->toDateTime();
-            $slotList = $availabilityList->withType('appointment')->withDateTime($dateTime)->getSlotList();
-            foreach ($processListByDate as $process) {
-                if (!$process instanceof Process) {
-                    continue;
+            $dayEnd = $dateTime->modify('tomorrow midnight');
+            $availabilities = $availabilityList->withType('appointment')->withDateTime($dateTime)->getSortedByDuration();
+            $slotsByTime = [];
+            foreach ($availabilities as $key => $availability) {
+                foreach ($availability->getSlotList() as $slot) {
+                    $slotsByTime[$slot->getTimeString()][$key] = $slot;
                 }
-                try {
-                    $slotList->withSlotsForAppointment($process->getFirstAppointment());
-                    if (!$slotList->removeAppointment($process->getFirstAppointment())) {
-                        $process->amendment = "";
-                        $processList[] = clone $process;
+            }
+            // Sweep booking starts and ends together with the graph's configured slot times.
+            $demandChanges = array_fill_keys(array_keys($slotsByTime), 0);
+            foreach ($processListByDate as $process) {
+                $appointment = $process->getFirstAppointment();
+                $bookedAvailability = $appointment->getAvailability();
+                $bookedKey = $bookedAvailability->id ?: ($bookedAvailability->tempId ?? null);
+                $start = $appointment->getStartTime();
+                $startClock = $start->format('H:i');
+                $slotCount = max(1, (int) $appointment->getSlotCount());
+                $end = $start->add(new \DateInterval('PT' . ($slotCount * self::APPOINTMENT_SLOT_MINUTES) . 'M'));
+                $endClock = $end < $dayEnd ? $end->format('H:i') : '24:00';
+                $demandChanges[$startClock] = ($demandChanges[$startClock] ?? 0) + 1;
+                $demandChanges[$endClock] = ($demandChanges[$endClock] ?? 0) - 1;
+
+                $options = static::getAppointmentSlotOptions($start, $slotCount, $dayEnd, $slotsByTime);
+                $hasConflict = count($options) !== $slotCount;
+                foreach (static::selectAppointmentSlots($options, $bookedKey) as $time => $key) {
+                    if ($key === null) {
+                        $hasConflict = true;
+                        continue;
                     }
-                } catch (\BO\Zmsentities\Exception\AppointmentNotFitInSlotList $exception) {
-                    $process->amendment = "";
-                    $processList[] = clone $process;
+                    $busySlots[$key] = ($busySlots[$key] ?? 0) + 1;
+                    $slot = $options[$time][$key];
+                    if ($slot->intern > 0) {
+                        $slot->removeAppointment();
+                    } else {
+                        $hasConflict = true;
+                    }
+                }
+                if ($hasConflict) {
+                    $process->amendment = '';
+                    $conflicts[] = $process;
+                }
+            }
+            ksort($demandChanges);
+            $demand = 0;
+            foreach ($demandChanges as $time => $change) {
+                $demand += $change;
+                if ($demand > 0 && isset($slotsByTime[$time])) {
+                    $occupiedByTime[$time] = ($occupiedByTime[$time] ?? 0) + $demand;
                 }
             }
         }
-        return $processList;
+        return ['busySlots' => $busySlots, 'occupiedByTime' => $occupiedByTime, 'conflicts' => $conflicts];
+    }
+
+    /**
+     * @param array<string, array<int|string, Slot>> $slotsByTime
+     * @return array<string, array<int|string, Slot>> candidates for each required slot time
+     */
+    protected static function getAppointmentSlotOptions(
+        \DateTimeImmutable $start,
+        int $slotCount,
+        \DateTimeImmutable $dayEnd,
+        array $slotsByTime
+    ): array {
+        $interval = new \DateInterval('PT' . self::APPOINTMENT_SLOT_MINUTES . 'M');
+        $options = [];
+        for ($step = 0, $time = $start; $step < $slotCount && $time < $dayEnd; $step++, $time = $time->add($interval)) {
+            $clock = $time->format('H:i');
+            $options[$clock] = $slotsByTime[$clock] ?? [];
+        }
+        return $options;
+    }
+
+    /**
+     * Prefer a single availability for the whole booking, then choose a slot at each required time.
+     * Keep full slots in the result so they still count toward the availability's booked total.
+     *
+     * @param array<string, array<int|string, Slot>> $options
+     * @return array<string, int|string|null> availability by slot time, null for a missing slot
+     */
+    protected static function selectAppointmentSlots(array $options, int|string|null $bookedKey): array
+    {
+        $covering = $freeEverywhere = reset($options) ?: [];
+        $free = [];
+        foreach ($options as $time => $slots) {
+            $free[$time] = array_filter($slots, static fn (Slot $slot) => $slot->intern > 0);
+            $freeEverywhere = array_intersect_key($freeEverywhere, $free[$time]);
+            $covering = array_intersect_key($covering, $slots);
+        }
+        $previousKey = static::preferredSlotKey($freeEverywhere, $bookedKey) ?? $bookedKey;
+        $coveringKey = static::preferredSlotKey($covering, $bookedKey);
+        $selected = [];
+        foreach ($options as $time => $slots) {
+            $selected[$time] = static::preferredSlotKey($free[$time], $previousKey)
+                ?? static::preferredSlotKey($slots, $coveringKey ?? $previousKey);
+            $previousKey = $selected[$time] ?? $previousKey;
+        }
+        return $selected;
+    }
+
+    /** @param array<int|string, Slot> $slots */
+    protected static function preferredSlotKey(array $slots, int|string|null $preferred): int|string|null
+    {
+        return ($preferred !== null && isset($slots[$preferred])) ? $preferred : array_key_first($slots);
     }
 
     public function withUniqueScope(bool $oncePerHour = false): static

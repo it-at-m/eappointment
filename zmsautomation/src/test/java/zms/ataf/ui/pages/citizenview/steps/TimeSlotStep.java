@@ -1,6 +1,10 @@
 package zms.ataf.ui.pages.citizenview.steps;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
@@ -14,12 +18,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ataf.core.logging.ScenarioLogManager;
 import ataf.web.utils.DriverUtil;
 import zms.ataf.helpers.ViewportSizes;
+import zms.ataf.rest.dto.zmscitizenapi.ThinnedProcess;
+import zms.ataf.rest.steps.CitizenApiSteps;
 import zms.ataf.ui.pages.citizenview.CitizenViewPage;
 import zms.ataf.ui.pages.citizenview.CitizenViewPageContext;
 import zms.ataf.ui.pages.citizenview.support.CitizenViewJson;
 import zms.ataf.ui.pages.citizenview.support.CitizenViewScripts;
 import zms.ataf.ui.pages.citizenview.support.CitizenViewWaits;
-import zms.ataf.ui.pages.citizenview.support.FuehrerscheinstelleScopeHints;
 import zms.ataf.ui.pages.citizenview.support.RuppertstrasseWartezoneHints;
 import zms.ataf.ui.pages.citizenview.support.ShadowDom;
 import zms.ataf.ui.pages.citizenview.support.SlotBookingState;
@@ -61,6 +66,10 @@ public final class TimeSlotStep {
         SLOT_TAKEN,
         /** Citizen API 429 / Zu viele Anfragen — wait out the window and retry same slot. */
         RATE_LIMITED,
+        /** Mail-limit callout on Termin. Leave it on screen for the scenario assertion. */
+        MAIL_LIMIT,
+        /** Captcha callout stayed up and the reserve never stored this slot. */
+        CAPTCHA_EXPIRED,
         UNFINISHED
     }
 
@@ -72,6 +81,8 @@ public final class TimeSlotStep {
     private final SlotBookingState slotState;
     private final CitizenViewPage page;
     private final int defaultWaitSeconds;
+    /** First time "Ihre Sitzung ist abgelaufen." was seen during the current reserve poll. */
+    private long captchaExpirySeenAt;
 
     public TimeSlotStep(
             CitizenViewPageContext context,
@@ -199,7 +210,7 @@ public final class TimeSlotStep {
                 return;
             }
         }
-        // Riem order day (V61) is CURDATE()+7; booked-out may empty day+4. Allow enough day moves.
+        // Riem order day (V59) is CURDATE()+7; booked-out may empty day+4. Allow enough day moves.
         int dayMoves = 0;
         for (int attempt = 1; attempt <= 16; attempt++) {
             if (deepTimeslotPresentForProvider(officeId)) {
@@ -785,6 +796,9 @@ public final class TimeSlotStep {
                 "Could not switch to the calendar");
         new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
                 .until(d -> !shadow.deepElementExists("#listViewAccordion"));
+        // The calendar remounts on the earliest hour, so a slot picked later in the list
+        // is not in the DOM until Später is opened again.
+        revealMarkedTimeslot();
     }
 
     public void assertListDateAccordions(int expectedCount) {
@@ -847,18 +861,135 @@ public final class TimeSlotStep {
     }
 
     public void assertOpenListGroupsByHour() {
-        JsonNode state = new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
-                .until(d -> {
-                    JsonNode node = listSnapshot();
-                    for (JsonNode label : node.path("timeLabels")) {
-                        if (label.asText().matches("\\d{1,2}:00-\\d{1,2}:59")) {
-                            return node;
-                        }
-                    }
-                    return null;
-                });
-        assertHourLabels(state);
-        slotState.listHourLabel = firstHourLabel(state);
+        // Hour groups need more than 18 appointments on that day. A late clock leaves
+        // today under that threshold (leftover evening slots, or Vormittag only), and
+        // the list always opens the first date. Timestamps on the open date can lag,
+        // so the three waits stay on that date. The next date is opened only after
+        // all three miss.
+        for (int move = 0; move < 16; move++) {
+            JsonNode grouped = waitThreeTimesForOpenListHourGroups();
+            if (grouped != null) {
+                assertHourLabels(grouped);
+                slotState.listHourLabel = firstHourLabel(grouped);
+                ScenarioLogManager.getLogger()
+                        .info("zmscitizenview: list groups by hour after {} date move(s)", move);
+                return;
+            }
+            if (openFollowingListDate()) {
+                ScenarioLogManager.getLogger()
+                        .info(
+                                "zmscitizenview: open list has no hour groups after 3 waits; opened the next date (move {})",
+                                move + 1);
+                continue;
+            }
+            if (loadMoreListDatesQuietly() && openFollowingListDate()) {
+                ScenarioLogManager.getLogger()
+                        .info(
+                                "zmscitizenview: no later list date in view; loaded more dates (move {})",
+                                move + 1);
+                continue;
+            }
+            break;
+        }
+        Assert.fail("Open list date did not group times by hour after 3 waits on each date");
+    }
+
+    /** 15s, then 12s, then the default 60s, all on the date that is already open. */
+    private JsonNode waitThreeTimesForOpenListHourGroups() {
+        int[] waits = {15, 12, defaultWaitSeconds};
+        JsonNode last = listSnapshot();
+        for (int attempt = 0; attempt < waits.length; attempt++) {
+            last = waitForOpenListHourRange(waits[attempt]);
+            if (hasHourRange(last)) {
+                return last;
+            }
+            ScenarioLogManager.getLogger()
+                    .info(
+                            "zmscitizenview: open list date has no hour groups after wait {} of 3 ({}s)",
+                            attempt + 1,
+                            waits[attempt]);
+        }
+        return null;
+    }
+
+    /** Polls the open accordion for an hour bucket, or returns the last snapshot. */
+    private JsonNode waitForOpenListHourRange(int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        JsonNode last = listSnapshot();
+        while (System.currentTimeMillis() < deadline) {
+            last = listSnapshot();
+            if (hasHourRange(last)) {
+                return last;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        return last;
+    }
+
+    /** The open accordion has rendered its time labels, or the last snapshot if none arrived. */
+    private JsonNode waitForOpenListLabels(int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        JsonNode last = listSnapshot();
+        while (System.currentTimeMillis() < deadline) {
+            last = listSnapshot();
+            if (last.path("timeLabels").size() > 0) {
+                return last;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        return last;
+    }
+
+    private static boolean hasHourRange(JsonNode node) {
+        if (node == null) {
+            return false;
+        }
+        for (JsonNode label : node.path("timeLabels")) {
+            if (label.asText().matches("\\d{1,2}:00-\\d{1,2}:59")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Opens the date after the one that is open. The first collapsed date would be an earlier short day. */
+    private boolean openFollowingListDate() {
+        JsonNode clicked = json.citizenJson(
+                "(function(){var headers=cssAll('#listViewAccordion h4.m-accordion__section-header');"
+                        + "var openIdx=-1;"
+                        + "for(var i=0;i<headers.length;i++){var b=headers[i].querySelector('button');"
+                        + "if(b&&b.getAttribute('aria-expanded')==='true')openIdx=i;}"
+                        + "var next=headers[openIdx+1];if(!next)return {clicked:false,len:headers.length};"
+                        + "var b=next.querySelector('button');if(!b)return {clicked:false};"
+                        + "b.scrollIntoView({block:'center'});b.click();"
+                        + "return {clicked:true,targetLabel:textOf(b)};})()");
+        if (!clicked.path("clicked").asBoolean()) {
+            return false;
+        }
+        String target = clicked.path("targetLabel").asText("");
+        long deadline = System.currentTimeMillis() + 3_000L;
+        while (System.currentTimeMillis() < deadline) {
+            if (target.equals(expandedListHeading(listSnapshot()))) {
+                return true;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        return true;
+    }
+
+    private boolean loadMoreListDatesQuietly() {
+        JsonNode before = listSnapshot();
+        int beforeCount = before.path("count").asInt();
+        if (beforeCount < 1 || !shadow.clickButtonContaining("Mehr laden")) {
+            return false;
+        }
+        try {
+            new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(20))
+                    .until(d -> listSnapshot().path("count").asInt() > beforeCount);
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public void assertCalendarGroupsByHour() {
@@ -1209,7 +1340,10 @@ public final class TimeSlotStep {
     public void loadMoreListDates() {
         JsonNode before = waitForListAccordionCount(slotState.listAccordionCount);
         int beforeCount = before.path("count").asInt();
-        slotState.openListHeading = before.path("labels").get(0).asText();
+        String firstHeading = before.path("labels").get(0).asText();
+        String openHeading = expandedListHeading(before);
+        Assert.assertFalse(openHeading.isEmpty(), "Mehr laden needs an open date: " + before);
+        slotState.openListHeading = openHeading;
         Assert.assertTrue(shadow.clickButtonContaining("Mehr laden"), "Could not click Mehr laden");
         JsonNode after = waitForListToGrow(beforeCount);
         int count = after.path("count").asInt();
@@ -1220,9 +1354,18 @@ public final class TimeSlotStep {
         Assert.assertTrue(
                 count > beforeCount && count <= allowed,
                 "Mehr laden adds at most three dates once five are shown: " + after);
-        Assert.assertEquals(after.path("labels").get(0).asText(), slotState.openListHeading, "Mehr laden keeps the open date");
-        Assert.assertEquals(after.path("expanded").get(0).asText(), "true", "The open date stays open after Mehr laden");
+        Assert.assertEquals(after.path("labels").get(0).asText(), firstHeading, "Mehr laden keeps the first date");
+        Assert.assertEquals(expandedListHeading(after), openHeading, "Mehr laden keeps the open date");
         slotState.listAccordionCount = count;
+    }
+
+    private static String expandedListHeading(JsonNode state) {
+        for (int i = 0; i < state.path("labels").size(); i++) {
+            if ("true".equals(state.path("expanded").get(i).asText())) {
+                return state.path("labels").get(i).asText();
+            }
+        }
+        return "";
     }
 
     public void openTheNextListDate() {
@@ -1360,17 +1503,19 @@ public final class TimeSlotStep {
 
     /**
      * Several locations show only the current hour. Switching back to the calendar reloads that hour
-     * to the earliest one, so a slot picked after Später in the list is not in the DOM until Später
-     * is opened again.
+     * to the earliest one, and paging only forward walks past the marked time to the end of the day.
+     * The slot id is {@code provider-…-timeslot-<unix>}; page toward that Berlin hour and wait until
+     * the hour label actually changes before looking for the id again.
      */
     private void revealMarkedTimeslot() {
         String slotId = slotState.markedTimeslotId;
         if (slotId == null || slotId.isEmpty()) {
             return;
         }
-        long deadline = System.currentTimeMillis() + Math.min(defaultWaitSeconds, 30) * 1000L;
+        long deadline = System.currentTimeMillis() + Math.max(defaultWaitSeconds, 45) * 1000L;
         int pages = 0;
-        while (System.currentTimeMillis() < deadline && pages < 6) {
+        boolean loggedWaiting = false;
+        while (System.currentTimeMillis() < deadline && pages < 16) {
             if (timeslotStyle(slotId).path("found").asBoolean()) {
                 return;
             }
@@ -1378,29 +1523,156 @@ public final class TimeSlotStep {
                 CitizenViewWaits.sleepQuiet(400L);
                 continue;
             }
-            if (!clickCitizenViewLaterOnceIfAvailable()) {
+            Integer targetHour = markedSlotHour(slotId);
+            Integer visibleHour = visibleCalendarHour();
+            if (targetHour != null && visibleHour != null && visibleHour.equals(targetHour)) {
+                if (!loggedWaiting) {
+                    ScenarioLogManager.getLogger()
+                            .warn(
+                                    "zmscitizenview: marked timeslot {} belongs to hour {} but is not in the DOM yet",
+                                    slotId,
+                                    targetHour);
+                    loggedWaiting = true;
+                }
+                CitizenViewWaits.sleepQuiet(400L);
+                continue;
+            }
+            if (!pageOnceTowardMarkedTimeslot(slotId)) {
                 return;
             }
             pages++;
-            CitizenViewWaits.sleepQuiet(500L);
         }
+    }
+
+    /** One Früher or Später, chosen so the open hour moves toward the marked slot. */
+    private boolean pageOnceTowardMarkedTimeslot(String slotId) {
+        Integer targetHour = markedSlotHour(slotId);
+        Integer visibleHour = visibleCalendarHour();
+        if (targetHour != null && visibleHour != null && !visibleHour.equals(targetHour)) {
+            String before = hourLabelOrEmpty(calendarSnapshot());
+            boolean later = visibleHour < targetHour;
+            boolean clicked = later ? clickCitizenViewLaterOnceIfAvailable() : clickOpenListEarlierOnce();
+            if (!clicked) {
+                ScenarioLogManager.getLogger()
+                        .warn(
+                                "zmscitizenview: cannot page {} from {} toward hour {}",
+                                later ? "Später" : "Früher",
+                                before,
+                                targetHour);
+                return false;
+            }
+            ScenarioLogManager.getLogger()
+                    .warn(
+                            "zmscitizenview: marked hour is {}; open hour is {}; clicked {}",
+                            targetHour,
+                            before,
+                            later ? "Später" : "Früher");
+            waitForHourLabelChange(before);
+            return true;
+        }
+        if (clickCitizenViewLaterOnceIfAvailable()) {
+            CitizenViewWaits.sleepQuiet(500L);
+            return true;
+        }
+        return clickOpenListEarlierOnce();
+    }
+
+    private static Integer markedSlotHour(String slotId) {
+        if (slotId == null || slotId.isEmpty()) {
+            return null;
+        }
+        Matcher matcher = Pattern.compile("timeslot-(\\d+)").matcher(slotId);
+        if (!matcher.find()) {
+            return null;
+        }
+        try {
+            long epochSeconds = Long.parseLong(matcher.group(1));
+            return Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.of("Europe/Berlin")).getHour();
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private Integer visibleCalendarHour() {
+        Matcher matcher = Pattern.compile("^(\\d{1,2}):00-").matcher(hourLabelOrEmpty(calendarSnapshot()));
+        if (!matcher.find()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(matcher.group(1));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private void waitForHourLabelChange(String before) {
+        long deadline = System.currentTimeMillis() + 8_000L;
+        while (System.currentTimeMillis() < deadline) {
+            String now = hourLabelOrEmpty(calendarSnapshot());
+            if (!now.isEmpty() && !now.equals(before)) {
+                return;
+            }
+            CitizenViewWaits.sleepQuiet(200L);
+        }
+    }
+
+    /** The marked id is on screen but still an outline button. Click that control again. */
+    private void reclickMarkedTimeslot() {
+        String slotId = slotState.markedTimeslotId;
+        if (slotId == null || slotId.isEmpty()) {
+            return;
+        }
+        ScenarioLogManager.getLogger()
+                .warn("zmscitizenview: marked timeslot {} is not primary; clicking it again", slotId);
+        json.citizenJson(
+                "(function(){var id=__args[0]==null?'':String(__args[0]);var slots=cssAll('.timeslot');"
+                        + "for(var i=0;i<slots.length;i++){if((slots[i].id||'')!==id)continue;"
+                        + "slots[i].scrollIntoView({block:'center'});"
+                        + "var press=slots[i].shadowRoot&&slots[i].shadowRoot.querySelector('button');"
+                        + "(press||slots[i]).click();return {clicked:true};}"
+                        + "return {clicked:false};})()",
+                slotId);
+    }
+
+    /** One Früher in the open list hour, or on the calendar when the list is closed. */
+    private boolean clickOpenListEarlierOnce() {
+        JsonNode earlier = json.citizenJson(
+                "(function(){var open=cssAll('#listViewAccordion section.m-accordion__section-content.show')[0];"
+                        + "var btn=findButton(open||document.body,'Früher');if(!btn||isDisabled(btn))return {clicked:false};"
+                        + "var inner=btn.shadowRoot&&btn.shadowRoot.querySelector('button');"
+                        + "(inner||btn).click();return {clicked:true};})()");
+        if (earlier.path("clicked").asBoolean()) {
+            ScenarioLogManager.getLogger()
+                    .warn("zmscitizenview: marked timeslot not in the open hour; clicked Früher");
+            return true;
+        }
+        return false;
     }
 
     public void assertMarkedTimeslotIsWhiteOnBlue() {
         context.set();
         revealMarkedTimeslot();
+        long started = System.currentTimeMillis();
+        int[] nudges = {0};
         JsonNode slot = new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
                 .until(d -> {
                     JsonNode node = timeslotStyle(slotState.markedTimeslotId);
-                    if (!node.path("found").asBoolean()
-                            || !"primary".equals(node.path("variant").asText())) {
-                        return null;
-                    }
-                    if (timeslotLooksWhiteOnBlue(node)) {
+                    if (node.path("found").asBoolean() && "primary".equals(node.path("variant").asText())) {
+                        // Firefox paints #005A9F on the host; the inner button stays rgb(255,255,255).
                         return node;
                     }
-                    // Firefox paints #005A9F on the host; the inner button stays rgb(255,255,255).
-                    return "primary".equals(node.path("variant").asText()) ? node : null;
+                    // The callout can fill while the button stays an outline, or the open hour
+                    // no longer contains the id. Nudge a few times instead of polling a stale hour.
+                    long waited = System.currentTimeMillis() - started;
+                    if (nudges[0] < 3 && waited > (nudges[0] + 1) * 8_000L) {
+                        nudges[0]++;
+                        if (node.path("found").asBoolean()) {
+                            reclickMarkedTimeslot();
+                        } else {
+                            pageOnceTowardMarkedTimeslot(slotState.markedTimeslotId);
+                        }
+                    }
+                    return null;
                 });
         Assert.assertEquals(
                 slot.path("variant").asText(),
@@ -2130,23 +2402,32 @@ public final class TimeSlotStep {
      * several calendar days at a shorter lead time.
      */
     private boolean recoverHighlightForOffice(int officeId) {
+        return recoverHighlightForOffice(officeId, "");
+    }
+
+    /**
+     * @param skippedTimestamps comma-separated epochs that must not be selected again. Clearing
+     *     this set re-clicks the seat that just returned appointmentNotAvailable.
+     */
+    private boolean recoverHighlightForOffice(int officeId, String skippedTimestamps) {
+        String skipped = skippedTimestamps == null ? "" : skippedTimestamps;
         clickSpäterIfAvailableAndReloadSlots();
-        if (highlightPreferredTimeslotForOfficeOrAbsent(officeId, "")) {
+        if (highlightPreferredTimeslotForOfficeOrAbsent(officeId, skipped)) {
             return true;
         }
         for (int day = 0; day < 7; day++) {
             if (!openNextCalendarDayAndWaitForSlots()) {
                 break;
             }
-            if (highlightPreferredTimeslotForOfficeOrAbsent(officeId, "", 20)) {
+            if (highlightPreferredTimeslotForOfficeOrAbsent(officeId, skipped, 20)) {
                 return true;
             }
             clickSpäterIfAvailableAndReloadSlots();
-            if (highlightPreferredTimeslotForOfficeOrAbsent(officeId, "", 20)) {
+            if (highlightPreferredTimeslotForOfficeOrAbsent(officeId, skipped, 20)) {
                 return true;
             }
         }
-        return highlightPreferredTimeslotForOfficeOrAbsent(officeId, "", 5);
+        return highlightPreferredTimeslotForOfficeOrAbsent(officeId, skipped, 5);
     }
 
     /**
@@ -2197,6 +2478,37 @@ public final class TimeSlotStep {
      */
     public void assertCalloutAndReserveAfterSlotSelection(int officeId) {
         context.set();
+        // The captcha banner means the slot is already chosen and the JWT has under a minute
+        // left. Re-checking the callout here spends that minute and the reserve then dies
+        // with "Ihre Sitzung ist abgelaufen."
+        if (shadow.deepElementExists("[data-test='timeout-warning-banner']")) {
+            long timestamp = readStoredSlotTimestamp();
+            ScenarioLogManager.getLogger()
+                    .info(
+                            "zmscitizenview: timeout warning is showing; reserving timestamp={} before the captcha TTL ends",
+                            timestamp);
+            clickWeiterForReserve();
+            ReserveOutcome outcome = waitForReserveOutcome();
+            // Under shard load the first Weiter often does not start the reserve. A second
+            // wait without another click sits until the captcha minute runs out.
+            if (outcome == ReserveOutcome.UNFINISHED || outcome == ReserveOutcome.CAPTCHA_EXPIRED) {
+                ScenarioLogManager.getLogger()
+                        .info(
+                                "zmscitizenview: timeout-warning Weiter did not reach Kontakt ({}); clicking again",
+                                outcome);
+                clickWeiterForReserve();
+                outcome = waitForReserveOutcome(20);
+            }
+            if (outcome == ReserveOutcome.CONTACT || outcome == ReserveOutcome.REBOOKING_OVERVIEW) {
+                keepReservedSlot(timestamp);
+                finishReserveOnContactStep();
+                return;
+            }
+            Assert.fail(
+                    "zmscitizenview: Weiter during the timeout warning did not reach Kontakt (outcome="
+                            + outcome
+                            + ")");
+        }
         Set<Long> skipped = new HashSet<>();
         Long pendingReserveTimestamp = null;
         int unfinishedReserves = 0;
@@ -2215,9 +2527,9 @@ public final class TimeSlotStep {
                         finishReserveOnContactStep();
                         return;
                     }
-                    // Parallel 10427 (captcha scope) / 10502 drains a day-part; page until a slot appears.
-                    skipped.clear();
-                    if (!recoverHighlightForOffice(officeId)) {
+                    // Page forward with the taken timestamps still excluded. Dropping the
+                    // skip list re-selects the same Feuerwache 09:30 button.
+                    if (!recoverHighlightForOffice(officeId, skippedTimestamps)) {
                         Assert.fail(
                                 "zmscitizenview: could not find/highlight timeslot for provider "
                                         + officeId
@@ -2246,11 +2558,24 @@ public final class TimeSlotStep {
                     .info(
                             "zmscitizenview: Weiter after slot callout → reserve appointment (then Kontakt form) timestamp={}",
                             timestamp);
-            page.clickWeiter();
+            clickWeiterForReserve();
             if (timestamp > 0) {
                 pendingReserveTimestamp = timestamp;
             }
-            switch (waitForReserveOutcome()) {
+            ReserveOutcome outcome = waitForReserveOutcome();
+            // Rebooking keeps Weiter disabled until reserve and the following update both finish.
+            // Clicking it again cannot succeed; wait for Kontakt or Übersicht instead.
+            if (outcome == ReserveOutcome.UNFINISHED && !shadow.visibleButtonContaining("Weiter")) {
+                ScenarioLogManager.getLogger()
+                        .info(
+                                "zmscitizenview: Weiter stays disabled after reserve timestamp={}; waiting for Kontakt or Übersicht",
+                                timestamp);
+                outcome = waitForReserveOutcome(90);
+            }
+            switch (outcome) {
+                case MAIL_LIMIT -> {
+                    return;
+                }
                 case CONTACT, REBOOKING_OVERVIEW -> {
                     keepReservedSlot(timestamp);
                     finishReserveOnContactStep();
@@ -2274,7 +2599,12 @@ public final class TimeSlotStep {
                                     timestamp);
                     CitizenViewWaits.sleepQuiet(65_000L);
                 }
-                case UNFINISHED -> {
+                case CAPTCHA_EXPIRED, UNFINISHED -> {
+                    if (!shadow.visibleButtonContaining("Weiter")) {
+                        Assert.fail(
+                                "zmscitizenview: Weiter stayed disabled and reserve did not reach Kontakt or Übersicht for office "
+                                        + officeId);
+                    }
                     unfinishedReserves++;
                     ScenarioLogManager.getLogger()
                             .info(
@@ -2405,9 +2735,7 @@ public final class TimeSlotStep {
      */
     public void selectTimeslotWithRuppertstrasseWartezone(int officeId, String code) {
         context.set();
-        boolean family = RuppertstrasseWartezoneHints.isSelectionFamily(code)
-                || FuehrerscheinstelleScopeHints.isSelectionFamily(code);
-        if (!family && !FuehrerscheinstelleScopeHints.isConcrete(code)) {
+        if (!RuppertstrasseWartezoneHints.isSelectionFamily(code)) {
             RuppertstrasseWartezoneHints.hintFor(code); // validate concrete codes still supported
         }
         Set<Long> skipped = new HashSet<>();
@@ -2480,22 +2808,6 @@ public final class TimeSlotStep {
         if ("PASSFOTO".equals(code) || RuppertstrasseWartezoneHints.isPassfotoHint(code)) {
             return shadow.shadowDomContainsText(RuppertstrasseWartezoneHints.HINT_PASSFOTO);
         }
-        if ("FS".equals(code) || FuehrerscheinstelleScopeHints.isConcrete(code)) {
-            if ("FS".equals(code)) {
-                return shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.HINT_A)
-                        || shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.HINT_B)
-                        || shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.HINT_C);
-            }
-            if (!shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.hintFor(code))) {
-                return false;
-            }
-            for (String other : FuehrerscheinstelleScopeHints.otherCodes(code)) {
-                if (shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.hintFor(other))) {
-                    return false;
-                }
-            }
-            return true;
-        }
         String hint = RuppertstrasseWartezoneHints.hintFor(code);
         boolean has = shadow.shadowDomContainsText(hint);
         if (!RuppertstrasseWartezoneHints.isAtafHtmlHint(code)) {
@@ -2504,58 +2816,6 @@ public final class TimeSlotStep {
         return has
                 && !shadow.shadowDomContainsText(
                         RuppertstrasseWartezoneHints.hintFor(RuppertstrasseWartezoneHints.otherCode(code)));
-    }
-
-    /**
-     * ZMSKVR-924 / ZMSKVR-1019: click until Ausgewählter Termin shows a Führerscheinstelle
-     * Schalter infoForAppointment marker. Concrete FS-A/FS-B is pinned on Übersicht.
-     */
-    public void selectTimeslotWithFuehrerscheinstelleSchalter(int officeId) {
-        selectTimeslotWithRuppertstrasseWartezone(officeId, "FS");
-    }
-
-    public void assertSelectedAppointmentCalloutShowsFuehrerscheinstelleSchalterHint() {
-        context.set();
-        CitizenViewWaits.waitWithThreeWindows(
-                () -> selectedAppointmentCalloutVisible() && calloutShowsHintFamily("FS"),
-                "Ausgewählter Termin Führerscheinstelle Schalter hint");
-        Assert.assertTrue(
-                selectedAppointmentCalloutVisible(),
-                "Selected-appointment callout header missing after slot click");
-        Assert.assertTrue(
-                calloutShowsHintFamily("FS"),
-                "Ausgewählter Termin must show a Führerscheinstelle Schalter hint.");
-        String resolved = resolvePaintedFuehrerscheinstelleSchalter();
-        Assert.assertTrue(
-                FuehrerscheinstelleScopeHints.isConcrete(resolved),
-                "Ausgewählter Termin must show exactly one Führerscheinstelle Schalter hint.");
-        Assert.assertTrue(
-                shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.hintFor(resolved)),
-                "Ausgewählter Termin must show " + FuehrerscheinstelleScopeHints.hintFor(resolved));
-        for (String other : FuehrerscheinstelleScopeHints.otherCodes(resolved)) {
-            Assert.assertFalse(
-                    shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.hintFor(other)),
-                    "Ausgewählter Termin must not mix Schalter hints (also saw " + other + ").");
-        }
-        slotState.rememberedCalloutWartezoneCode = resolved;
-        slotState.rememberedWartezoneCode = "FS";
-    }
-
-    private String resolvePaintedFuehrerscheinstelleSchalter() {
-        StringBuilder painted = new StringBuilder();
-        if (shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.HINT_A)
-                || shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.ZONE_A)) {
-            painted.append(FuehrerscheinstelleScopeHints.HINT_A).append(' ');
-        }
-        if (shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.HINT_B)
-                || shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.ZONE_B)) {
-            painted.append(FuehrerscheinstelleScopeHints.HINT_B).append(' ');
-        }
-        if (shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.HINT_C)
-                || shadow.shadowDomContainsText(FuehrerscheinstelleScopeHints.ZONE_C)) {
-            painted.append(FuehrerscheinstelleScopeHints.HINT_C).append(' ');
-        }
-        return FuehrerscheinstelleScopeHints.detectCode(painted.toString());
     }
 
     public void assertSelectedAppointmentCalloutShowsRenderedRuppertstrasseHint(String code) {
@@ -3330,9 +3590,15 @@ public final class TimeSlotStep {
                         + "if(el.classList&&el.classList.contains('muc-calendar-item')&&el.getAttribute('role')==='button')days.push(el);"
                         + "return false;"
                         + "});"
+                        + "function tileSelected(tile){"
+                        + "if(!tile)return false;"
+                        + "if(tile.getAttribute('aria-selected')==='true'||tile.getAttribute('aria-current')==='date')return true;"
+                        + "var cls=tile.className||'';"
+                        + "return cls.indexOf('selected')>=0;"
+                        + "}"
                         + "var selectedDay=-1;"
                         + "for(var d=0;d<days.length;d++){"
-                        + "if(days[d].classList.contains('selected'))selectedDay=d;"
+                        + "if(tileSelected(days[d]))selectedDay=d;"
                         + "}"
                         + "if(selectedDay>=0){"
                         + "for(var n=selectedDay+1;n<days.length;n++){"
@@ -3344,12 +3610,17 @@ public final class TimeSlotStep {
                         + "return true;"
                         + "}"
                         + "}"
+                        + "function isNextMonth(el){"
+                        + "var useEl=el.querySelector('use');"
+                        + "var href=(useEl&&(useEl.getAttribute('href')||useEl.getAttribute('xlink:href')))||'';"
+                        + "if(href.indexOf('chevron-right')>=0)return true;"
+                        + "var label=((el.getAttribute('aria-label')||'')+' '+(el.textContent||'')).replace(/\\s+/g,' ').trim();"
+                        + "return label.indexOf('Nächster Monat')>=0||label.indexOf('Next month')>=0||label==='Später';"
+                        + "}"
                         + "var clicked=false;"
                         + "walk(wrap,function(el){"
                         + "if(clicked||el.tagName!=='BUTTON'||!enabled(el))return false;"
-                        + "var useEl=el.querySelector('use');"
-                        + "var href=(useEl&&(useEl.getAttribute('href')||useEl.getAttribute('xlink:href')))||'';"
-                        + "if(href.indexOf('chevron-right')<0)return false;"
+                        + "if(!isNextMonth(el))return false;"
                         + "el.click();"
                         + "clicked=true;"
                         + "return true;"
@@ -3594,7 +3865,7 @@ public final class TimeSlotStep {
     }
 
     public boolean selectedAppointmentCalloutVisible() {
-        return shadow.shadowDomContainsText("Ausgewählter Termin") || shadow.shadowDomContainsText("Selected Appointment");
+        return shadow.visibleTextContains("Ausgewählter Termin") || shadow.visibleTextContains("Selected Appointment");
     }
 
     /**
@@ -3628,9 +3899,30 @@ public final class TimeSlotStep {
      * treating that alone as Übersicht made reserve Weiter pass while stuck on Ausgewählter Termin.
      */
     public boolean rebookingOverviewReached() {
-        return shadow.shadowDomContainsText("Verschieben abbrechen")
+        return shadow.visibleTextContains("Verschieben abbrechen")
                 && !shadow.deepElementExists("#firstname")
                 && !selectedAppointmentCalloutVisible();
+    }
+
+    /**
+     * Clicks Weiter when it is enabled. If the rebook reserve is already in flight, Weiter stays
+     * disabled until update-appointment finishes and this returns without a second click.
+     */
+    private void clickWeiterForReserve() {
+        long deadline = System.currentTimeMillis() + 20_000L;
+        while (System.currentTimeMillis() < deadline) {
+            if (rebookingOverviewReached() || contactStepReached() || shadow.visibleTextContains("Termin verschieben")) {
+                ScenarioLogManager.getLogger()
+                        .info("zmscitizenview: reserve already left the slot step; not clicking Weiter");
+                return;
+            }
+            if (shadow.clickButtonContaining("Weiter")) {
+                return;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        ScenarioLogManager.getLogger()
+                .info("zmscitizenview: Weiter stayed disabled; waiting for the in-flight reserve to finish");
     }
 
     public void finishReserveOnContactStep() {
@@ -3641,45 +3933,133 @@ public final class TimeSlotStep {
     }
 
     public ReserveOutcome waitForReserveOutcome() {
-        // Keep under captcha JWT TTL (CAPTCHA_TOKEN_TTL=300) when retries stack.
-        long deadline = System.currentTimeMillis() + 25_000L;
-        while (System.currentTimeMillis() < deadline) {
-            if (rebookingOverviewReached()) {
-                return ReserveOutcome.REBOOKING_OVERVIEW;
+        // A missed click settles in 25s. A rebook reserve stays on a disabled Weiter until
+        // reserve-appointment copies the email and returns 406, which took ~30s on a full shard.
+        // Clicking again at 25s clears that callout the moment it paints.
+        captchaExpirySeenAt = 0L;
+        long start = System.currentTimeMillis();
+        long idleDeadline = start + 25_000L;
+        long hardDeadline = start + 75_000L;
+        while (System.currentTimeMillis() < hardDeadline) {
+            ReserveOutcome outcome = currentReserveOutcome();
+            if (outcome != null) {
+                return outcome;
             }
-            if (contactStepReached() || shadow.shadowDomContainsText("Termin verschieben")) {
-                return ReserveOutcome.CONTACT;
-            }
-            if (shadow.shadowDomContainsText("Zu viele Anfragen")
-                    || shadow.shadowDomContainsText("maximale Anzahl an Anfragen")) {
-                return ReserveOutcome.RATE_LIMITED;
-            }
-            if (shadow.shadowDomContainsText("Ihre Sitzung ist abgelaufen.")) {
-                Assert.fail(
-                        "zmscitizenview: captcha session expired during reserve (Ihre Sitzung ist abgelaufen.)"
-                                + " — finish Leistung→Kontakt within CAPTCHA_TOKEN_TTL");
-            }
-            if (shadow.shadowDomContainsText("Ihr gewählter Termin ist nicht mehr verfügbar.")
-                    || shadow.shadowDomContainsText("Ein unbekannter Fehler ist aufgetreten.")
-                    || shadow.shadowDomContainsText(CitizenViewPage.DE_APPOINTMENT_NOT_AVAILABLE_HEADER)) {
-                return ReserveOutcome.SLOT_TAKEN;
+            long now = System.currentTimeMillis();
+            if (reserveWeiterDisabled()) {
+                idleDeadline = Math.min(hardDeadline, now + 25_000L);
+            } else if (now >= idleDeadline) {
+                break;
             }
             CitizenViewWaits.sleepQuiet(400L);
         }
+        return unfinishedReserveOutcome();
+    }
+
+    /**
+     * Longer poll for a reschedule whose update keeps Weiter disabled after the first wait.
+     * Keep under captcha JWT TTL (CAPTCHA_TOKEN_TTL=300) when retries stack.
+     */
+    public ReserveOutcome waitForReserveOutcome(int timeoutSeconds) {
+        captchaExpirySeenAt = 0L;
+        long deadline = System.currentTimeMillis() + timeoutSeconds * 1000L;
+        while (System.currentTimeMillis() < deadline) {
+            ReserveOutcome outcome = currentReserveOutcome();
+            if (outcome != null) {
+                return outcome;
+            }
+            CitizenViewWaits.sleepQuiet(400L);
+        }
+        return unfinishedReserveOutcome();
+    }
+
+    private ReserveOutcome unfinishedReserveOutcome() {
+        ReserveOutcome outcome = currentReserveOutcome();
+        if (outcome != null) {
+            return outcome;
+        }
+        ScenarioLogManager.getLogger()
+                .info(
+                        "zmscitizenview: reserve did not reach Kontaktdaten and did not report a taken slot");
+        return ReserveOutcome.UNFINISHED;
+    }
+
+    /**
+     * True when reserve-appointment already stored this slot's process. The expiry callout can
+     * paint in the same second, before Kontaktdaten is in the DOM.
+     */
+    private boolean reserveForCurrentSlotLanded() {
+        page.trySetBookingProcessFromPage();
+        ThinnedProcess booked = CitizenApiSteps.getBookingProcess();
+        if (booked == null || booked.getTimestamp() == null) {
+            return false;
+        }
+        long slot = readStoredSlotTimestamp();
+        return slot > 0 && booked.getTimestamp().longValue() == slot;
+    }
+
+    /**
+     * @return the painted reserve result, or null while Weiter is still in flight or the page has not settled
+     */
+    private ReserveOutcome currentReserveOutcome() {
         if (rebookingOverviewReached()) {
             return ReserveOutcome.REBOOKING_OVERVIEW;
         }
-        if (contactStepReached()) {
+        if (contactStepReached() || shadow.visibleTextContains("Termin verschieben")) {
             return ReserveOutcome.CONTACT;
         }
         if (shadow.shadowDomContainsText("Zu viele Anfragen")
                 || shadow.shadowDomContainsText("maximale Anzahl an Anfragen")) {
             return ReserveOutcome.RATE_LIMITED;
         }
-        ScenarioLogManager.getLogger()
-                .info(
-                        "zmscitizenview: reserve did not reach Kontaktdaten and did not report a taken slot");
-        return ReserveOutcome.UNFINISHED;
+        if (shadow.shadowDomContainsText("Ihre Sitzung ist abgelaufen.")) {
+            // The reserve response and the captcha-expiry callout can land together.
+            // The appointment is already stored for this slot; Kontakt paints just after.
+            if (reserveForCurrentSlotLanded()) {
+                captchaExpirySeenAt = 0L;
+                return null;
+            }
+            if (captchaExpirySeenAt == 0L) {
+                captchaExpirySeenAt = System.currentTimeMillis();
+            }
+            if (System.currentTimeMillis() - captchaExpirySeenAt < 12_000L) {
+                return null;
+            }
+            return ReserveOutcome.CAPTCHA_EXPIRED;
+        }
+        captchaExpirySeenAt = 0L;
+        if (shadow.shadowDomContainsText(CitizenViewPage.DE_TOO_MANY_APPOINTMENTS_HEADER)) {
+            return ReserveOutcome.MAIL_LIMIT;
+        }
+        if (shadow.shadowDomContainsText("Ihr gewählter Termin ist nicht mehr verfügbar.")
+                || shadow.shadowDomContainsText("Ein unbekannter Fehler ist aufgetreten.")
+                || shadow.shadowDomContainsText(CitizenViewPage.DE_APPOINTMENT_NOT_AVAILABLE_HEADER)) {
+            return ReserveOutcome.SLOT_TAKEN;
+        }
+        return null;
+    }
+
+    /** True while the Termin Weiter button is disabled because reserve-appointment is in flight. */
+    private boolean reserveWeiterDisabled() {
+        Object disabled =
+                ((JavascriptExecutor) DriverUtil.getDriver())
+                        .executeScript(
+                                "function norm(s){return (s||'').replace(/\\s+/g,' ').trim();}"
+                                        + "function isOff(el){if(!el)return false;"
+                                        + "if(el.disabled||(el.hasAttribute&&el.hasAttribute('disabled')))return true;"
+                                        + "if(el.getAttribute&&el.getAttribute('aria-disabled')==='true')return true;"
+                                        + "var inner=el.shadowRoot&&el.shadowRoot.querySelector('button');"
+                                        + "return !!(inner&&(inner.disabled||inner.hasAttribute('disabled')"
+                                        + "||inner.getAttribute('aria-disabled')==='true'));}"
+                                        + "function walk(n){if(!n)return null;"
+                                        + "var tag=(n.tagName||'').toUpperCase();"
+                                        + "if((tag==='BUTTON'||tag==='MUC-BUTTON')&&norm(n.textContent).indexOf('Weiter')>=0"
+                                        + "&&norm(n.textContent).indexOf('Zurück')<0)return isOff(n);"
+                                        + "if(n.shadowRoot){var s=walk(n.shadowRoot);if(s!==null)return s;}"
+                                        + "var c=n.children;if(c)for(var i=0;i<c.length;i++){var r=walk(c[i]);if(r!==null)return r;}"
+                                        + "return null;}"
+                                        + "return walk(document.body)===true;");
+        return Boolean.TRUE.equals(disabled);
     }
 
     /**

@@ -62,7 +62,7 @@ class ScopeAvailabilityDayTest extends Base
         );
         $response = $this->render($this->arguments, $this->parameters, []);
         $this->assertStringContainsString('Öffnungszeiten für den Standort Bürgeramt Heerstraße', (string)$response->getBody());
-        $this->assertStringContainsString('data-busyslots="{&quot;68997&quot;:105}"', (string)$response->getBody());
+        $this->assertStringContainsString('data-busyslots="{&quot;68997&quot;:210}"', (string)$response->getBody());
         $this->assertEquals(200, $response->getStatusCode());
     }
 
@@ -168,7 +168,7 @@ class ScopeAvailabilityDayTest extends Base
         );
         $response = $this->render($this->arguments, $this->parameters, []);
         $this->assertStringContainsString('Öffnungszeiten für den Standort Bürgeramt Heerstraße', (string)$response->getBody());
-        $this->assertStringNotContainsString('data-busyslots="{&quot;68997&quot;:105}"', (string)$response->getBody());
+        $this->assertStringContainsString('data-busyslots="{&quot;68997&quot;:0}"', (string)$response->getBody());
         $this->assertEquals(200, $response->getStatusCode());
     }
 
@@ -209,5 +209,109 @@ class ScopeAvailabilityDayTest extends Base
             ]
         );
         $this->render($this->arguments, $this->parameters, []);
+    }
+
+    public function testSlotBucketsAddUpOverlappingAvailabilities()
+    {
+        $availabilityData = [
+            'type' => 'appointment',
+            'weekday' => ['friday' => '32'],
+            'repeat' => ['afterWeeks' => '1'],
+            'workstationCount' => ['public' => '2', 'intern' => '3'],
+            'slotTimeInMinutes' => 5,
+            'startDate' => strtotime('2016-04-01'),
+            'endDate' => strtotime('2016-04-01'),
+        ];
+        $availabilityList = new \BO\Zmsentities\Collection\AvailabilityList([
+            new \BO\Zmsentities\Availability(array_merge($availabilityData, [
+                'id' => '1',
+                'startTime' => '08:00:00',
+                'endTime' => '08:20:00',
+            ])),
+            // additional workstation inside availability 1
+            new \BO\Zmsentities\Availability(array_merge($availabilityData, [
+                'id' => '2',
+                'startTime' => '08:05:00',
+                'endTime' => '08:15:00',
+                'workstationCount' => ['public' => '1', 'intern' => '1'],
+            ])),
+        ]);
+        $buckets = ScopeAvailabilityDaySlotBuckets::readSlotBuckets(
+            $availabilityList,
+            new \BO\Zmsentities\Collection\ProcessList()
+        );
+        $this->assertSame(['08:00', '08:05', '08:10', '08:15'], array_keys($buckets));
+        $this->assertEquals(3, $buckets['08:00']['intern']);
+        $this->assertEquals(4, $buckets['08:05']['intern']);
+        $this->assertEquals(3, $buckets['08:05']['public']);
+        $this->assertEquals(4, $buckets['08:10']['intern']);
+        $this->assertEquals(3, $buckets['08:15']['intern']);
+    }
+
+    public function testSlotBucketsUseTheBookingGridAcrossAnAvailabilityBoundary()
+    {
+        $availabilityData = [
+            'weekday' => ['friday' => '32'],
+            'repeat' => ['afterWeeks' => '1'],
+            'workstationCount' => ['public' => '1', 'intern' => '1'],
+            'slotTimeInMinutes' => 5,
+            'startDate' => strtotime('2016-04-01'),
+            'endDate' => strtotime('2016-04-01'),
+        ];
+        $availabilityList = new \BO\Zmsentities\Collection\AvailabilityList();
+        foreach ([['09:00:00', '09:15:00'], ['09:15:00', '09:40:00']] as $id => [$start, $end]) {
+            $availabilityList->addEntity(new \BO\Zmsentities\Availability($availabilityData + [
+                'id' => $id + 1,
+                'startTime' => $start,
+                'endTime' => $end,
+            ]));
+        }
+        $processList = new \BO\Zmsentities\Collection\ProcessList([
+            new \BO\Zmsentities\Process(['appointments' => [[
+                'date' => strtotime('2016-04-01 09:00'),
+                'slotCount' => 7,
+            ]]]),
+        ]);
+
+        $buckets = ScopeAvailabilityDaySlotBuckets::readSlotBuckets($availabilityList, $processList);
+        $this->assertSame(1, $buckets['09:00']['occupiedCount']);
+        $this->assertSame(1, $buckets['09:15']['occupiedCount']);
+        $this->assertSame(1, $buckets['09:30']['occupiedCount']);
+        $this->assertSame(0, $buckets['09:35']['occupiedCount']);
+    }
+
+    public function testSlotBucketsShowOffGridBookings()
+    {
+        $availabilityList = new \BO\Zmsentities\Collection\AvailabilityList([
+            new \BO\Zmsentities\Availability([
+                'id' => 1,
+                'weekday' => ['friday' => '32'],
+                'workstationCount' => ['intern' => 1],
+                'startDate' => strtotime('2016-04-01'),
+                'endDate' => strtotime('2016-04-01'),
+                'startTime' => '09:00:00',
+                'endTime' => '09:20:00',
+                'slotTimeInMinutes' => 5,
+            ]),
+        ]);
+        $processList = new \BO\Zmsentities\Collection\ProcessList([
+            new \BO\Zmsentities\Process(['appointments' => [[
+                'date' => strtotime('2016-04-01 09:02'),
+                'slotCount' => 2,
+            ]]]),
+        ]);
+
+        $buckets = ScopeAvailabilityDaySlotBuckets::readSlotBuckets($availabilityList, $processList);
+        $this->assertSame([0, 1, 1, 0], array_values(array_column($buckets, 'occupiedCount')));
+        $this->assertCount(1, $processList->withOutAvailability($availabilityList));
+    }
+}
+
+class ScopeAvailabilityDaySlotBuckets extends \BO\Zmsadmin\ScopeAvailabilityDay
+{
+    public static function readSlotBuckets($availabilityList, $processList): array
+    {
+        $usage = $processList->getAvailabilitySlotUsage($availabilityList);
+        return static::getSlotBuckets($availabilityList, $usage['occupiedByTime']);
     }
 }

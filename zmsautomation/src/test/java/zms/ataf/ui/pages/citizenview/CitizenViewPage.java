@@ -1341,6 +1341,10 @@ public class CitizenViewPage extends BasePage {
         timeSlot.selectPreferredTimeslotBelowCalendar(officeId);
     }
 
+    public int lastSlotBookingOfficeId() {
+        return slotState.lastSlotBookingOfficeId;
+    }
+
     /**
      * Step 4: assert {@code Ausgewählter Termin} callout for the office, then <strong>Weiter</strong> to reserve (API).
      */
@@ -1384,22 +1388,6 @@ public class CitizenViewPage extends BasePage {
 
     public void selectTimeslotWithRuppertstrasseWartezone(int officeId, String code) {
         timeSlot.selectTimeslotWithRuppertstrasseWartezone(officeId, code);
-    }
-
-    public void selectTimeslotWithFuehrerscheinstelleSchalter(int officeId) {
-        timeSlot.selectTimeslotWithFuehrerscheinstelleSchalter(officeId);
-    }
-
-    public void assertSelectedAppointmentCalloutShowsFuehrerscheinstelleSchalterHint() {
-        timeSlot.assertSelectedAppointmentCalloutShowsFuehrerscheinstelleSchalterHint();
-    }
-
-    public String assertFuehrerscheinstelleSchalterAndKundenhinweis(int officeId) {
-        return overview.assertFuehrerscheinstelleSchalterAndKundenhinweis(officeId);
-    }
-
-    public void assertAppointmentDetailMatchingFuehrerscheinstelleSchalter() {
-        myAppointments.assertAppointmentDetailMatchingFuehrerscheinstelleSchalter();
     }
 
     public void highlightRememberedTimeslotForOffice(int officeId) {
@@ -1753,6 +1741,10 @@ public class CitizenViewPage extends BasePage {
 
     public void loginViaBuergerLoginWithKeycloakIfNeeded() throws Exception {
         contact.loginViaBuergerLoginWithKeycloakIfNeeded();
+    }
+
+    public void ensureLoggedInBeforeRebookingConfirm() {
+        contact.ensureLoggedInBeforeRebookingConfirm();
     }
 
     public void cancelBuergerLoginOnKeycloakForm() throws Exception {
