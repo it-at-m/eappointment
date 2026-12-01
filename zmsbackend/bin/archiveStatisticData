@@ -49,7 +49,10 @@ if ($commit || $verbose) {
         exit(1);
     }
     \App::$log->info('Statistic archive cron job finished', [
-        'archived_process_count' => array_sum(array_map('count', $job->getArchivedList())),
+        'archived_process_count' => array_sum(array_map(
+            static fn (array $archiveIds): int => count(array_unique($archiveIds)),
+            $job->getArchivedList()
+        )),
     ]);
     if (!$commit) {
         \App::$log->notice('Use with --commit to insert all entries into statistic table.');
