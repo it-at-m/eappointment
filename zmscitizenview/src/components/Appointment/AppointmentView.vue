@@ -335,16 +335,30 @@
               role="status"
               aria-live="polite"
               aria-atomic="true"
+              :aria-labelledby="
+                currentView === 4 && !cancelAppointmentSuccess
+                  ? 'activation-request-header'
+                  : undefined
+              "
+              :aria-describedby="
+                currentView === 4 && !cancelAppointmentSuccess
+                  ? 'activatiom-request-text'
+                  : undefined
+              "
             >
               <muc-callout
                 v-if="currentView === 4 && !cancelAppointmentSuccess"
                 type="warning"
               >
                 <template #content>
-                  <p>{{ confirmText }}</p>
+                  <p id="activation-request-text">
+                    {{ confirmText }}
+                  </p>
                 </template>
                 <template #header>
-                  {{ t("confirmAppointmentHeader") }}
+                  <span id="activation-request-header">
+                    {{ t("confirmAppointmentHeader") }}
+                  </span>
                 </template>
               </muc-callout>
             </div>
