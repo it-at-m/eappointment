@@ -24,7 +24,7 @@
     "postcss": "^8.5.34",
     "protobufjs": "^8.8.1",
     "ws": "^8.23.1",
-    "@opentelemetry/core": "^3.1.1",
+    "@opentelemetry/core": "^3.1.2",
     "brace-expansion": "5.1.2",
     "minimatch": "^11.0.10",
     "glob": "^15.0.0"
