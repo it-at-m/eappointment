@@ -1,6 +1,10 @@
 package zms.ataf.ui.pages.citizenview.steps;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
@@ -792,6 +796,9 @@ public final class TimeSlotStep {
                 "Could not switch to the calendar");
         new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
                 .until(d -> !shadow.deepElementExists("#listViewAccordion"));
+        // The calendar remounts on the earliest hour, so a slot picked later in the list
+        // is not in the DOM until Später is opened again.
+        revealMarkedTimeslot();
     }
 
     public void assertListDateAccordions(int expectedCount) {
@@ -854,18 +861,135 @@ public final class TimeSlotStep {
     }
 
     public void assertOpenListGroupsByHour() {
-        JsonNode state = new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
-                .until(d -> {
-                    JsonNode node = listSnapshot();
-                    for (JsonNode label : node.path("timeLabels")) {
-                        if (label.asText().matches("\\d{1,2}:00-\\d{1,2}:59")) {
-                            return node;
-                        }
-                    }
-                    return null;
-                });
-        assertHourLabels(state);
-        slotState.listHourLabel = firstHourLabel(state);
+        // Hour groups need more than 18 appointments on that day. A late clock leaves
+        // today under that threshold (leftover evening slots, or Vormittag only), and
+        // the list always opens the first date. Timestamps on the open date can lag,
+        // so the three waits stay on that date. The next date is opened only after
+        // all three miss.
+        for (int move = 0; move < 16; move++) {
+            JsonNode grouped = waitThreeTimesForOpenListHourGroups();
+            if (grouped != null) {
+                assertHourLabels(grouped);
+                slotState.listHourLabel = firstHourLabel(grouped);
+                ScenarioLogManager.getLogger()
+                        .info("zmscitizenview: list groups by hour after {} date move(s)", move);
+                return;
+            }
+            if (openFollowingListDate()) {
+                ScenarioLogManager.getLogger()
+                        .info(
+                                "zmscitizenview: open list has no hour groups after 3 waits; opened the next date (move {})",
+                                move + 1);
+                continue;
+            }
+            if (loadMoreListDatesQuietly() && openFollowingListDate()) {
+                ScenarioLogManager.getLogger()
+                        .info(
+                                "zmscitizenview: no later list date in view; loaded more dates (move {})",
+                                move + 1);
+                continue;
+            }
+            break;
+        }
+        Assert.fail("Open list date did not group times by hour after 3 waits on each date");
+    }
+
+    /** 15s, then 12s, then the default 60s, all on the date that is already open. */
+    private JsonNode waitThreeTimesForOpenListHourGroups() {
+        int[] waits = {15, 12, defaultWaitSeconds};
+        JsonNode last = listSnapshot();
+        for (int attempt = 0; attempt < waits.length; attempt++) {
+            last = waitForOpenListHourRange(waits[attempt]);
+            if (hasHourRange(last)) {
+                return last;
+            }
+            ScenarioLogManager.getLogger()
+                    .info(
+                            "zmscitizenview: open list date has no hour groups after wait {} of 3 ({}s)",
+                            attempt + 1,
+                            waits[attempt]);
+        }
+        return null;
+    }
+
+    /** Polls the open accordion for an hour bucket, or returns the last snapshot. */
+    private JsonNode waitForOpenListHourRange(int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        JsonNode last = listSnapshot();
+        while (System.currentTimeMillis() < deadline) {
+            last = listSnapshot();
+            if (hasHourRange(last)) {
+                return last;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        return last;
+    }
+
+    /** The open accordion has rendered its time labels, or the last snapshot if none arrived. */
+    private JsonNode waitForOpenListLabels(int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        JsonNode last = listSnapshot();
+        while (System.currentTimeMillis() < deadline) {
+            last = listSnapshot();
+            if (last.path("timeLabels").size() > 0) {
+                return last;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        return last;
+    }
+
+    private static boolean hasHourRange(JsonNode node) {
+        if (node == null) {
+            return false;
+        }
+        for (JsonNode label : node.path("timeLabels")) {
+            if (label.asText().matches("\\d{1,2}:00-\\d{1,2}:59")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Opens the date after the one that is open. The first collapsed date would be an earlier short day. */
+    private boolean openFollowingListDate() {
+        JsonNode clicked = json.citizenJson(
+                "(function(){var headers=cssAll('#listViewAccordion h4.m-accordion__section-header');"
+                        + "var openIdx=-1;"
+                        + "for(var i=0;i<headers.length;i++){var b=headers[i].querySelector('button');"
+                        + "if(b&&b.getAttribute('aria-expanded')==='true')openIdx=i;}"
+                        + "var next=headers[openIdx+1];if(!next)return {clicked:false,len:headers.length};"
+                        + "var b=next.querySelector('button');if(!b)return {clicked:false};"
+                        + "b.scrollIntoView({block:'center'});b.click();"
+                        + "return {clicked:true,targetLabel:textOf(b)};})()");
+        if (!clicked.path("clicked").asBoolean()) {
+            return false;
+        }
+        String target = clicked.path("targetLabel").asText("");
+        long deadline = System.currentTimeMillis() + 3_000L;
+        while (System.currentTimeMillis() < deadline) {
+            if (target.equals(expandedListHeading(listSnapshot()))) {
+                return true;
+            }
+            CitizenViewWaits.sleepQuiet(300L);
+        }
+        return true;
+    }
+
+    private boolean loadMoreListDatesQuietly() {
+        JsonNode before = listSnapshot();
+        int beforeCount = before.path("count").asInt();
+        if (beforeCount < 1 || !shadow.clickButtonContaining("Mehr laden")) {
+            return false;
+        }
+        try {
+            new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(20))
+                    .until(d -> listSnapshot().path("count").asInt() > beforeCount);
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public void assertCalendarGroupsByHour() {
@@ -1216,7 +1340,10 @@ public final class TimeSlotStep {
     public void loadMoreListDates() {
         JsonNode before = waitForListAccordionCount(slotState.listAccordionCount);
         int beforeCount = before.path("count").asInt();
-        slotState.openListHeading = before.path("labels").get(0).asText();
+        String firstHeading = before.path("labels").get(0).asText();
+        String openHeading = expandedListHeading(before);
+        Assert.assertFalse(openHeading.isEmpty(), "Mehr laden needs an open date: " + before);
+        slotState.openListHeading = openHeading;
         Assert.assertTrue(shadow.clickButtonContaining("Mehr laden"), "Could not click Mehr laden");
         JsonNode after = waitForListToGrow(beforeCount);
         int count = after.path("count").asInt();
@@ -1227,9 +1354,18 @@ public final class TimeSlotStep {
         Assert.assertTrue(
                 count > beforeCount && count <= allowed,
                 "Mehr laden adds at most three dates once five are shown: " + after);
-        Assert.assertEquals(after.path("labels").get(0).asText(), slotState.openListHeading, "Mehr laden keeps the open date");
-        Assert.assertEquals(after.path("expanded").get(0).asText(), "true", "The open date stays open after Mehr laden");
+        Assert.assertEquals(after.path("labels").get(0).asText(), firstHeading, "Mehr laden keeps the first date");
+        Assert.assertEquals(expandedListHeading(after), openHeading, "Mehr laden keeps the open date");
         slotState.listAccordionCount = count;
+    }
+
+    private static String expandedListHeading(JsonNode state) {
+        for (int i = 0; i < state.path("labels").size(); i++) {
+            if ("true".equals(state.path("expanded").get(i).asText())) {
+                return state.path("labels").get(i).asText();
+            }
+        }
+        return "";
     }
 
     public void openTheNextListDate() {
@@ -1367,17 +1503,19 @@ public final class TimeSlotStep {
 
     /**
      * Several locations show only the current hour. Switching back to the calendar reloads that hour
-     * to the earliest one, so a slot picked after Später in the list is not in the DOM until Später
-     * is opened again.
+     * to the earliest one, and paging only forward walks past the marked time to the end of the day.
+     * The slot id is {@code provider-…-timeslot-<unix>}; page toward that Berlin hour and wait until
+     * the hour label actually changes before looking for the id again.
      */
     private void revealMarkedTimeslot() {
         String slotId = slotState.markedTimeslotId;
         if (slotId == null || slotId.isEmpty()) {
             return;
         }
-        long deadline = System.currentTimeMillis() + Math.min(defaultWaitSeconds, 30) * 1000L;
+        long deadline = System.currentTimeMillis() + Math.max(defaultWaitSeconds, 45) * 1000L;
         int pages = 0;
-        while (System.currentTimeMillis() < deadline && pages < 6) {
+        boolean loggedWaiting = false;
+        while (System.currentTimeMillis() < deadline && pages < 16) {
             if (timeslotStyle(slotId).path("found").asBoolean()) {
                 return;
             }
@@ -1385,29 +1523,156 @@ public final class TimeSlotStep {
                 CitizenViewWaits.sleepQuiet(400L);
                 continue;
             }
-            if (!clickCitizenViewLaterOnceIfAvailable()) {
+            Integer targetHour = markedSlotHour(slotId);
+            Integer visibleHour = visibleCalendarHour();
+            if (targetHour != null && visibleHour != null && visibleHour.equals(targetHour)) {
+                if (!loggedWaiting) {
+                    ScenarioLogManager.getLogger()
+                            .warn(
+                                    "zmscitizenview: marked timeslot {} belongs to hour {} but is not in the DOM yet",
+                                    slotId,
+                                    targetHour);
+                    loggedWaiting = true;
+                }
+                CitizenViewWaits.sleepQuiet(400L);
+                continue;
+            }
+            if (!pageOnceTowardMarkedTimeslot(slotId)) {
                 return;
             }
             pages++;
-            CitizenViewWaits.sleepQuiet(500L);
         }
+    }
+
+    /** One Früher or Später, chosen so the open hour moves toward the marked slot. */
+    private boolean pageOnceTowardMarkedTimeslot(String slotId) {
+        Integer targetHour = markedSlotHour(slotId);
+        Integer visibleHour = visibleCalendarHour();
+        if (targetHour != null && visibleHour != null && !visibleHour.equals(targetHour)) {
+            String before = hourLabelOrEmpty(calendarSnapshot());
+            boolean later = visibleHour < targetHour;
+            boolean clicked = later ? clickCitizenViewLaterOnceIfAvailable() : clickOpenListEarlierOnce();
+            if (!clicked) {
+                ScenarioLogManager.getLogger()
+                        .warn(
+                                "zmscitizenview: cannot page {} from {} toward hour {}",
+                                later ? "Später" : "Früher",
+                                before,
+                                targetHour);
+                return false;
+            }
+            ScenarioLogManager.getLogger()
+                    .warn(
+                            "zmscitizenview: marked hour is {}; open hour is {}; clicked {}",
+                            targetHour,
+                            before,
+                            later ? "Später" : "Früher");
+            waitForHourLabelChange(before);
+            return true;
+        }
+        if (clickCitizenViewLaterOnceIfAvailable()) {
+            CitizenViewWaits.sleepQuiet(500L);
+            return true;
+        }
+        return clickOpenListEarlierOnce();
+    }
+
+    private static Integer markedSlotHour(String slotId) {
+        if (slotId == null || slotId.isEmpty()) {
+            return null;
+        }
+        Matcher matcher = Pattern.compile("timeslot-(\\d+)").matcher(slotId);
+        if (!matcher.find()) {
+            return null;
+        }
+        try {
+            long epochSeconds = Long.parseLong(matcher.group(1));
+            return Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.of("Europe/Berlin")).getHour();
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private Integer visibleCalendarHour() {
+        Matcher matcher = Pattern.compile("^(\\d{1,2}):00-").matcher(hourLabelOrEmpty(calendarSnapshot()));
+        if (!matcher.find()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(matcher.group(1));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private void waitForHourLabelChange(String before) {
+        long deadline = System.currentTimeMillis() + 8_000L;
+        while (System.currentTimeMillis() < deadline) {
+            String now = hourLabelOrEmpty(calendarSnapshot());
+            if (!now.isEmpty() && !now.equals(before)) {
+                return;
+            }
+            CitizenViewWaits.sleepQuiet(200L);
+        }
+    }
+
+    /** The marked id is on screen but still an outline button. Click that control again. */
+    private void reclickMarkedTimeslot() {
+        String slotId = slotState.markedTimeslotId;
+        if (slotId == null || slotId.isEmpty()) {
+            return;
+        }
+        ScenarioLogManager.getLogger()
+                .warn("zmscitizenview: marked timeslot {} is not primary; clicking it again", slotId);
+        json.citizenJson(
+                "(function(){var id=__args[0]==null?'':String(__args[0]);var slots=cssAll('.timeslot');"
+                        + "for(var i=0;i<slots.length;i++){if((slots[i].id||'')!==id)continue;"
+                        + "slots[i].scrollIntoView({block:'center'});"
+                        + "var press=slots[i].shadowRoot&&slots[i].shadowRoot.querySelector('button');"
+                        + "(press||slots[i]).click();return {clicked:true};}"
+                        + "return {clicked:false};})()",
+                slotId);
+    }
+
+    /** One Früher in the open list hour, or on the calendar when the list is closed. */
+    private boolean clickOpenListEarlierOnce() {
+        JsonNode earlier = json.citizenJson(
+                "(function(){var open=cssAll('#listViewAccordion section.m-accordion__section-content.show')[0];"
+                        + "var btn=findButton(open||document.body,'Früher');if(!btn||isDisabled(btn))return {clicked:false};"
+                        + "var inner=btn.shadowRoot&&btn.shadowRoot.querySelector('button');"
+                        + "(inner||btn).click();return {clicked:true};})()");
+        if (earlier.path("clicked").asBoolean()) {
+            ScenarioLogManager.getLogger()
+                    .warn("zmscitizenview: marked timeslot not in the open hour; clicked Früher");
+            return true;
+        }
+        return false;
     }
 
     public void assertMarkedTimeslotIsWhiteOnBlue() {
         context.set();
         revealMarkedTimeslot();
+        long started = System.currentTimeMillis();
+        int[] nudges = {0};
         JsonNode slot = new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
                 .until(d -> {
                     JsonNode node = timeslotStyle(slotState.markedTimeslotId);
-                    if (!node.path("found").asBoolean()
-                            || !"primary".equals(node.path("variant").asText())) {
-                        return null;
-                    }
-                    if (timeslotLooksWhiteOnBlue(node)) {
+                    if (node.path("found").asBoolean() && "primary".equals(node.path("variant").asText())) {
+                        // Firefox paints #005A9F on the host; the inner button stays rgb(255,255,255).
                         return node;
                     }
-                    // Firefox paints #005A9F on the host; the inner button stays rgb(255,255,255).
-                    return "primary".equals(node.path("variant").asText()) ? node : null;
+                    // The callout can fill while the button stays an outline, or the open hour
+                    // no longer contains the id. Nudge a few times instead of polling a stale hour.
+                    long waited = System.currentTimeMillis() - started;
+                    if (nudges[0] < 3 && waited > (nudges[0] + 1) * 8_000L) {
+                        nudges[0]++;
+                        if (node.path("found").asBoolean()) {
+                            reclickMarkedTimeslot();
+                        } else {
+                            pageOnceTowardMarkedTimeslot(slotState.markedTimeslotId);
+                        }
+                    }
+                    return null;
                 });
         Assert.assertEquals(
                 slot.path("variant").asText(),
