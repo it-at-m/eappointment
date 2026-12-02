@@ -1585,8 +1585,12 @@ public final class TimeSlotStep {
         if (!matcher.find()) {
             return null;
         }
-        long epochSeconds = Long.parseLong(matcher.group(1));
-        return Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.of("Europe/Berlin")).getHour();
+        try {
+            long epochSeconds = Long.parseLong(matcher.group(1));
+            return Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.of("Europe/Berlin")).getHour();
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private Integer visibleCalendarHour() {
@@ -1594,7 +1598,11 @@ public final class TimeSlotStep {
         if (!matcher.find()) {
             return null;
         }
-        return Integer.parseInt(matcher.group(1));
+        try {
+            return Integer.parseInt(matcher.group(1));
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private void waitForHourLabelChange(String before) {
