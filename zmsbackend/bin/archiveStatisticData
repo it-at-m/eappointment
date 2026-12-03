@@ -25,8 +25,35 @@ if ($commit || $verbose) {
     } else {
         $now = new \DateTimeImmutable();
     }
-    $job = new \BO\Zmsbackend\Helper\ArchivedDataIntoStatisticByCron($limit, $verbose);
-    $job->startProcessing($now, $commit);
+    \App::$log->info('Statistic archive cron job started', [
+        'limit' => $limit,
+        'commit' => $commit,
+    ]);
+    try {
+        $job = new \BO\Zmsbackend\Helper\ArchivedDataIntoStatisticByCron($limit, $verbose);
+        $job->startProcessing($now, $commit);
+    } catch (\Throwable $exception) {
+        \App::$log->error('Statistic archive cron job failed', [
+            'exception' => get_class($exception),
+            'exception_message' => $exception->getMessage(),
+            'file' => $exception->getFile(),
+            'line' => $exception->getLine(),
+            'trace' => $exception->getTraceAsString(),
+        ]);
+        exit(1);
+    }
+    if ($job->hasFailures()) {
+        \App::$log->error('Statistic archive cron job completed with failures', [
+            'failure_count' => $job->getFailureCount(),
+        ]);
+        exit(1);
+    }
+    \App::$log->info('Statistic archive cron job finished', [
+        'archived_process_count' => array_sum(array_map(
+            static fn (array $archiveIds): int => count(array_unique($archiveIds)),
+            $job->getArchivedList()
+        )),
+    ]);
     if (!$commit) {
         \App::$log->notice('Use with --commit to insert all entries into statistic table.');
     }

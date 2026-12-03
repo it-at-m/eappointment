@@ -28,8 +28,24 @@ if (class_exists('\App') && isset(\App::$now)) {
     $now = new \DateTimeImmutable();
 }
 
-$job = new \BO\Zmsbackend\Helper\AnonymizeStatisticDataByCron($verbose);
-$job->startAnonymizing($now, $commit);
+\App::$log->info('Statistic anonymization cron job started', ['commit' => $commit]);
+try {
+    $job = new \BO\Zmsbackend\Helper\AnonymizeStatisticDataByCron($verbose);
+    $success = $job->startAnonymizing($now, $commit);
+} catch (\Throwable $exception) {
+    \App::$log->error('Statistic anonymization cron job failed', [
+        'exception' => get_class($exception),
+        'exception_message' => $exception->getMessage(),
+        'file' => $exception->getFile(),
+        'line' => $exception->getLine(),
+        'trace' => $exception->getTraceAsString(),
+    ]);
+    exit(1);
+}
+if (!$success) {
+    exit(1);
+}
+\App::$log->info('Statistic anonymization cron job finished');
 
 if (!$commit) {
     \App::$log->notice('Use with --commit to perform anonymization.');
