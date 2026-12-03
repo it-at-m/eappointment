@@ -984,10 +984,13 @@ public final class TimeSlotStep {
             return false;
         }
         try {
-            new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(20))
-                    .until(d -> listSnapshot().path("count").asInt() > beforeCount);
+            JsonNode after = waitForListToGrow(beforeCount);
+            // "I load more list dates" waits for the count recorded before this search.
+            // Mehr laden during the hour-group walk has to update it, or that step
+            // waits for a list that this click already replaced.
+            slotState.listAccordionCount = after.path("count").asInt();
             return true;
-        } catch (TimeoutException e) {
+        } catch (AssertionError e) {
             return false;
         }
     }
