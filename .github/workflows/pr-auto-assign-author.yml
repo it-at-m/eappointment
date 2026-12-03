@@ -1,7 +1,9 @@
 name: 👤 Auto assign PR author
 
+# pull_request_target is blocked on public repos unless an Actions event policy
+# allows it. pull_request still grants the write token below for same-repo PRs.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened]
 
 permissions:
