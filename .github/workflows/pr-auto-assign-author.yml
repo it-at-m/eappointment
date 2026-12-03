@@ -1,15 +1,22 @@
 name: 👤 Auto assign PR author
 
+# pull_request_target is blocked on public repos unless an Actions event policy
+# allows it. pull_request still grants the write token below for same-repo PRs.
 on:
-  pull_request_target:
-    types: [opened]
+  pull_request:
+    types: [opened, synchronize]
 
 permissions:
   pull-requests: write
 
 jobs:
   assign-author:
-    if: ${{ !contains(fromJSON('["dependabot[bot]", "renovate[bot]"]'), github.event.pull_request.user.login) }}
+    # Fork and Dependabot pull requests get a read-only token. A conflicted
+    # pull request skips "opened"; the conflict fix arrives as "synchronize".
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && !contains(fromJSON('["dependabot[bot]", "renovate[bot]"]'), github.event.pull_request.user.login)
+      && (github.event.action == 'opened' || github.event.pull_request.assignee == null)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
