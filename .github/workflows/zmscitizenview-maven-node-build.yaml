@@ -58,7 +58,7 @@ jobs:
         include:
           - app-path: zmscitizenview
     steps:
-      - uses: it-at-m/lhm_actions/action-templates/actions/action-checkout@98e478bf72548f7526c1fa9a27218acb088ca850 # v1.7.1
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-checkout@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
       # package.json keeps the stable pin for main/tags; other refs build against the newer of npm beta and latest.
       - name: Set up Node.js (patternlab channel)
         if: ${{ !(github.ref == 'refs/heads/main' || github.ref_type == 'tag') }}
@@ -70,15 +70,15 @@ jobs:
         run: bash .github/scripts/zmscitizenview-select-patternlab.sh "${{ matrix.app-path }}"
       - if: ${{hashFiles(format('./{0}/package.json', matrix.app-path))!=null}}
         id: node
-        uses: it-at-m/lhm_actions/action-templates/actions/action-npm-build@98e478bf72548f7526c1fa9a27218acb088ca850 # v1.7.1
+        uses: it-at-m/lhm_actions/action-templates/actions/action-npm-build@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
         with:
           app-path: "${{ matrix.app-path }}"
       - if: ${{hashFiles(format('./{0}/pom.xml', matrix.app-path))!=null}}
         id: maven
-        uses: it-at-m/lhm_actions/action-templates/actions/action-maven-build@98e478bf72548f7526c1fa9a27218acb088ca850 # v1.7.1
+        uses: it-at-m/lhm_actions/action-templates/actions/action-maven-build@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
         with:
           app-path: "${{ matrix.app-path }}"
-      - uses: it-at-m/lhm_actions/action-templates/actions/action-build-image@98e478bf72548f7526c1fa9a27218acb088ca850 # v1.7.1
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-build-image@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
         with:
           path: "${{  matrix.app-path }}"
           image-name: "${{  matrix.app-path }}"
