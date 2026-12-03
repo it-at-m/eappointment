@@ -342,7 +342,7 @@
               "
               :aria-describedby="
                 currentView === 4 && !cancelAppointmentSuccess
-                  ? 'activatiom-request-text'
+                  ? 'activation-request-text'
                   : undefined
               "
             >
