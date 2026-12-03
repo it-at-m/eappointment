@@ -13,7 +13,7 @@ class Day extends \BO\Zmsbackend\Query\Base
             scopeID INT,
             year SMALLINT,
             month TINYINT,
-            slotsRequired TINYINT,
+            slotsRequired SMALLINT UNSIGNED,
             appointmentInterval SMALLINT NOT NULL DEFAULT 5,
             PRIMARY KEY (scopeID, year, month) 
         );
