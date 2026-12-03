@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-03T19:06:27.032Z",
+  "publishedAt": "2026-12-03T20:04:41.321Z",
   "branches": [
     {
       "name": "next",
@@ -390,6 +390,12 @@
       "slug": "fix-zmskvr-1764-allow-overlapping-avaiablities-for-overbooking-warning",
       "runId": "46018418084",
       "runStartedAt": "2026-11-27T14:43:07Z"
+    },
+    {
+      "name": "fix-zmskvr-1770-list-accordion-count",
+      "slug": "fix-zmskvr-1770-list-accordion-count",
+      "runId": "47189464635",
+      "runStartedAt": "2026-12-03T19:50:47Z"
     },
     {
       "name": "fix-zmskvr-353-rebooking-no-activation",
