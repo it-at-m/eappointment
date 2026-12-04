@@ -58,7 +58,7 @@ class View extends BaseView {
     }
 
     updateWaitingClientsEffective() {
-        const $workstationView = this.$main.closest('.workstation-view');
+        const $workstationView = $('.workstation-view');
         const $source = this.$main.find('[data-queue-waiting-clients-effective]');
         const $target = $workstationView.find('[data-waiting-clients-effective]');
         const $row = $workstationView.find('[data-waiting-clients-row]');
