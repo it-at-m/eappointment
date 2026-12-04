@@ -16,6 +16,7 @@ EOS;
 
 $limit = preg_grep('#^\d+$#', $argv);
 $limit = array_shift($limit);
+$limit = $limit !== null ? (int)$limit : null;
 $verbose = (preg_grep('#^--?v(erbose)?$#', $argv)) ? true : false;
 $commit = (preg_grep('#^--commit$#', $argv)) ? true : false;
 
@@ -25,6 +26,7 @@ if ($commit || $verbose) {
     } else {
         $now = new \DateTimeImmutable();
     }
+    $now = \DateTimeImmutable::createFromInterface($now);
     \App::$log->info('Statistic archive cron job started', [
         'limit' => $limit,
         'commit' => $commit,

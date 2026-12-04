@@ -27,6 +27,7 @@ if (class_exists('\App') && isset(\App::$now)) {
 } else {
     $now = new \DateTimeImmutable();
 }
+$now = \DateTimeImmutable::createFromInterface($now);
 
 \App::$log->info('Statistic anonymization cron job started', ['commit' => $commit]);
 try {
