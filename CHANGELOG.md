@@ -1,3 +1,21 @@
+## Release Muc-53 (04.12.2026)
+
+<h2>        Bug
+</h2>
+<ul>
+<li>[<a href='https://jira.muenchen.de/browse/ZMSKVR-1770'>ZMSKVR-1770</a>] -         ZMS-Admin&gt; Tresen:  Leeres Feld &quot;Termindauer in Minuten&quot; führt zu Kalenderfehlern
+</li>
+</ul>
+                                                                                                                                
+<h2>        Story
+</h2>
+<ul>
+<li>[<a href='https://jira.muenchen.de/browse/ZMSKVR-1494'>ZMSKVR-1494</a>] -         [Pilot] standort: Pflichtfeld Datenbankspalten per Expand-Contract Migration umbenennen
+</li>
+<li>[<a href='https://jira.muenchen.de/browse/ZMSKVR-1614'>ZMSKVR-1614</a>] -         Automatisierter Check der Statistik-Ergebnisse
+</li>
+</ul>
+
 ## Release Muc-52 (20.11.2026)
 
 <h2>        Bug
