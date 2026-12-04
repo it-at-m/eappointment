@@ -24,6 +24,6 @@ jobs:
       actions: read
     steps:
       - name: Run Trivy Security check on Repository
-        uses: it-at-m/lhm_actions/action-templates/actions/action-trivy@98e478bf72548f7526c1fa9a27218acb088ca850 # v1.7.1
+        uses: it-at-m/lhm_actions/action-templates/actions/action-trivy@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
         env:
           TRIVY_SKIP_VERSION_CHECK: "true"

@@ -92,6 +92,38 @@ class CalendarPageTest extends Base
         $this->assertEquals(200, $response->getStatusCode());
     }
 
+    public function testNullSlotsRequiredDefaultsToZero()
+    {
+        $workstation = json_decode($this->readFixture("GET_Workstation_Resolved2.json"), true);
+        $workstation['data']['scope']['preferences']['appointment']['multipleSlotsEnabled'] = '1';
+
+        $this->setApiCalls(
+            [
+                [
+                    'function' => 'readGetResult',
+                    'url' => '/workstation/',
+                    'parameters' => ['resolveReferences' => 2],
+                    'response' => json_encode($workstation)
+                ],
+                [
+                    'function' => 'readGetResult',
+                    'url' => '/scope/141/cluster/',
+                    'response' => $this->readFixture("GET_cluster_109.json")
+                ],
+                [
+                    'function' => 'readPostResult',
+                    'url' => '/calendar/',
+                    'parameters' => ['fillWithEmptyDays' => 1, 'slotType' => 'intern', 'slotsRequired' => 0],
+                    'response' => $this->readFixture("GET_calendar.json")
+                ]
+            ]
+        );
+
+        $response = $this->render([], ['slotType' => 'intern', 'slotsRequired' => null], []);
+
+        $this->assertEquals(200, $response->getStatusCode());
+    }
+
     public function testEmpty()
     {
         $this->expectException('\BO\Zmsclient\Exception');
