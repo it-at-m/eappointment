@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-04T11:58:57.802Z",
+  "publishedAt": "2026-12-04T16:09:12.005Z",
   "branches": [
     {
       "name": "next",
@@ -138,6 +138,12 @@
       "slug": "dependabot-npm_and_yarn-zmsadmin-next-react-dom-19.3.0",
       "runId": "34823042334",
       "runStartedAt": "2026-09-14T08:30:09Z"
+    },
+    {
+      "name": "dependabot/npm_and_yarn/zmscalldisplay/next/cssnano-10.0.0",
+      "slug": "dependabot-npm_and_yarn-zmscalldisplay-next-cssnano-10.0.0",
+      "runId": "47371123705",
+      "runStartedAt": "2026-12-04T16:00:39Z"
     },
     {
       "name": "dependabot/npm_and_yarn/zmsstatistic/next/eslint-10.10.0",
