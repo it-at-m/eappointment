@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-04T02:45:08.846Z",
+  "publishedAt": "2026-12-04T11:58:57.802Z",
   "branches": [
     {
       "name": "next",
@@ -384,6 +384,12 @@
       "slug": "fix-zmskvr-1713-hotfix-waitingstatistic-count",
       "runId": "41429530415",
       "runStartedAt": "2026-11-02T10:31:48Z"
+    },
+    {
+      "name": "fix-zmskvr-1762-fix-clipping-interface-in-counter",
+      "slug": "fix-zmskvr-1762-fix-clipping-interface-in-counter",
+      "runId": "47323897516",
+      "runStartedAt": "2026-12-04T11:17:40Z"
     },
     {
       "name": "fix-zmskvr-1764-allow-overlapping-avaiablities-for-overbooking-warning",
