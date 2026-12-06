@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-06T09:33:10.244Z",
+  "publishedAt": "2026-12-06T20:46:55.709Z",
   "branches": [
     {
       "name": "next",
@@ -300,6 +300,12 @@
       "slug": "fix-delete-expired-opening-hours",
       "runId": "42637660826",
       "runStartedAt": "2026-11-09T14:44:42Z"
+    },
+    {
+      "name": "fix-gh-4195-admin-workload-chart",
+      "slug": "fix-gh-4195-admin-workload-chart",
+      "runId": "47696050441",
+      "runStartedAt": "2026-12-06T20:11:20Z"
     },
     {
       "name": "fix-possibly-null-property-fetch",
