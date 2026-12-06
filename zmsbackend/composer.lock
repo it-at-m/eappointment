@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6d43d020524d30b247e7156c358194ae",
+    "content-hash": "b75bff5fc5fde65ab7600c5d925a219d",
     "packages": [
         {
             "name": "aronduby/dump",
@@ -260,7 +260,7 @@
             "dist": {
                 "type": "path",
                 "url": "../mellon",
-                "reference": "fdee4f118c909c00c3d7e235b34408a7a43531d7"
+                "reference": "92bb7d40e34a710518c3e74153ffc604b5a79b5b"
             },
             "require": {
                 "ext-json": ">=0",
@@ -273,7 +273,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.27.0"
+                "vimeo/psalm": "7.29.0"
             },
             "type": "library",
             "autoload": {
@@ -310,7 +310,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsclient",
-                "reference": "b47657315e994420e4ea2261996be8216ebd8b8f"
+                "reference": "6d79b2e98e4ca6cce51682b1aa9636414fcded19"
             },
             "require": {
                 "aronduby/dump": "^0.9",
@@ -335,7 +335,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.27.0"
+                "vimeo/psalm": "7.29.0"
             },
             "type": "library",
             "autoload": {
@@ -370,7 +370,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsdldb",
-                "reference": "b174cb90c82983f29a6b60248099f01041d34c13"
+                "reference": "37cb9e8dd9bd128c924028cc84d3514bb4b97531"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -396,7 +396,7 @@
                 "roave/security-advisories": "dev-latest",
                 "seld/jsonlint": "*",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.27.0"
+                "vimeo/psalm": "7.29.0"
             },
             "bin": [
                 "bin/dldbget",
@@ -448,7 +448,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsentities",
-                "reference": "fdfffc3098bf9c58b5a1738e4c794928bb4fae82"
+                "reference": "275c00415e0d7692723617d1fe4d59848c7e1932"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -471,7 +471,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.27.0"
+                "vimeo/psalm": "7.29.0"
             },
             "type": "library",
             "autoload": {
@@ -506,7 +506,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsslim",
-                "reference": "0e0143811bb840346846730e964be3568c602232"
+                "reference": "7e74dd079e3050b700503425690f52589d769de3"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -537,7 +537,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.27.0"
+                "vimeo/psalm": "7.29.0"
             },
             "type": "library",
             "autoload": {
@@ -12120,16 +12120,16 @@
         },
         {
             "name": "vimeo/psalm",
-            "version": "7.27.0",
+            "version": "7.29.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vimeo/psalm.git",
-                "reference": "9f975e58b1bce903057056221368dbe6dcf63e19"
+                "reference": "dc03155d25413970650102924c97d8b9016082fb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vimeo/psalm/zipball/9f975e58b1bce903057056221368dbe6dcf63e19",
-                "reference": "9f975e58b1bce903057056221368dbe6dcf63e19",
+                "url": "https://api.github.com/repos/vimeo/psalm/zipball/dc03155d25413970650102924c97d8b9016082fb",
+                "reference": "dc03155d25413970650102924c97d8b9016082fb",
                 "shasum": ""
             },
             "require": {
@@ -12139,7 +12139,7 @@
                 "amphp/process": "^2.1",
                 "amphp/sync": "^2.3",
                 "composer-runtime-api": "^2",
-                "composer/semver": "^1.4 || ^2.0 || ^3.0",
+                "composer/semver": "^3.0",
                 "composer/xdebug-handler": "^2.0 || ^3.0",
                 "danog/advanced-json-rpc": "^3.1",
                 "danog/ipc": "^1.3",
@@ -12163,7 +12163,7 @@
                 "psalm/psalm-plugin-api": "0.5.5",
                 "sebastian/diff": "^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0 || ^9.0",
                 "spatie/array-to-xml": "^2.17.0 || ^3.0",
-                "symfony/console": "^6.0 || ^7.0 || ^8.0",
+                "symfony/console": "^6.4 || ^7.0 || ^8.0",
                 "symfony/filesystem": "~6.3.12 || ~6.4.3 || ^7.0.3 || ^8.0",
                 "symfony/polyfill-php84": "^1.31.0",
                 "symfony/polyfill-php85": "^1.43",
@@ -12175,18 +12175,18 @@
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.4",
-                "brianium/paratest": "^7.3",
+                "brianium/paratest": "^7.4",
                 "danog/class-finder": "^0.4.8",
-                "dg/bypass-finals": "^1.5",
+                "dg/bypass-finals": "^1.8",
                 "ext-curl": "*",
                 "mockery/mockery": "^1.5",
                 "nunomaduro/mock-final-classes": "^1.1",
                 "php-parallel-lint/php-parallel-lint": "^1.2",
-                "phpstan/phpdoc-parser": "^1.6",
-                "phpunit/phpunit": "^10.5 || ^11.5 || ^12.5 || >=13.0 <13.5",
+                "phpstan/phpdoc-parser": "^1.7",
+                "phpunit/phpunit": "^11.5 || ^12.5 || >=13.0 <13.5",
                 "slevomat/coding-standard": "^8.4",
-                "squizlabs/php_codesniffer": "^3.6",
-                "symfony/process": "^6.0 || ^7.0 || ^8.0"
+                "squizlabs/php_codesniffer": "^3.7.1",
+                "symfony/process": "^6.4.3 || ^7.0.3 || ^8.0"
             },
             "suggest": {
                 "ext-curl": "In order to send data to shepherd",
@@ -12252,8 +12252,8 @@
                 "issues": "https://github.com/vimeo/psalm/issues",
                 "source": "https://github.com/vimeo/psalm"
             },
-            "time": "2026-12-04T11:33:32+00:00",
-            "published-time": "2026-12-04T11:50:11+00:00"
+            "time": "2026-12-05T22:16:44+00:00",
+            "published-time": "2026-12-06T00:46:31+00:00"
         },
         {
             "name": "webmozart/assert",
