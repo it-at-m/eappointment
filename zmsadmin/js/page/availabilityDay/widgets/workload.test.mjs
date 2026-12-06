@@ -197,6 +197,34 @@ describe('workload chart lifecycle', () => {
         assert.equal(chart.updates, 1);
     });
 
+    it('keeps a hidden legend series hidden when its values change', () => {
+        const chart = createWorkloadChart(fakeChartType(), {}, options, {
+            labels: ['13:00'],
+            datasets: [
+                { label: 'Gebuchte Slots', data: [1], backgroundColor: ['rgba(255, 99, 132, 0.5)'] },
+                { label: 'Freie Slots', data: [3], backgroundColor: ['#CCE0E6'] },
+            ],
+        });
+        const booked = chart.data.datasets[0];
+        const free = chart.data.datasets[1];
+        booked.hidden = true;
+
+        syncWorkloadChart(chart, {
+            labels: ['13:00', '14:00'],
+            datasets: [
+                { label: 'Gebuchte Slots', data: [4, 1], backgroundColor: ['rgba(255, 99, 132, 0.5)', 'rgba(255, 99, 132, 0.5)'] },
+                { label: 'Freie Slots', data: [0, 2], backgroundColor: ['#CCE0E6', '#CCE0E6'] },
+            ],
+        });
+
+        assert.equal(chart.data.datasets[0], booked);
+        assert.equal(booked.hidden, true);
+        assert.deepEqual(booked.data, [4, 1]);
+        assert.equal(chart.data.datasets[1], free);
+        assert.equal(free.hidden, undefined);
+        assert.deepEqual(chart.data.labels, ['13:00', '14:00']);
+    });
+
     it('ignores updates and cleanup before a chart exists', () => {
         assert.doesNotThrow(() => syncWorkloadChart(null, { labels: [], datasets: [] }));
         assert.doesNotThrow(() => destroyWorkloadChart(null));

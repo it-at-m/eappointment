@@ -143,11 +143,18 @@ function createWorkloadChart(Chart, canvas, chartOptions, data) {
     });
 }
 
+function reuseDataset(currentByLabel, dataset) {
+    return Object.assign(currentByLabel.get(dataset.label) ?? {}, dataset);
+}
+
 function syncWorkloadChart(chart, data) {
     if (!chart) {
         return;
     }
-    chart.data = copyChartData(data);
+    const next = copyChartData(data);
+    const currentByLabel = new Map(chart.data.datasets.map((dataset) => [dataset.label, dataset]));
+    chart.data.labels = next.labels;
+    chart.data.datasets = next.datasets.map((dataset) => reuseDataset(currentByLabel, dataset));
     chart.update();
 }
 
