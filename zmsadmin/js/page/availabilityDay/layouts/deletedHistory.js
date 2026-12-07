@@ -95,7 +95,7 @@ const DeletedAvailabilityHistory = ({ historyUrl, refreshKey }) => {
                                     <th>Bis</th>
                                     <th>Uhrzeit</th>
                                     <th>Typ</th>
-                                    <th>Zeitschlitz</th>
+                                    <th>Terminabstand</th>
                                     <th>Arbeitsplätze</th>
                                     <th>Buchung</th>
                                     <th>Anmerkung</th>
