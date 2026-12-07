@@ -2454,12 +2454,6 @@ watch(
   margin-top: 0 !important;
 }
 
-.m-button--ghost.disabled,
-.m-button--ghost:disabled {
-  background: #fff;
-  border-color: #fff;
-}
-
 .disabled {
   opacity: 0.6;
   cursor: not-allowed;
