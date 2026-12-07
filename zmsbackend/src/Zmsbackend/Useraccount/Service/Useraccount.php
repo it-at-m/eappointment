@@ -322,7 +322,7 @@ class Useraccount extends \BO\Zmsbackend\Base
         if ($workstation && !$workstation->getUseraccount()->isSuperUser()) {
             $workstationKey = '-workstation-' . $workstation->getUseraccount()->id;
         }
-        $cacheKey = "useraccountReadList-v{$version}-$resolveReferences$workstationKey";
+        $cacheKey = $this->sanitizeCacheKey("useraccountReadList-v{$version}-$resolveReferences$workstationKey");
         $result = null;
 
         if (!$disableCache && App::$cache && App::$cache->has($cacheKey)) {
@@ -597,7 +597,7 @@ class Useraccount extends \BO\Zmsbackend\Base
         if ($workstation && !$workstation->getUseraccount()->isSuperUser()) {
             $workstationKey = '-workstation-' . $workstation->getUseraccount()->id;
         }
-        $cacheKey = "useraccountReadByDepartmentIds-v{$version}-" . implode(',', $departmentIds) . "-$resolveReferences$workstationKey";
+        $cacheKey = $this->sanitizeCacheKey("useraccountReadByDepartmentIds-v{$version}-" . implode(',', $departmentIds) . "-$resolveReferences$workstationKey");
         $result = null;
 
         if (!$disableCache && App::$cache && App::$cache->has($cacheKey)) {
@@ -832,7 +832,9 @@ class Useraccount extends \BO\Zmsbackend\Base
             $workstationKey = '-workstation-' . $workstation->getUseraccount()->id;
         }
         $departmentKey = empty($departmentIds) ? '' : '-' . implode(',', $departmentIds);
-        return "{$prefix}-v{$version}{$departmentKey}-$resolveReferences$workstationKey-query-" . md5($queryString);
+        return $this->sanitizeCacheKey(
+            "{$prefix}-v{$version}{$departmentKey}-$resolveReferences$workstationKey-query-" . md5($queryString)
+        );
     }
 
     protected function getCachedResult(string $cacheKey, bool $disableCache, string $logMessage, array $logContext = [])
