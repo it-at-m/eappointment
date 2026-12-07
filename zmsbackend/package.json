@@ -23,9 +23,9 @@
     "fast-uri": "^4.2.4",
     "brace-expansion": "5.1.2",
     "minimatch": "^11.0.10",
-    "glob": "^15.0.0",
+    "glob": "^15.0.2",
     "@apidevtools/swagger-cli": {
-      "js-yaml": "5.5.0"
+      "js-yaml": "5.5.1"
     }
   },
   "dependencies": {
