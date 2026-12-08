@@ -1,8 +1,5 @@
 .m-spinner-container {
-  background-color: var(
-    --color-beau-blue-xlight,
-    var(--color-neutrals-blue-xlight)
-  );
+  background-color: var(--mde-color-background-subtle);
   padding: 25px;
   min-height: 80px;
   display: flex;

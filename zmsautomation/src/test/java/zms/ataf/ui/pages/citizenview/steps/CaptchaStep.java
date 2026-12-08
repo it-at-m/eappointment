@@ -137,9 +137,9 @@ public final class CaptchaStep {
         Assert.assertTrue(config.path("hideLogo").asBoolean(false), "hideLogo must be true: " + design);
 
         JsonNode css = design.path("css");
-        assertCssTokenContains(css, "borderColor", "#bdd4ea", "beau-blue");
-        assertCssTokenContains(css, "checkboxBorder", "#005a9f", "mde-blue");
-        assertCssTokenContains(css, "textColor", "#3a5368", "neutral-grey");
+        assertCssTokenContains(css, "borderColor", "#6e7885", "--mde-component-field-border-color");
+        assertCssTokenContains(css, "checkboxBorder", "#005a9f", "--mde-color-control");
+        assertCssTokenContains(css, "textColor", "#1f2a35", "--mde-color-body");
         Assert.assertEquals(
                 normalizeCssLength(css.path("borderRadius").asText("")),
                 "0",
