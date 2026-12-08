@@ -1,0 +1,41 @@
+# Packages the unused-dependency scan must leave in place.
+# A listed package is never removed and never proposed again.
+#
+# Usual false positives, left empty until a review confirms them:
+# - Composer packages loaded by name (Twig, plugins, CLI binaries) and
+#   roave/security-advisories, which blocks vulnerable versions without
+#   being imported.
+# - npm packages referenced only from a config file or a script.
+# - Maven dependencies used through reflection or annotation processing,
+#   such as Lombok.
+#
+# Keys must match the modules scanned by .github/scripts/unused_dependencies.py.
+
+composer:
+  mellon: []
+  zmsadmin: []
+  zmsbackend: []
+  zmscalldisplay: []
+  zmscitizenapi: []
+  zmsclient: []
+  zmsdldb: []
+  zmsentities: []
+  zmsmessaging: []
+  zmsslim: []
+  zmsstatistic: []
+  zmsticketprinter: []
+
+npm:
+  zmsadmin: []
+  zmsbackend: []
+  zmscalldisplay: []
+  zmscitizenapi: []
+  zmscitizenview: []
+  zmsentities: []
+  zmslayout/js: []
+  zmslayout/scss: []
+  zmsstatistic: []
+  zmsticketprinter: []
+
+maven:
+  zmsautomation: []
