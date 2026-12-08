@@ -10,4 +10,4 @@ jobs:
     name: Run actionlint
     runs-on: ubuntu-latest
     steps:
-      - uses: it-at-m/lhm_actions/action-templates/actions/action-actionlint@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-actionlint@5ff833ac4a8f5c952050a8f341a0a1a248e42801 # v1.9.0
