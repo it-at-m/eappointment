@@ -107,6 +107,49 @@ def load_ignores(text: str) -> dict[str, dict[str, set[str]]]:
     return ignores
 
 
+def merge_ignores(
+    *sources: dict[str, dict[str, set[str]]],
+) -> dict[str, dict[str, set[str]]]:
+    """Union package names. A later review on the open pull request stays excluded."""
+    merged: dict[str, dict[str, set[str]]] = {name: {} for name in ECOSYSTEMS}
+    for source in sources:
+        for ecosystem, modules in source.items():
+            for module, packages in modules.items():
+                merged[ecosystem].setdefault(module, set()).update(packages)
+    return merged
+
+
+def render_ignores(existing: str, ignores: dict[str, dict[str, set[str]]]) -> str:
+    """Rewrite package lists and keep the comment header of the current file."""
+    header: list[str] = []
+    for line in existing.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#") or stripped == "":
+            header.append(line)
+            continue
+        break
+    while header and header[-1].strip() == "":
+        header.pop()
+
+    known = {
+        "composer": COMPOSER_MODULES,
+        "npm": NPM_MODULES,
+        "maven": (MAVEN_MODULE,),
+    }
+    lines = header + [""]
+    for ecosystem in ECOSYSTEMS:
+        lines.append(f"{ecosystem}:")
+        for module in known[ecosystem]:
+            packages = sorted(ignores.get(ecosystem, {}).get(module, set()))
+            if not packages:
+                lines.append(f"  {module}: []")
+                continue
+            lines.append(f"  {module}:")
+            lines.extend(f"    - {package}" for package in packages)
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def validate_ignores(ignores: dict[str, dict[str, set[str]]]) -> None:
     known = {
         "composer": set(COMPOSER_MODULES),
@@ -489,6 +532,11 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=Path(".github/unused-dependencies.yml"),
     )
+    parser.add_argument(
+        "--also-ignore-file",
+        type=Path,
+        help="Ignore entries from the open removal pull request. Unioned with --ignore-file.",
+    )
     args = parser.parse_args(argv)
     repo = args.repo_root.resolve()
     ignore_path = args.ignore_file
@@ -496,20 +544,31 @@ def main(argv: list[str] | None = None) -> int:
         ignore_path = repo / ignore_path
 
     try:
-        ignores = load_ignores(ignore_path.read_text(encoding="utf-8"))
+        current_text = ignore_path.read_text(encoding="utf-8")
+        ignores = load_ignores(current_text)
+        extra_path = args.also_ignore_file
+        if extra_path is not None and extra_path.is_file():
+            ignores = merge_ignores(ignores, load_ignores(extra_path.read_text(encoding="utf-8")))
         validate_ignores(ignores)
         findings = collect(repo, ignores)
         lockfiles: list[str] = []
-        if args.mode == "apply" and findings:
-            apply_findings(repo, findings)
-            status = git_status(repo)
-            invented = new_lockfiles(status)
-            if invented:
-                joined = ", ".join(invented)
-                raise CommandFailed(
-                    f"refusing to add lockfiles that were not already in the tree: {joined}"
-                )
-            lockfiles = lockfiles_from_status(status)
+        wrote_ignores = False
+        if args.mode == "apply":
+            if findings:
+                apply_findings(repo, findings)
+            updated_ignores = render_ignores(current_text, ignores)
+            if updated_ignores != current_text:
+                ignore_path.write_text(updated_ignores, encoding="utf-8")
+                wrote_ignores = True
+            if findings or wrote_ignores:
+                status = git_status(repo)
+                invented = new_lockfiles(status)
+                if invented:
+                    joined = ", ".join(invented)
+                    raise CommandFailed(
+                        f"refusing to add lockfiles that were not already in the tree: {joined}"
+                    )
+                lockfiles = lockfiles_from_status(status)
         write_outputs(args.report, args.pr_body, args.mode, findings, lockfiles)
     except (CommandFailed, ValueError, OSError) as exc:
         print(exc, file=sys.stderr)

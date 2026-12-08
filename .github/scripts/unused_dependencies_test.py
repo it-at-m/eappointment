@@ -20,7 +20,6 @@ class IgnoreFileTest(unittest.TestCase):
         self.assertEqual(set(ignores["composer"]), set(scanner.COMPOSER_MODULES))
         self.assertEqual(set(ignores["npm"]), set(scanner.NPM_MODULES))
         self.assertEqual(set(ignores["maven"]), {scanner.MAVEN_MODULE})
-        self.assertFalse(any(packages for modules in ignores.values() for packages in modules.values()))
 
     def test_comments_and_package_entries(self) -> None:
         text = """
@@ -41,6 +40,20 @@ maven:
         self.assertEqual(ignores["composer"]["zmsadmin"], set())
         self.assertEqual(ignores["npm"]["zmsadmin"], {"eslint"})
         self.assertEqual(ignores["maven"]["zmsautomation"], {"org.projectlombok:lombok"})
+
+    def test_open_pull_request_exclusions_are_kept(self) -> None:
+        base = scanner.load_ignores("composer:\n  zmsadmin: []\n")
+        reviewed = scanner.load_ignores(
+            "composer:\n  zmsadmin:\n    - roave/security-advisories\n"
+        )
+        merged = scanner.merge_ignores(base, reviewed)
+        rendered = scanner.render_ignores("# keep\n\ncomposer:\n  zmsadmin: []\n", merged)
+        self.assertIn("# keep", rendered)
+        self.assertIn("roave/security-advisories", rendered)
+        self.assertEqual(
+            scanner.load_ignores(rendered)["composer"]["zmsadmin"],
+            {"roave/security-advisories"},
+        )
 
     def test_unknown_module_is_rejected(self) -> None:
         ignores = scanner.load_ignores("composer:\n  not-a-module: []\n")
@@ -143,6 +156,9 @@ class ReportTest(unittest.TestCase):
             self.assertIn(f"working-directory: {module}\n", workflow)
         self.assertIn("UNUSED_DEPS_PR_TOKEN", workflow)
         self.assertIn("chore/unused-dependencies", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertNotIn("pull-requests: write", workflow)
+        self.assertIn("--also-ignore-file", workflow)
         self.assertIn("composer-unused:0.9.9", workflow)
         self.assertIn("depcheck@1.4.7", scanner.DEPCHECK_SPEC)
 
