@@ -14,7 +14,7 @@ services:
   test:
     depends_on:
       - mockup
-    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:cc7a480b36865376d46cfa528a7114141ad9356c29958d8990f0bfad3d02a276
+    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:a9b16f4d8a7dd64df001fa62bdf298d83c912a4170d60e8207a3c00729f52f18
     volumes:
       - type: bind
         source: "."
