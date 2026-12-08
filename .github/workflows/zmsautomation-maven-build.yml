@@ -25,8 +25,8 @@ jobs:
     env:
       TZ: Europe/Berlin
     steps:
-      - uses: it-at-m/lhm_actions/action-templates/actions/action-checkout@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
-      - uses: it-at-m/lhm_actions/action-templates/actions/action-maven-build@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-checkout@5ff833ac4a8f5c952050a8f341a0a1a248e42801 # v1.9.0
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-maven-build@5ff833ac4a8f5c952050a8f341a0a1a248e42801 # v1.9.0
         with:
           app-path: zmsautomation
           java-version: "21"

@@ -25,6 +25,23 @@ fi
 
 cd "${APP_PATH}"
 
+# Vorübergehende Verwendung von "@muenchen/muc-patternlab-vue": "13.0.0-beta.2" für das Facelift von muenchen.de
+# Keep the exact facelift test version instead of selecting a newer beta.
+pinned_version="$(node -p "require('./package.json').dependencies['@muenchen/muc-patternlab-vue']")"
+
+if [[ "${pinned_version}" == "13.0.0-beta.2" ]]; then
+  locked_version="$(node -p "require('./package-lock.json').packages['node_modules/@muenchen/muc-patternlab-vue'].version")"
+
+  if [[ "${locked_version}" != "${pinned_version}" ]]; then
+    echo "ERROR: package.json and package-lock.json disagree on muc-patternlab-vue." >&2
+    exit 1
+  fi
+
+  echo "muc-patternlab-vue: keeping exact facelift test version"
+  echo "muc-patternlab-vue lock version: ${locked_version}"
+  exit 0
+fi
+
 if [[ "${use_release}" == "true" ]]; then
   echo "muc-patternlab-vue: keeping pinned release from package-lock (ref=${REF})"
   exit 0
