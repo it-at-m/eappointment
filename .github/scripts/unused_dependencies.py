@@ -552,23 +552,19 @@ def main(argv: list[str] | None = None) -> int:
         validate_ignores(ignores)
         findings = collect(repo, ignores)
         lockfiles: list[str] = []
-        wrote_ignores = False
-        if args.mode == "apply":
-            if findings:
-                apply_findings(repo, findings)
+        if args.mode == "apply" and findings:
+            apply_findings(repo, findings)
             updated_ignores = render_ignores(current_text, ignores)
             if updated_ignores != current_text:
                 ignore_path.write_text(updated_ignores, encoding="utf-8")
-                wrote_ignores = True
-            if findings or wrote_ignores:
-                status = git_status(repo)
-                invented = new_lockfiles(status)
-                if invented:
-                    joined = ", ".join(invented)
-                    raise CommandFailed(
-                        f"refusing to add lockfiles that were not already in the tree: {joined}"
-                    )
-                lockfiles = lockfiles_from_status(status)
+            status = git_status(repo)
+            invented = new_lockfiles(status)
+            if invented:
+                joined = ", ".join(invented)
+                raise CommandFailed(
+                    f"refusing to add lockfiles that were not already in the tree: {joined}"
+                )
+            lockfiles = lockfiles_from_status(status)
         write_outputs(args.report, args.pr_body, args.mode, findings, lockfiles)
     except (CommandFailed, ValueError, OSError) as exc:
         print(exc, file=sys.stderr)

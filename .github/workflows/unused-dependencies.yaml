@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 180
     permissions:
       contents: read
+      pull-requests: read
       # composer-install and setup-java cache their downloads.
       # The removal pull request is pushed with UNUSED_DEPS_PR_TOKEN, not this token.
       actions: write
@@ -150,24 +151,19 @@ jobs:
       - name: Read ignore entries from the open removal branch
         shell: bash
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/unused-deps"
-          set +e
-          remote="$(git -c http.extraheader="AUTHORIZATION: bearer ${GITHUB_TOKEN}" ls-remote --heads origin chore/unused-dependencies)"
-          status=$?
-          set -e
-          if [ "${status}" -ne 0 ]; then
-            echo "Could not read origin."
-            exit "${status}"
+          owner="${GITHUB_REPOSITORY%%/*}"
+          open_count="$(gh api --jq 'length' "repos/${GITHUB_REPOSITORY}/pulls?head=${owner}:chore/unused-dependencies&state=open")"
+          if [ "${open_count}" = "0" ]; then
+            echo "No open removal pull request."
+            exit 0
           fi
-          if [ -n "${remote}" ]; then
-            git -c http.extraheader="AUTHORIZATION: bearer ${GITHUB_TOKEN}" fetch --no-tags origin chore/unused-dependencies
-            git show FETCH_HEAD:.github/unused-dependencies.yml > "${RUNNER_TEMP}/unused-deps/pr-ignores.yml"
-          else
-            echo "Removal branch chore/unused-dependencies does not exist yet."
-          fi
+          git -c http.extraheader="AUTHORIZATION: bearer ${GITHUB_TOKEN}" fetch --no-tags origin chore/unused-dependencies
+          git show FETCH_HEAD:.github/unused-dependencies.yml > "${RUNNER_TEMP}/unused-deps/pr-ignores.yml"
 
       - name: Scan and remove unused dependencies
         shell: bash
