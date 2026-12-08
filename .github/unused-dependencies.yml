@@ -4,8 +4,8 @@
 # Confirmed in use. The scanners do not see these references:
 # - Composer classes used from config.php, bootstrap.php, or bin/, and
 #   components loaded by another package (symfony/translation via Twig).
-# - npm packages copied by a Makefile, loaded from Twig or SCSS, or used
-#   as a Parcel or Prettier plugin.
+# - npm packages copied by a Makefile, loaded from Twig or SCSS, used
+#   as a Parcel or Prettier plugin, injected by Babel, or run from an npm script.
 # - Maven dependencies loaded by JDBC, Flyway, Log4j, or the test runner.
 #
 # Keys must match the modules scanned by .github/scripts/unused_dependencies.py.
@@ -35,7 +35,8 @@ npm:
   zmsbackend: []
   zmscalldisplay:
     - "@parcel/transformer-sass"
-  zmscitizenapi: []
+  zmscitizenapi:
+    - "@redocly/cli"
   zmscitizenview:
     - "@muenchen/prettier-codeformat"
   zmsentities: []
@@ -46,6 +47,7 @@ npm:
     - "@parcel/transformer-sass"
   zmsticketprinter:
     - "@parcel/transformer-sass"
+    - core-js
 
 maven:
   zmsautomation:
