@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-07T10:30:39.831Z",
+  "publishedAt": "2026-12-08T08:06:10.620Z",
   "branches": [
     {
       "name": "next",
@@ -252,6 +252,12 @@
       "slug": "feature-zmskvr-1656-calendar-list-toggle",
       "runId": "37605311412",
       "runStartedAt": "2026-10-07T10:07:37Z"
+    },
+    {
+      "name": "feature-zmskvr-1784-facelift-muenchen-de",
+      "slug": "feature-zmskvr-1784-facelift-muenchen-de",
+      "runId": "48009362787",
+      "runStartedAt": "2026-12-08T07:17:33Z"
     },
     {
       "name": "feature-zmskvr-343-unify-secuess-callout-for-appointments",
