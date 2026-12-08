@@ -329,19 +329,41 @@
               </muc-callout>
             </div>
 
-            <template v-if="currentView === 4">
+            <div
+              ref="activationRequestRef"
+              tabindex="-1"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              :aria-labelledby="
+                currentView === 4 && !cancelAppointmentSuccess
+                  ? 'activation-request-header'
+                  : undefined
+              "
+              :aria-describedby="
+                currentView === 4 && !cancelAppointmentSuccess
+                  ? 'activation-request-text'
+                  : undefined
+              "
+            >
               <muc-callout
-                v-if="!cancelAppointmentSuccess"
+                v-if="currentView === 4 && !cancelAppointmentSuccess"
                 type="warning"
               >
                 <template #content>
-                  <p>{{ confirmText }}</p>
+                  <p id="activation-request-text">
+                    {{ confirmText }}
+                  </p>
                 </template>
                 <template #header>
-                  {{ t("confirmAppointmentHeader") }}
+                  <span id="activation-request-header">
+                    {{ t("confirmAppointmentHeader") }}
+                  </span>
                 </template>
               </muc-callout>
+            </div>
 
+            <template v-if="currentView === 4">
               <div
                 v-if="hasCancelAppointmentError"
                 role="alert"
@@ -604,6 +626,8 @@ const STEPPER_ITEMS: StepperItem[] = [
 ];
 
 const activeStep = ref<string>("0");
+
+const activationRequestRef = ref<HTMLElement | null>(null);
 
 const currentView = ref<number>(0);
 
@@ -1477,10 +1501,17 @@ const nextCancelReschedule = async () => {
 /**
  * Adjusts the active step in the stepper to the current view
  */
-watch(currentView, (newCurrentView) => {
+watch(currentView, async (newCurrentView) => {
   activeStep.value = newCurrentView.toString();
   goToTop();
-  focusActiveStepperItem();
+
+  if (newCurrentView === 4 && !cancelAppointmentSuccess.value) {
+    await nextTick();
+    activationRequestRef.value?.focus();
+  } else {
+    focusActiveStepperItem();
+  }
+
   trackAppointmentScreenFromView(newCurrentView);
 });
 

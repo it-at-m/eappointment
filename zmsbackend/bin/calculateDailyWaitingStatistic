@@ -11,9 +11,19 @@ $commit  = in_array('--commit',  $argv);
 
 $targetDate = (new \DateTimeImmutable())->modify('-1 day');
 
-$job = new BO\Zmsbackend\Helper\CalculateDailyWaitingStatisticByCron();
-
-$job->run($targetDate, $commit);
+try {
+    $job = new BO\Zmsbackend\Helper\CalculateDailyWaitingStatisticByCron();
+    $job->run($targetDate, $commit);
+} catch (\Throwable $exception) {
+    \App::$log->error('Daily waiting statistics cron job failed', [
+        'exception' => get_class($exception),
+        'exception_message' => $exception->getMessage(),
+        'file' => $exception->getFile(),
+        'line' => $exception->getLine(),
+        'trace' => $exception->getTraceAsString(),
+    ]);
+    exit(1);
+}
 
 if (!$commit) {
     \App::$log->notice('[DRY RUN] Nothing was written to the database. Use --commit to persist data.');
