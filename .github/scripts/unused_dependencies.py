@@ -316,9 +316,54 @@ def _parse_json_text(text: str, label: str) -> dict:
     return document
 
 
+def composer_symbol_files(module_dir: Path) -> list[Path]:
+    """PHP files composer-unused does not scan because they are outside src/."""
+    files = [
+        module_dir / name
+        for name in ("config.php", "config.example.php", "bootstrap.php")
+        if (module_dir / name).is_file()
+    ]
+    bin_dir = module_dir / "bin"
+    if bin_dir.is_dir():
+        files.extend(sorted(path for path in bin_dir.rglob("*.php") if path.is_file()))
+    return files
+
+
+def php_single_quoted(value: str) -> str:
+    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
+def write_composer_unused_config(path: Path, package: str, files: list[Path]) -> None:
+    listed = ",\n".join(f"        {php_single_quoted(str(file))}" for file in files)
+    path.write_text(
+        "\n".join(
+            [
+                "<?php",
+                "",
+                "use ComposerUnused\\ComposerUnused\\Configuration\\Configuration;",
+                "",
+                "return static function (Configuration $config): Configuration {",
+                "    return $config->setAdditionalFilesFor(",
+                f"        {php_single_quoted(package)},",
+                "        [",
+                listed,
+                "        ]",
+                "    );",
+                "};",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+
 def scan_composer(repo: Path, module: str, ignored: set[str]) -> list[str]:
     module_dir = repo / module
     report = module_dir / ".composer-unused.json"
+    config = module_dir / ".composer-unused.php"
+    manifest = json.loads((module_dir / "composer.json").read_text(encoding="utf-8"))
+    package = manifest.get("name")
+    extra = composer_symbol_files(module_dir)
     cmd = [
         "composer-unused",
         "--output-format=json",
@@ -326,7 +371,10 @@ def scan_composer(repo: Path, module: str, ignored: set[str]) -> list[str]:
         f"--output-file={report}",
         str(module_dir / "composer.json"),
     ]
-    cmd.extend(f"--excludePackage={package}" for package in sorted(ignored))
+    if package and extra:
+        write_composer_unused_config(config, package, extra)
+        cmd.append(f"--configuration={config}")
+    cmd.extend(f"--excludePackage={package_name}" for package_name in sorted(ignored))
     proc = _run(cmd, module_dir)
     try:
         if proc.returncode not in (0, 1) or not report.is_file():
@@ -334,7 +382,8 @@ def scan_composer(repo: Path, module: str, ignored: set[str]) -> list[str]:
         packages = parse_composer_unused(_read_json(report))
     finally:
         report.unlink(missing_ok=True)
-    return [package for package in packages if package not in ignored]
+        config.unlink(missing_ok=True)
+    return [package_name for package_name in packages if package_name not in ignored]
 
 
 def scan_npm(repo: Path, module: str, ignored: set[str]) -> list[str]:

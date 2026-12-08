@@ -1,13 +1,12 @@
 # Packages the unused-dependency scan must leave in place.
 # A listed package is never removed and never proposed again.
 #
-# Usual false positives, left empty until a review confirms them:
-# - Composer packages loaded by name (Twig, plugins, CLI binaries) and
-#   roave/security-advisories, which blocks vulnerable versions without
-#   being imported.
-# - npm packages referenced only from a config file or a script.
-# - Maven dependencies used through reflection or annotation processing,
-#   such as Lombok.
+# Confirmed in use. The scanners do not see these references:
+# - Composer classes used from config.php, bootstrap.php, or bin/, and
+#   components loaded by another package (symfony/translation via Twig).
+# - npm packages copied by a Makefile, loaded from Twig or SCSS, or used
+#   as a Parcel or Prettier plugin.
+# - Maven dependencies loaded by JDBC, Flyway, Log4j, or the test runner.
 #
 # Keys must match the modules scanned by .github/scripts/unused_dependencies.py.
 
@@ -18,24 +17,41 @@ composer:
   zmscalldisplay: []
   zmscitizenapi: []
   zmsclient: []
-  zmsdldb: []
-  zmsentities: []
+  zmsdldb:
+    - eappointment/zmsbackend
+    - vanilla/garden-cli
+  zmsentities:
+    - symfony/translation
   zmsmessaging: []
   zmsslim: []
   zmsstatistic: []
   zmsticketprinter: []
 
 npm:
-  zmsadmin: []
+  zmsadmin:
+    - "@parcel/transformer-sass"
+    - monaco-editor
+    - requirejs
   zmsbackend: []
-  zmscalldisplay: []
+  zmscalldisplay:
+    - "@parcel/transformer-sass"
   zmscitizenapi: []
-  zmscitizenview: []
+  zmscitizenview:
+    - "@muenchen/prettier-codeformat"
   zmsentities: []
   zmslayout/js: []
-  zmslayout/scss: []
-  zmsstatistic: []
-  zmsticketprinter: []
+  zmslayout/scss:
+    - "@fortawesome/fontawesome-free"
+  zmsstatistic:
+    - "@parcel/transformer-sass"
+  zmsticketprinter:
+    - "@parcel/transformer-sass"
 
 maven:
-  zmsautomation: []
+  zmsautomation:
+    - com.mysql:mysql-connector-j
+    - de.muenchen.ataf:rest
+    - io.cucumber:cucumber-testng
+    - org.apache.logging.log4j:log4j-core
+    - org.flywaydb:flyway-mysql
+    - org.junit.jupiter:junit-jupiter
