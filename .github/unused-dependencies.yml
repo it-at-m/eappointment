@@ -2,8 +2,9 @@
 # A listed package is never removed and never proposed again.
 #
 # Confirmed in use. The scanners do not see these references:
-# - Composer classes used from config.php, bootstrap.php, or bin/, and
-#   components loaded by another package (symfony/translation via Twig).
+# - Composer classes used from config.php, bootstrap.php, or bin/,
+#   components loaded by another package (symfony/translation via Twig),
+#   and packages another Composer dependency still requires.
 # - npm packages copied by a Makefile, loaded from Twig or SCSS, used
 #   as a Parcel or Prettier plugin, injected by Babel, or run from an npm script.
 # - Maven dependencies loaded by JDBC, Flyway, Log4j, or the test runner.
@@ -24,7 +25,8 @@ composer:
     - symfony/translation
   zmsmessaging: []
   zmsslim: []
-  zmsstatistic: []
+  zmsstatistic:
+    - firebase/php-jwt
   zmsticketprinter: []
 
 npm:
