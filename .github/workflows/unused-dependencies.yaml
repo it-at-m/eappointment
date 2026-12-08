@@ -1,0 +1,189 @@
+# Weekly removal of unused Composer, npm, and Maven dependencies.
+# Scheduled workflows run on the default branch only. This job checks out next
+# and opens one pull request against next. GitHub cron is UTC, outside
+# Renovate's Europe/Berlin night window (renovate.json schedule).
+name: 🧹 Unused dependencies
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Scan and upload a report without opening a pull request"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unused-dependencies
+  cancel-in-progress: false
+
+jobs:
+  unused-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+      pull-requests: write
+      # composer-install and setup-java cache their downloads.
+      actions: write
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+    steps:
+      - name: Require UNUSED_DEPS_PR_TOKEN
+        if: env.DRY_RUN != 'true'
+        shell: bash
+        env:
+          UNUSED_DEPS_PR_TOKEN: ${{ secrets.UNUSED_DEPS_PR_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${UNUSED_DEPS_PR_TOKEN}" ]; then
+            echo "UNUSED_DEPS_PR_TOKEN is unset."
+            echo "A pull request opened with GITHUB_TOKEN does not start other workflows."
+            exit 1
+          fi
+
+      - name: Checkout next
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: next
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, xml, ctype, iconv, intl
+          coverage: none
+          tools: composer, composer-unused:0.9.9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Keep working-directory values in sync with COMPOSER_MODULES.
+      - name: Install Composer dependencies (mellon)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: mellon
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmsadmin)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmsadmin
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmsbackend)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmsbackend
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmscalldisplay)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmscalldisplay
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmscitizenapi)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmscitizenapi
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmsclient)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmsclient
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmsdldb)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmsdldb
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmsentities)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmsentities
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmsmessaging)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmsmessaging
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmsslim)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmsslim
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmsstatistic)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmsstatistic
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Composer dependencies (zmsticketprinter)
+        uses: ./.github/actions/composer-install
+        with:
+          working-directory: zmsticketprinter
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scan and remove unused dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${DRY_RUN}" = "true" ]; then
+            mode="dry-run"
+          else
+            mode="apply"
+          fi
+          python3 .github/scripts/unused_dependencies.py \
+            --mode "${mode}" \
+            --report "${RUNNER_TEMP}/unused-deps/report.json" \
+            --pr-body "${RUNNER_TEMP}/unused-deps/pr-body.md"
+
+      - name: Upload scan report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unused-dependencies-report
+          path: ${{ runner.temp }}/unused-deps/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Open pull request
+        if: success() && env.DRY_RUN != 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.UNUSED_DEPS_PR_TOKEN }}
+          base: next
+          branch: chore/unused-dependencies
+          commit-message: "clean(ZMS): remove unused dependencies"
+          title: "clean(ZMS): remove unused dependencies"
+          body-path: ${{ runner.temp }}/unused-deps/pr-body.md
+          labels: dependencies,cleanup
+          add-paths: |
+            **/composer.json
+            **/composer.lock
+            **/package.json
+            **/package-lock.json
+            zmsautomation/pom.xml
