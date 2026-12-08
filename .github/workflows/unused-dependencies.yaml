@@ -2,7 +2,8 @@
 # Scheduled workflows run on the default branch only. This job checks out next
 # and opens one pull request against next as github-actions[bot]. Same permissions
 # as agile-test-automation-framework/.github/workflows/maven-release.yml: no stored
-# token. GitHub cron is UTC: Tuesday 19:00 is 20:00 Europe/Berlin, outside
+# token. That push does not start other workflows, so this job dispatches them.
+# GitHub cron is UTC: Tuesday 19:00 is 20:00 Europe/Berlin, outside
 # Renovate's night window (renovate.json).
 name: 🧹 Unused dependencies
 
@@ -177,7 +178,25 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      - name: Record which CI to start
+        id: ci
+        if: success() && env.DRY_RUN != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          maven=false
+          citizenview=false
+          if [ -n "$(git diff --name-only -- zmsautomation/)" ]; then
+            maven=true
+          fi
+          if [ -n "$(git diff --name-only -- zmscitizenview/)" ]; then
+            citizenview=true
+          fi
+          echo "maven=${maven}" >> "$GITHUB_OUTPUT"
+          echo "citizenview=${citizenview}" >> "$GITHUB_OUTPUT"
+
       - name: Open pull request
+        id: removal-pr
         if: success() && env.DRY_RUN != 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
@@ -194,3 +213,21 @@ jobs:
             **/package.json
             **/package-lock.json
             zmsautomation/pom.xml
+
+      - name: Start CI on the removal branch
+        if: success() && env.DRY_RUN != 'true' && steps.removal-pr.outputs.pull-request-number != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAVEN: ${{ steps.ci.outputs.maven }}
+          CITIZENVIEW: ${{ steps.ci.outputs.citizenview }}
+        run: |
+          set -euo pipefail
+          # workflow_dispatch is the event GITHUB_TOKEN is allowed to start.
+          gh workflow run combined-workflow.yaml --ref chore/unused-dependencies
+          if [ "${MAVEN}" = "true" ]; then
+            gh workflow run zmsautomation-maven-build.yml --ref chore/unused-dependencies
+          fi
+          if [ "${CITIZENVIEW}" = "true" ]; then
+            gh workflow run zmscitizenview-maven-node-build.yaml --ref chore/unused-dependencies
+          fi
