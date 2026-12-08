@@ -15,7 +15,7 @@ jobs:
     # pull request skips "opened"; the conflict fix arrives as "synchronize".
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
-      && !contains(fromJSON('["dependabot[bot]", "renovate[bot]"]'), github.event.pull_request.user.login)
+      && !contains(fromJSON('["dependabot[bot]", "renovate[bot]", "github-actions[bot]"]'), github.event.pull_request.user.login)
       && (github.event.action == 'opened' || github.event.pull_request.assignee == null)
     runs-on: ubuntu-latest
     steps:
