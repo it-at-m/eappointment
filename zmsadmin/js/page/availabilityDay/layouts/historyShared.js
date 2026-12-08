@@ -120,7 +120,7 @@ export const HistoryRowsTable = ({ rows }) => (
                     <th>Bis</th>
                     <th>Uhrzeit</th>
                     <th>Typ</th>
-                    <th>Terminabstand</th>
+                    <th>Zeitschlitz</th>
                     <th>Arbeitsplätze</th>
                     <th>Buchung</th>
                     <th>Anmerkung</th>
