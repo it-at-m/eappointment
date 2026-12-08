@@ -1,7 +1,8 @@
 # Weekly removal of unused Composer, npm, and Maven dependencies.
-# Scheduled workflows run on the default branch only. This job checks out next
-# and opens one pull request against next. GitHub cron is UTC: Tuesday 19:00
-# is 20:00 Europe/Berlin, outside Renovate's night window (renovate.json).
+# Scheduled workflows run on the default branch only. The scan checks out next.
+# A second job opens one pull request against next as github-actions[bot], the same
+# way the ATAF release workflow does. GitHub cron is UTC: Tuesday 19:00 is 20:00
+# Europe/Berlin, outside Renovate's night window (renovate.json).
 name: 🧹 Unused dependencies
 
 on:
@@ -26,28 +27,17 @@ jobs:
   unused-dependencies:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    outputs:
+      open_pr: ${{ steps.publish.outputs.open_pr }}
     permissions:
       contents: read
       pull-requests: read
       # composer-install and setup-java cache their downloads.
-      # The removal pull request is pushed with UNUSED_DEPS_PR_TOKEN, not this token.
+      # This token stays read-only. The pull request is opened in the next job.
       actions: write
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
     steps:
-      - name: Require UNUSED_DEPS_PR_TOKEN
-        if: env.DRY_RUN != 'true'
-        shell: bash
-        env:
-          UNUSED_DEPS_PR_TOKEN: ${{ secrets.UNUSED_DEPS_PR_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [ -z "${UNUSED_DEPS_PR_TOKEN}" ]; then
-            echo "UNUSED_DEPS_PR_TOKEN is unset."
-            echo "A pull request opened with GITHUB_TOKEN does not start other workflows."
-            exit 1
-          fi
-
       - name: Checkout next
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -180,6 +170,26 @@ jobs:
             --pr-body "${RUNNER_TEMP}/unused-deps/pr-body.md" \
             --also-ignore-file "${RUNNER_TEMP}/unused-deps/pr-ignores.yml"
 
+      - name: Record removal diff
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch="${RUNNER_TEMP}/unused-deps/changes.patch"
+          git diff --binary -- \
+            .github/unused-dependencies.yml \
+            ':(glob)**/composer.json' \
+            ':(glob)**/composer.lock' \
+            ':(glob)**/package.json' \
+            ':(glob)**/package-lock.json' \
+            zmsautomation/pom.xml \
+            > "${patch}"
+          if [ "${DRY_RUN}" != "true" ] && [ -s "${patch}" ]; then
+            echo "open_pr=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "open_pr=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Upload scan report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -189,16 +199,41 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # Same pattern as ATAF's release workflow: no stored token. contents: write and
+  # pull-requests: write let GITHUB_TOKEN push and open the pull request as github-actions[bot].
+  # A pull request opened this way does not start other Actions workflows.
+  open-pull-request:
+    needs: unused-dependencies
+    if: needs.unused-dependencies.outputs.open_pr == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout next
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: next
+          persist-credentials: true
+
+      - name: Download removal diff
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: unused-dependencies-report
+          path: unused-deps-artifact
+
+      - name: Apply removal diff
+        shell: bash
+        run: git apply unused-deps-artifact/changes.patch
+
       - name: Open pull request
-        if: success() && env.DRY_RUN != 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
-          token: ${{ secrets.UNUSED_DEPS_PR_TOKEN }}
           base: next
           branch: chore/unused-dependencies
           commit-message: "clean(ZMS): remove unused dependencies"
           title: "clean(ZMS): remove unused dependencies"
-          body-path: ${{ runner.temp }}/unused-deps/pr-body.md
+          body-path: unused-deps-artifact/pr-body.md
           labels: dependencies,cleanup
           add-paths: |
             .github/unused-dependencies.yml
