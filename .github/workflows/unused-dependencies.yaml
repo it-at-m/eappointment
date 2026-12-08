@@ -1,12 +1,12 @@
 # Weekly removal of unused Composer, npm, and Maven dependencies.
 # Scheduled workflows run on the default branch only. This job checks out next
-# and opens one pull request against next. GitHub cron is UTC, outside
-# Renovate's Europe/Berlin night window (renovate.json schedule).
+# and opens one pull request against next. GitHub cron is UTC: Tuesday 19:00
+# is 20:00 Europe/Berlin, outside Renovate's night window (renovate.json).
 name: 🧹 Unused dependencies
 
 on:
   schedule:
-    - cron: "0 7 * * 1"
+    - cron: "0 19 * * 2"
   workflow_dispatch:
     inputs:
       dry_run:
