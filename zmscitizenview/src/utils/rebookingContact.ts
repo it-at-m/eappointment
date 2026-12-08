@@ -166,8 +166,8 @@ export function hasMissingRequiredContact(
   return false;
 }
 
-const LOCKED_CONTROL_BG = "var(--color-neutral-100, #f2f2f2)";
-const LOCKED_CONTROL_FG = "var(--color-neutral-600, #6d6d6d)";
+const LOCKED_CONTROL_BG = "var(--mde-color-disabled-background)";
+const LOCKED_CONTROL_FG = "var(--mde-color-disabled-text)";
 
 function applyNativeDisabledOnFieldset(fieldset: HTMLFieldSetElement): void {
   const locked = fieldset.disabled;

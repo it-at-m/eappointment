@@ -231,7 +231,7 @@ onMounted(() => {
 }
 
 .card:hover {
-  background-color: var(--color-neutrals-blue-xlight) !important;
+  background-color: var(--mde-color-background-subtle) !important;
 }
 
 .appointment-card-container {
