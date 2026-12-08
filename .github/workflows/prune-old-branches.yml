@@ -1,0 +1,172 @@
+name: 🧹 Prune Old Branches
+
+on:
+  schedule:
+    # Run daily at 6 AM UTC (after untagged package cleanup)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      days_to_keep:
+        description: 'Number of days to keep branches without an open pull request (default: 60)'
+        required: false
+        default: '60'
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  prune-old-branches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Delete old branches
+        env:
+          DAYS_TO_KEEP: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.days_to_keep || '60' }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CURRENT_BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if ! [[ "${DAYS_TO_KEEP}" =~ ^[0-9]+$ ]]; then
+            echo "days_to_keep must be a whole number of days, got: ${DAYS_TO_KEEP}"
+            exit 1
+          fi
+
+          CUTOFF_DATE=$(date -d "${DAYS_TO_KEEP} days ago" -u +"%Y-%m-%dT%H:%M:%SZ")
+          echo "=== Branch Cleanup ==="
+          echo "Retention period: ${DAYS_TO_KEEP} days"
+          echo "Cutoff date: ${CUTOFF_DATE}"
+          echo "Current date: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          echo "Default branch: ${DEFAULT_BRANCH}"
+          echo "Current branch: ${CURRENT_BRANCH}"
+          echo ""
+
+          OWNER="${REPO%%/*}"
+          NAME="${REPO#*/}"
+          # GraphQL variables are passed separately. The query must stay single-quoted.
+          # branchProtectionRule is omitted: the workflow token cannot read it
+          # ("Resource not accessible by integration"). Protection comes from the
+          # REST branch list, whose protected flag does not need admin access.
+          # shellcheck disable=SC2016
+          QUERY='query($owner: String!, $repo: String!, $cursor: String) {
+            repository(owner: $owner, name: $repo) {
+              refs(refPrefix: "refs/heads/", first: 100, after: $cursor) {
+                pageInfo { hasNextPage endCursor }
+                nodes {
+                  name
+                  associatedPullRequests(states: OPEN, first: 1) { totalCount }
+                  target { ... on Commit { committedDate } }
+                }
+              }
+            }
+          }'
+
+          CANDIDATES_FILE=$(mktemp)
+          PROTECTED_FILE=$(mktemp)
+          trap 'rm -f "${CANDIDATES_FILE}" "${PROTECTED_FILE}"' EXIT
+
+          echo "Reading protected branches..."
+          gh api --paginate "repos/${REPO}/branches?per_page=100" \
+            --jq '.[] | select(.protected) | .name' > "${PROTECTED_FILE}"
+          echo "Protected branches: $(grep -c . "${PROTECTED_FILE}" || true)"
+
+          CURSOR=""
+          PAGE_NUM=0
+          TOTAL_SEEN=0
+
+          while true; do
+            PAGE_NUM=$((PAGE_NUM + 1))
+            echo "Fetching branch page ${PAGE_NUM}..."
+
+            if [ -z "${CURSOR}" ]; then
+              PAGE=$(gh api graphql -f query="${QUERY}" -F owner="${OWNER}" -F repo="${NAME}" -F cursor=null)
+            else
+              PAGE=$(gh api graphql -f query="${QUERY}" -F owner="${OWNER}" -F repo="${NAME}" -f cursor="${CURSOR}")
+            fi
+
+            if echo "${PAGE}" | jq -e '.errors' >/dev/null; then
+              echo "GitHub API error:"
+              echo "${PAGE}" | jq '.errors'
+              exit 1
+            fi
+
+            COUNT_ON_PAGE=$(echo "${PAGE}" | jq '.data.repository.refs.nodes | length')
+            TOTAL_SEEN=$((TOTAL_SEEN + COUNT_ON_PAGE))
+            echo "Branches on page ${PAGE_NUM}: ${COUNT_ON_PAGE}"
+
+            echo "${PAGE}" | jq -r \
+              --arg cutoff "${CUTOFF_DATE}" \
+              --arg default_branch "${DEFAULT_BRANCH}" \
+              --arg current_branch "${CURRENT_BRANCH}" \
+              '
+                .data.repository.refs.nodes[]
+                | select(.target.committedDate != null and .target.committedDate < $cutoff)
+                | select(.associatedPullRequests.totalCount == 0)
+                | select(.name != $default_branch and .name != "main" and .name != "master" and .name != $current_branch)
+                | select(.name | test("^[0-9]+\\.[0-9]+\\.[0-9]+(-.*)?$") | not)
+                | .name
+              ' >> "${CANDIDATES_FILE}"
+
+            HAS_NEXT=$(echo "${PAGE}" | jq -r '.data.repository.refs.pageInfo.hasNextPage')
+            NEXT_CURSOR=$(echo "${PAGE}" | jq -r '.data.repository.refs.pageInfo.endCursor // empty')
+            if [ "${HAS_NEXT}" != "true" ] || [ -z "${NEXT_CURSOR}" ] || [ "${NEXT_CURSOR}" = "${CURSOR}" ]; then
+              break
+            fi
+            CURSOR="${NEXT_CURSOR}"
+          done
+
+          echo "Total branches scanned: ${TOTAL_SEEN}"
+
+          sort -u "${CANDIDATES_FILE}" -o "${CANDIDATES_FILE}"
+          CANDIDATE_COUNT=$(grep -c . "${CANDIDATES_FILE}" || true)
+          echo "Branches eligible for deletion: ${CANDIDATE_COUNT}"
+
+          if [ "${CANDIDATE_COUNT}" -eq 0 ]; then
+            echo "No old branches without an open pull request."
+            exit 0
+          fi
+
+          echo "Sample branches to delete:"
+          head -5 "${CANDIDATES_FILE}" | while IFS= read -r branch; do
+            echo "  - ${branch}"
+          done
+
+          DELETED_COUNT=0
+          MAX_DELETIONS=100
+
+          while IFS= read -r branch; do
+            if [ -z "${branch}" ]; then
+              continue
+            fi
+            if [ "${DELETED_COUNT}" -ge "${MAX_DELETIONS}" ]; then
+              echo "Reached limit of ${MAX_DELETIONS} deletions. Stopping."
+              break
+            fi
+
+            if grep -Fxq "${branch}" "${PROTECTED_FILE}"; then
+              echo "Skipping protected branch: ${branch}"
+              continue
+            fi
+
+            echo "Deleting branch: ${branch}"
+            if gh api -X DELETE "repos/${REPO}/git/refs/heads/${branch}"; then
+              echo "Successfully deleted branch: ${branch}"
+              DELETED_COUNT=$((DELETED_COUNT + 1))
+            else
+              echo "Failed to delete branch: ${branch}"
+            fi
+            sleep 1
+          done < "${CANDIDATES_FILE}"
+
+          echo "Deletion process completed. Total deleted: ${DELETED_COUNT}"
+
+      - name: Summary
+        run: |
+          echo "Branch cleanup completed."
+          echo "Branches with an open pull request, the default branch, and version lines were kept."

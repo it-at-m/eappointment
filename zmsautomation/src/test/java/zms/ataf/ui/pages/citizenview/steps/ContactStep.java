@@ -1036,8 +1036,9 @@ public final class ContactStep {
     }
 
     /**
-     * ZMSKVR-719: long remarks grow the textarea ({@code lines + 2}) so the counter sits in the
-     * reserved bottom band instead of covering typed text.
+     * ZMSKVR-719: long remarks grow the textarea without inner scrolling.
+     * The facelift places the visible character counter below the textarea,
+     * aligned with its right edge.
      */
     public void assertRemarksTextareaGrowsWithoutCounterOverlap() {
         context.set();
@@ -1062,23 +1063,35 @@ public final class ContactStep {
                         + "if((n.tagName||'').toUpperCase()==='TEXTAREA'&&((n.id||'').indexOf('remarks')>=0||(n.getAttribute('id')||'')==='textarea-remarks'))return n;"
                         + "return null;});"
                         + "if(!ta)return {found:false};"
-                        + "var counter=walk(ta.getRootNode&&ta.getRootNode().host?ta.getRootNode().host:document.body,function(n){"
+                                                + "var counter=null;var host=ta;"
+                        + "for(var g=0;g<8&&host;g++){"
+                        + "counter=walk(host,function(n){"
                         + "if(n.classList&&n.classList.contains('m-character-count'))return n;return null;});"
-                        + "if(!counter){var host=ta;for(var g=0;g<8&&host;g++){"
-                        + "counter=walk(host,function(n){if(n.classList&&n.classList.contains('m-character-count'))return n;return null;});"
                         + "if(counter)break;"
-                        + "if(host.parentElement)host=host.parentElement;else{var r=host.getRootNode&&host.getRootNode();host=r&&r.host?r.host:null;}}}"
-                        + "var tr=ta.getBoundingClientRect();var rows=parseInt(ta.getAttribute('rows')||'0',10);"
+                        + "if(host.parentElement)host=host.parentElement;"
+                        + "else{var r=host.getRootNode&&host.getRootNode();host=r&&r.host?r.host:null;}}"
+                        + "var tr=ta.getBoundingClientRect();"
+                        + "var rows=parseInt(ta.getAttribute('rows')||'0',10);"
                         + "var lineH=parseFloat(getComputedStyle(ta).lineHeight)||20;"
-                        + "var cr=null;var inReservedBand=false;var noInnerScroll=false;"
-                        + "if(counter){cr=counter.getBoundingClientRect();"
-                        // Counter is drawn inside the textarea box; product keeps ~2 empty rows for it.
-                        + "var bandTop=tr.bottom-Math.max(lineH*2.2,28);"
-                        + "inReservedBand=cr.top>=bandTop-4&&cr.bottom<=tr.bottom+4;"
-                        + "noInnerScroll=ta.scrollHeight<=ta.clientHeight+2;}"
+                        + "var counterVisible=false;"
+                        + "var counterBelow=false;"
+                        + "var counterRightAligned=false;"
+                        + "var counterGap=null;"
+                        + "var noInnerScroll=ta.scrollHeight<=ta.clientHeight+2;"
+                        + "if(counter){"
+                        + "var cr=counter.getBoundingClientRect();"
+                        + "var cs=getComputedStyle(counter);"
+                        + "counterVisible=cr.width>0&&cr.height>0"
+                        + "&&cs.display!=='none'&&cs.visibility==='visible'"
+                        + "&&parseFloat(cs.opacity)!==0;"
+                        + "counterGap=cr.top-tr.bottom;"
+                        + "counterBelow=counterGap>=-1&&counterGap<=lineH+4;"
+                        + "counterRightAligned=Math.abs(cr.right-tr.right)<=4;"
+                        + "}"
                         + "return {found:true,rows:rows,height:tr.height,hasCounter:!!counter,"
-                        + "inReservedBand:inReservedBand,noInnerScroll:noInnerScroll,"
-                        + "lineH:lineH};";
+                        + "counterVisible:counterVisible,counterBelow:counterBelow,"
+                        + "counterRightAligned:counterRightAligned,counterGap:counterGap,"
+                        + "noInnerScroll:noInnerScroll,lineH:lineH};";
         Object raw = ((JavascriptExecutor) driver).executeScript(script);
         Assert.assertNotNull(raw, "Could not measure remarks textarea");
         @SuppressWarnings("unchecked")
@@ -1091,13 +1104,18 @@ public final class ContactStep {
                 Boolean.TRUE.equals(map.get("hasCounter")),
                 "Remarks character counter missing: " + map);
         Assert.assertTrue(
-                Boolean.TRUE.equals(map.get("inReservedBand")),
-                "Counter should sit in the reserved bottom band of the grown textarea: " + map);
+                Boolean.TRUE.equals(map.get("counterVisible")),
+                "Remarks character counter should be visible: " + map);
+        Assert.assertTrue(
+                Boolean.TRUE.equals(map.get("counterBelow")),
+                "Remarks character counter should sit below the textarea without overlap: " + map);
+        Assert.assertTrue(
+                Boolean.TRUE.equals(map.get("counterRightAligned")),
+                "Remarks character counter should align with the textarea's right edge: " + map);
         Assert.assertTrue(
                 Boolean.TRUE.equals(map.get("noInnerScroll")),
-                "Grown remarks textarea should fit its text without inner scroll under the counter: "
-                        + map);
-    }
+                "Grown remarks textarea should fit its text without inner scrolling: " + map);
+        }
 
     void completeKeycloakLoginForm(String username, String password) throws Exception {
         var driver = DriverUtil.getDriver();

@@ -272,7 +272,7 @@ public final class CombinationStep {
 
     /**
      * ZMSKVR-529: disabled plus/minus use transparent background, grey border and grey icon
-     * (#7A8D9F).
+     * (#9CA8B3).
      */
     public void assertDisabledCounterColors(String label) {
         context.set();
@@ -286,10 +286,10 @@ public final class CombinationStep {
                         + style);
         Assert.assertTrue(
                 style.path("greyBorder").asBoolean(false),
-                "Disabled counter for \"" + label + "\" should use border #7a8d9f: " + style);
+                "Disabled counter for \"" + label + "\" should use border #9ca8b3: " + style);
         Assert.assertTrue(
                 style.path("greyIcon").asBoolean(false),
-                "Disabled counter for \"" + label + "\" should use icon/color #7a8d9f: " + style);
+                "Disabled counter for \"" + label + "\" should use icon/color #9ca8b3: " + style);
     }
 
     public void assertSecondaryPlusAndMinus(String label) {
@@ -795,7 +795,7 @@ public final class CombinationStep {
                         + "var st=getComputedStyle(target);"
                         + "var bg=st.backgroundColor||'';var bd=st.borderTopColor||st.borderColor||'';var col=st.color||'';"
                         + "var transparentBg=bg==='transparent'||bg==='rgba(0, 0, 0, 0)'||rgbClose(bg,255,255,255);"
-                        + "var greyBorder=rgbClose(bd,122,141,159);var greyIcon=rgbClose(col,122,141,159);"
+                        + "var greyBorder=rgbClose(bd,156,168,179);var greyIcon=rgbClose(col,156,168,179);"
                         + "return {found:true,bg:bg,border:bd,color:col,transparentBg:transparentBg,greyBorder:greyBorder,greyIcon:greyIcon};}"
                         + "function walk(n,fn){if(!n)return null;if(n.nodeType===1){var hit=fn(n);if(hit)return hit;}"
                         + "if(n.shadowRoot){var inner=walk(n.shadowRoot,fn);if(inner)return inner;}"
