@@ -50,6 +50,9 @@ jobs:
           OWNER="${REPO%%/*}"
           NAME="${REPO#*/}"
           # GraphQL variables are passed separately. The query must stay single-quoted.
+          # branchProtectionRule is omitted: the workflow token cannot read it
+          # ("Resource not accessible by integration"). Protection comes from the
+          # REST branch list, whose protected flag does not need admin access.
           # shellcheck disable=SC2016
           QUERY='query($owner: String!, $repo: String!, $cursor: String) {
             repository(owner: $owner, name: $repo) {
@@ -57,7 +60,6 @@ jobs:
                 pageInfo { hasNextPage endCursor }
                 nodes {
                   name
-                  branchProtectionRule { pattern }
                   associatedPullRequests(states: OPEN, first: 1) { totalCount }
                   target { ... on Commit { committedDate } }
                 }
@@ -66,7 +68,13 @@ jobs:
           }'
 
           CANDIDATES_FILE=$(mktemp)
-          trap 'rm -f "${CANDIDATES_FILE}"' EXIT
+          PROTECTED_FILE=$(mktemp)
+          trap 'rm -f "${CANDIDATES_FILE}" "${PROTECTED_FILE}"' EXIT
+
+          echo "Reading protected branches..."
+          gh api --paginate "repos/${REPO}/branches?per_page=100" \
+            --jq '.[] | select(.protected) | .name' > "${PROTECTED_FILE}"
+          echo "Protected branches: $(grep -c . "${PROTECTED_FILE}" || true)"
 
           CURSOR=""
           PAGE_NUM=0
@@ -100,7 +108,6 @@ jobs:
                 .data.repository.refs.nodes[]
                 | select(.target.committedDate != null and .target.committedDate < $cutoff)
                 | select(.associatedPullRequests.totalCount == 0)
-                | select(.branchProtectionRule == null)
                 | select(.name != $default_branch and .name != "main" and .name != "master" and .name != $current_branch)
                 | select(.name | test("^[0-9]+\\.[0-9]+\\.[0-9]+(-.*)?$") | not)
                 | .name
@@ -140,6 +147,11 @@ jobs:
             if [ "${DELETED_COUNT}" -ge "${MAX_DELETIONS}" ]; then
               echo "Reached limit of ${MAX_DELETIONS} deletions. Stopping."
               break
+            fi
+
+            if grep -Fxq "${branch}" "${PROTECTED_FILE}"; then
+              echo "Skipping protected branch: ${branch}"
+              continue
             fi
 
             echo "Deleting branch: ${branch}"
