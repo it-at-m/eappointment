@@ -5,11 +5,11 @@
 # token. That push does not start other workflows, so this job dispatches them.
 # GitHub cron is UTC: Tuesday 19:00 is 20:00 Europe/Berlin, outside
 # Renovate's night window (renovate.json).
-name: 🧹 Unused dependencies
+name: 🧹 Prune unused dependencies
 
 on:
   schedule:
-    - cron: "0 19 * * 2"
+    - cron: "0 05 * * 5"
   workflow_dispatch:
     inputs:
       dry_run:
