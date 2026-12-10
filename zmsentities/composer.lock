@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "56eff2893763c14bf67e09b15002af14",
+    "content-hash": "91b8982468c1ff29a19adb98d91fe5ab",
     "packages": [
         {
             "name": "eappointment/mellon",
@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "../mellon",
-                "reference": "8c0847c910f37bf122ebc06987637c695361c4e3"
+                "reference": "8090e7b4a5f5932b25d88ee75fd35318a4e6b9ee"
             },
             "require": {
                 "ext-json": ">=0",
@@ -8876,7 +8876,6 @@
     "prefer-lowest": false,
     "platform": {
         "php": ">=8.4",
-        "ext-curl": ">=0",
         "ext-mbstring": ">=0",
         "ext-json": ">=1.0",
         "ext-pcre": ">=0"
