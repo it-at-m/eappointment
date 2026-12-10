@@ -31,24 +31,24 @@ composer:
 
 npm:
   zmsadmin:
-    - "@parcel/transformer-sass"
+    - @parcel/transformer-sass
     - monaco-editor
     - requirejs
   zmsbackend: []
   zmscalldisplay:
-    - "@parcel/transformer-sass"
+    - @parcel/transformer-sass
   zmscitizenapi:
-    - "@redocly/cli"
+    - @redocly/cli
   zmscitizenview:
-    - "@muenchen/prettier-codeformat"
+    - @muenchen/prettier-codeformat
   zmsentities: []
   zmslayout/js: []
   zmslayout/scss:
-    - "@fortawesome/fontawesome-free"
+    - @fortawesome/fontawesome-free
   zmsstatistic:
-    - "@parcel/transformer-sass"
+    - @parcel/transformer-sass
   zmsticketprinter:
-    - "@parcel/transformer-sass"
+    - @parcel/transformer-sass
     - core-js
 
 maven:
