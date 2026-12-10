@@ -171,8 +171,23 @@ jobs:
             # unencoded name such as topic#123 would delete topic instead.
             encoded_branch=$(jq -rn --arg name "${branch}" '$name | split("/") | map(@uri) | join("/")')
 
-            if ! current_sha=$(gh api "repos/${REPO}/git/ref/heads/${encoded_branch}" --jq '.object.sha'); then
+            ref_response=$(gh api --include "repos/${REPO}/git/ref/heads/${encoded_branch}" || true)
+            ref_status=$(printf '%s\n' "${ref_response}" | awk 'toupper($1) ~ /^HTTP\// { code=$2 } END { print code }')
+            if [ "${ref_status}" = "404" ]; then
               echo "Skipping branch that is already gone: ${branch}"
+              continue
+            fi
+            if [ "${ref_status}" != "200" ]; then
+              echo "Failed to read branch tip: ${branch} (HTTP ${ref_status:-unknown})"
+              FAILED_COUNT=$((FAILED_COUNT + 1))
+              sleep 1
+              continue
+            fi
+            current_sha=$(printf '%s\n' "${ref_response}" | sed -n '/^{/,$p' | jq -r '.object.sha' || true)
+            if [ -z "${current_sha}" ] || [ "${current_sha}" = "null" ]; then
+              echo "Failed to read branch tip: ${branch}"
+              FAILED_COUNT=$((FAILED_COUNT + 1))
+              sleep 1
               continue
             fi
             if [ "${current_sha}" != "${expected_sha}" ]; then
