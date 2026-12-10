@@ -540,7 +540,7 @@ const infoForAppointmentContainsPTag = computed(() =>
 }
 
 .border-bottom {
-  border-bottom: 1px solid var(--mde-color-border);
+  border-bottom: 1px solid var(--color-neutrals-blue);
 }
 
 .m-component {

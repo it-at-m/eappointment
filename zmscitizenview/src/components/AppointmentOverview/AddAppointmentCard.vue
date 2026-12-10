@@ -40,25 +40,25 @@ defineSlots<{
 <style scoped>
 .add-card {
   cursor: pointer;
-  border: solid 1px var(--mde-color-border);
-  border-bottom: solid 5px var(--mde-color-action-default);
+  border: solid 1px var(--color-neutrals-blue);
+  border-bottom: solid 5px var(--color-brand-main-blue);
   transition: background-color ease-in 150ms;
-  background-color: var(--mde-color-background-subtle);
+  background-color: var(--color-neutrals-blue-xlight);
 }
 
 .add-card a {
   text-decoration: none !important;
-  color: var(--mde-color-body) !important;
+  color: var(--color-neutrals-grey) !important;
   display: block;
   height: 100%;
 }
 
 .add-card:hover {
-  background-color: var(--mde-color-background-sunken);
+  background-color: #e5eef5;
 }
 
 .add-card:hover .add-card-muc-button {
-  background-color: var(--mde-color-action-hover);
+  background-color: #004376;
 }
 
 .add-card-content {

@@ -146,7 +146,7 @@ defineProps<{
 
 /* Background color of the cards */
 .card-color {
-  background-color: var(--mde-color-background-body) !important;
+  background-color: white !important;
 }
 
 /* Height of the cards in the mobile view, so that all cards have the same height */
@@ -155,6 +155,6 @@ defineProps<{
 }
 
 .card:hover {
-  background-color: var(--mde-color-background-subtle) !important;
+  background-color: var(--color-neutrals-blue-xlight) !important;
 }
 </style>
