@@ -1,6 +1,6 @@
 <template>
   <link
-    href="https://assets.muenchen.de/mde/1.2.4/css/index.css"
+    href="https://assets.muenchen.de/mde/1.1.27/css/style.css"
     rel="stylesheet"
     @load="stylesLoaded = true"
     @error="stylesLoaded = true"
@@ -39,8 +39,9 @@ onMounted(() => {
 
 :host {
   display: block;
-  font-family: var(--mde-typography-font-family-base);
-  color: var(--mde-color-body);
+  font-family:
+    Open Sans,
+    sans-serif;
 }
 
 main {

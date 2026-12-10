@@ -542,8 +542,8 @@ const restartBooking = () => emit("restartBooking");
   :deep(.m-textarea),
   :deep(input),
   :deep(textarea) {
-    background-color: var(--mde-color-disabled-background) !important;
-    color: var(--mde-color-disabled-text) !important;
+    background-color: var(--color-neutral-100, #f2f2f2) !important;
+    color: var(--color-neutral-600, #6d6d6d) !important;
     cursor: not-allowed !important;
   }
 }

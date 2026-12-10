@@ -109,7 +109,7 @@ const timeSlotAriaLabel = (time: number): string => {
   grid-template-columns: 6rem 1fr;
   column-gap: 8px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--mde-color-border);
+  border-bottom: 1px solid var(--color-neutrals-blue);
   align-items: center;
 }
 

@@ -452,7 +452,7 @@ async function copy(item: JumpinBuiltLink): Promise<void> {
   padding-top: 4.5rem;
   padding-bottom: 14rem;
   overflow: hidden;
-  background-color: var(--mde-color-background-subtle);
+  background-color: var(--color-neutrals-blue-xlight, #f2f6fa);
 }
 
 .jumpin-builder > .container {
@@ -461,7 +461,7 @@ async function copy(item: JumpinBuiltLink): Promise<void> {
 }
 
 .jumpin-skyline__arch {
-  fill: var(--mde-color-background-subtle);
+  fill: var(--color-neutrals-blue-xlight, #f2f6fa);
 }
 
 .jumpin-skyline {
@@ -471,7 +471,11 @@ async function copy(item: JumpinBuiltLink): Promise<void> {
   left: 0;
   width: 100%;
   height: 16rem;
-  color: color-mix(in srgb, var(--mde-color-background-subtle) 62%, #4d6f8c);
+  color: color-mix(
+    in srgb,
+    var(--color-neutrals-blue-xlight, #f2f6fa) 62%,
+    #4d6f8c
+  );
   pointer-events: none;
 }
 
@@ -527,13 +531,13 @@ async function copy(item: JumpinBuiltLink): Promise<void> {
   width: 1.5rem;
   height: 1.5rem;
   margin: 0 0 11px 0.75rem;
-  color: var(--mde-color-text-muted);
+  color: #617586;
   pointer-events: none;
   fill: currentColor;
 }
 
 .jumpin-field:not(:has(.choices__placeholder)) .jumpin-field__icon {
-  color: var(--mde-color-body);
+  color: #3a5368;
 }
 
 .jumpin-field :deep(.choices__inner) {
@@ -556,7 +560,7 @@ async function copy(item: JumpinBuiltLink): Promise<void> {
 }
 
 .jumpin-error {
-  color: var(--mde-color-error);
+  color: #b00020;
 }
 
 .jumpin-controls {
@@ -614,8 +618,8 @@ async function copy(item: JumpinBuiltLink): Promise<void> {
   width: 100%;
   min-height: 3.25rem;
   padding: 0.75rem 1rem;
-  background-color: var(--mde-color-background-body);
-  border: 1px solid var(--mde-color-border);
+  background-color: #fff;
+  border: 1px solid #5993c0;
   overflow-wrap: anywhere;
 }
 </style>

@@ -35,7 +35,7 @@
               <h4
                 style="
                   margin-bottom: 20px;
-                  background-color: var(--mde-color-background-subtle);
+                  background-color: var(--color-neutrals-blue-xlight);
                 "
                 class="m-accordion__section-header"
                 :id="'listHeading-' + index"
@@ -687,6 +687,12 @@ const canLoadMore = computed(() => {
 });
 </script>
 <style lang="scss" scoped>
+.m-button--ghost.disabled,
+.m-button--ghost:disabled {
+  background: #fff;
+  border-color: #fff;
+}
+
 .disabled {
   opacity: 0.6;
   cursor: not-allowed;

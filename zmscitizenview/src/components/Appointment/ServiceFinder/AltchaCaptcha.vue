@@ -164,14 +164,14 @@ defineExpose({ onStateChange, onServerVerification });
 
 <style scoped>
 .altcha-captcha {
-  --altcha-border-color: var(--mde-component-field-border-color);
+  --altcha-border-color: var(--mde-color-neutral-beau-blue, #bdd4ea);
   --altcha-border-radius: 0;
-  --altcha-checkbox-border-color: var(--mde-color-control);
+  --altcha-checkbox-border-color: var(--mde-color-brand-mde-blue, #005a9f);
   --altcha-checkbox-border-radius: 0;
   --altcha-checkbox-border-width: 2px;
-  --altcha-color-base-content: var(--mde-color-body);
-  --altcha-color-error: var(--mde-color-error);
-  --altcha-color-success: var(--mde-color-success);
+  --altcha-color-base-content: var(--mde-color-neutral-grey, #3a5368);
+  --altcha-color-error: var(--mde-color-status-error, #984447);
+  --altcha-color-success: var(--mde-color-status-success, #3a7f53);
   --altcha-padding: 1.25rem;
 }
 

@@ -12,7 +12,7 @@
     "
     :hidden="!!preselectedServiceId"
     class="m-component"
-    style="background-color: var(--mde-color-background-subtle)"
+    style="background-color: var(--color-neutrals-blue-xlight)"
   >
     <div class="container">
       <form class="m-form m-form--default">
@@ -948,6 +948,12 @@ const isNextDisabled = computed(() => {
 
 .m-button-group--secondary {
   margin-top: 1rem;
+}
+
+:deep(.counter-btn--disabled) {
+  background-color: transparent !important;
+  border-color: #7a8d9f !important;
+  color: #7a8d9f !important;
 }
 
 @include xs-down {

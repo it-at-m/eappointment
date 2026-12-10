@@ -68,7 +68,7 @@
         <div
           style="
             margin-bottom: 20px;
-            background-color: var(--mde-color-background-subtle);
+            background-color: var(--color-neutrals-blue-xlight);
             padding: 12px 8px;
           "
         >
@@ -194,7 +194,7 @@
         <div
           style="
             margin-bottom: 20px;
-            background-color: var(--mde-color-background-subtle);
+            background-color: var(--color-neutrals-blue-xlight);
             padding: 12px 8px;
           "
         >
@@ -506,6 +506,12 @@ function onLater(type: "hour" | "dayPart") {
 </script>
 <style lang="scss" scoped>
 @use "@/styles/style.scss";
+
+.m-button--ghost.disabled,
+.m-button--ghost:disabled {
+  background: #fff;
+  border-color: #fff;
+}
 
 .disabled {
   opacity: 0.6;

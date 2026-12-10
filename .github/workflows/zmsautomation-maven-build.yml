@@ -5,6 +5,8 @@ on:
     paths:
       - "zmsautomation/**"
       - ".github/workflows/zmsautomation-maven-build.yml"
+  # The unused-dependency job dispatches this. A github-actions[bot] pull request does not.
+  workflow_dispatch:
   push:
     branches:
       - next
