@@ -22,10 +22,10 @@
   "overrides": {
     "fast-uri": "^4.2.4",
     "brace-expansion": "5.1.4",
-    "minimatch": "^11.0.11",
-    "glob": "^15.0.2",
+    "minimatch": "^11.0.12",
+    "glob": "^15.0.3",
     "@apidevtools/swagger-cli": {
-      "js-yaml": "5.5.1"
+      "js-yaml": "5.6.0"
     }
   },
   "dependencies": {
