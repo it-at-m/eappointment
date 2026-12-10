@@ -70,7 +70,31 @@ jobs:
           CANDIDATES_FILE=$(mktemp)
           PROTECTED_FILE=$(mktemp)
           BASES_FILE=$(mktemp)
-          trap 'rm -f "${CANDIDATES_FILE}" "${PROTECTED_FILE}" "${BASES_FILE}"' EXIT
+          GIT_DIR=$(mktemp -d)
+          trap 'rm -f "${CANDIDATES_FILE}" "${PROTECTED_FILE}" "${BASES_FILE}"; rm -rf "${GIT_DIR}"' EXIT
+          git -C "${GIT_DIR}" init -q
+          git -C "${GIT_DIR}" config user.email "prune-old-branches@users.noreply.github.com"
+          git -C "${GIT_DIR}" config user.name "prune-old-branches"
+
+          count_open_pull_requests() {
+            local role="$1"
+            local value="$2"
+            local response status body count
+            response=$(gh api --include -X GET "repos/${REPO}/pulls" \
+              -f state=open -f per_page=1 -f "${role}=${value}" || true)
+            status=$(printf '%s\n' "${response}" | awk 'toupper($1) ~ /^HTTP\// { code=$2 } END { print code }')
+            if [ "${status}" != "200" ]; then
+              echo "Failed to list open pull requests (${role}) for ${branch}: HTTP ${status:-unknown}" >&2
+              return 1
+            fi
+            body=$(printf '%s\n' "${response}" | sed -n '/^\[/,$p')
+            count=$(printf '%s\n' "${body}" | jq 'length' || true)
+            if ! [[ "${count}" =~ ^[0-9]+$ ]]; then
+              echo "Failed to read open pull requests (${role}) for ${branch}" >&2
+              return 1
+            fi
+            printf '%s' "${count}"
+          }
 
           echo "Reading protected branches..."
           gh api --paginate "repos/${REPO}/branches?per_page=100" \
@@ -167,42 +191,41 @@ jobs:
               continue
             fi
 
-            # Encode each path segment. gh treats '#' as a URL fragment, so an
-            # unencoded name such as topic#123 would delete topic instead.
-            encoded_branch=$(jq -rn --arg name "${branch}" '$name | split("/") | map(@uri) | join("/")')
-
-            ref_response=$(gh api --include "repos/${REPO}/git/ref/heads/${encoded_branch}" || true)
-            ref_status=$(printf '%s\n' "${ref_response}" | awk 'toupper($1) ~ /^HTTP\// { code=$2 } END { print code }')
-            if [ "${ref_status}" = "404" ]; then
-              echo "Skipping branch that is already gone: ${branch}"
-              continue
-            fi
-            if [ "${ref_status}" != "200" ]; then
-              echo "Failed to read branch tip: ${branch} (HTTP ${ref_status:-unknown})"
+            # A pull request opened after the scan does not move the tip, so the
+            # lease below would still delete the branch. Check again here.
+            if ! head_prs=$(count_open_pull_requests head "${OWNER}:${branch}"); then
               FAILED_COUNT=$((FAILED_COUNT + 1))
               sleep 1
               continue
             fi
-            current_sha=$(printf '%s\n' "${ref_response}" | sed -n '/^{/,$p' | jq -r '.object.sha' || true)
-            if [ -z "${current_sha}" ] || [ "${current_sha}" = "null" ]; then
-              echo "Failed to read branch tip: ${branch}"
+            if ! base_prs=$(count_open_pull_requests base "${branch}"); then
               FAILED_COUNT=$((FAILED_COUNT + 1))
               sleep 1
               continue
             fi
-            if [ "${current_sha}" != "${expected_sha}" ]; then
-              echo "Skipping branch with a new commit: ${branch}"
+            if [ "${head_prs}" -gt 0 ] || [ "${base_prs}" -gt 0 ]; then
+              echo "Skipping branch with an open pull request: ${branch}"
               continue
             fi
 
-            echo "Deleting branch: ${branch}"
-            if gh api -X DELETE "repos/${REPO}/git/refs/heads/${encoded_branch}"; then
+            # Delete only while the remote tip is still the scanned commit.
+            # GitHub's ref DELETE has no expected SHA. The lease is the check.
+            delete_err=$(mktemp)
+            if git -C "${GIT_DIR}" push --quiet \
+              "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" \
+              "--force-with-lease=refs/heads/${branch}:${expected_sha}" \
+              ":refs/heads/${branch}" 2>"${delete_err}"; then
               echo "Successfully deleted branch: ${branch}"
               DELETED_COUNT=$((DELETED_COUNT + 1))
+            elif grep -Eq 'stale info|does not exist|remote ref .*missing|cannot lock ref' "${delete_err}"; then
+              echo "Skipping branch whose tip changed or is already gone: ${branch}"
+              cat "${delete_err}"
             else
               echo "Failed to delete branch: ${branch}"
+              cat "${delete_err}"
               FAILED_COUNT=$((FAILED_COUNT + 1))
             fi
+            rm -f "${delete_err}"
             sleep 1
           done < "${CANDIDATES_FILE}"
 
