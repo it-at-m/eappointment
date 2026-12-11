@@ -389,11 +389,10 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsentities",
-                "reference": "52df979b6fcbcfb0410c60f62b263405a146f5d5"
+                "reference": "48d60f78d757721b6214b46b14478f36e98a6158"
             },
             "require": {
                 "eappointment/mellon": "@dev",
-                "ext-curl": ">=0",
                 "ext-json": ">=1.0",
                 "ext-mbstring": ">=0",
                 "ext-pcre": ">=0",
@@ -447,7 +446,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsslim",
-                "reference": "cebd5fa948634519f6c340ce85c3e92f6f156ad7"
+                "reference": "ddf8087b4f05c056690c7c6d59bca2ea06fac5be"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -467,7 +466,6 @@
                 "symfony/cache": "^8.0",
                 "symfony/translation": "^8.0",
                 "symfony/twig-bridge": "^8.0",
-                "tracy/tracy": "^2.9",
                 "twig/twig": "3.*"
             },
             "provide": {
@@ -1172,16 +1170,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.11",
+            "version": "2.10.12",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "6b3e51fc89ef73ae5f0178ebe4e426492c230c07"
+                "reference": "a5f8f142e6c17e01da2a1df5b4da00488cc77f47"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/6b3e51fc89ef73ae5f0178ebe4e426492c230c07",
-                "reference": "6b3e51fc89ef73ae5f0178ebe4e426492c230c07",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/a5f8f142e6c17e01da2a1df5b4da00488cc77f47",
+                "reference": "a5f8f142e6c17e01da2a1df5b4da00488cc77f47",
                 "shasum": ""
             },
             "require": {
@@ -1275,8 +1273,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-01T12:13:14+00:00",
-            "published-time": "2026-12-01T12:13:25+00:00"
+            "time": "2026-12-10T23:24:15+00:00",
+            "published-time": "2026-12-10T23:24:35+00:00"
         },
         {
             "name": "league/config",
