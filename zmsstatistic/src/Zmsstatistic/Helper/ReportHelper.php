@@ -63,14 +63,19 @@ class ReportHelper
                     continue;
                 }
                 $value = $hourItems[$targetKey] ?? null;
-                if (!is_numeric($value) || $value <= 0) {
+                if (!is_numeric($value) || $value < 0) {
                     continue;
                 }
                 $value = (float) $value;
-                $weight = 1.0;
-                if ($weightKey !== null && isset($hourItems[$weightKey]) && is_numeric($hourItems[$weightKey])) {
-                    $weight = (float) $hourItems[$weightKey];
+                $hasWeight = $weightKey !== null
+                    && isset($hourItems[$weightKey])
+                    && is_numeric($hourItems[$weightKey]);
+                // A zero time is a real value (e.g. early calls) when customers stand behind it;
+                // without a count it cannot be told apart from "no data" and is skipped.
+                if (!$hasWeight && $value == 0) {
+                    continue;
                 }
+                $weight = $hasWeight ? (float) $hourItems[$weightKey] : 1.0;
                 $maxima = max($maxima, $value);
                 if ($weight > 0) {
                     $weightedSum += $value * $weight;

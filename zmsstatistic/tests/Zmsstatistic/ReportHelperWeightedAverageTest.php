@@ -46,12 +46,33 @@ class ReportHelperWeightedAverageTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(60, $entity->data['max']['max_waitingtime']);
     }
 
-    public function testWayTimeIgnoresHoursWithoutValue(): void
+    public function testWayTimeCountsZeroValuesWithCustomers(): void
     {
         $entity = ReportHelper::withGlobalMaxAndAverage($this->createEntity(), 'waytime');
 
-        // (2*90 + 4*10) / 100 = 2.2; hour with waytime 0 is ignored
-        $this->assertEqualsWithDelta(2.2, $entity->data['max']['average_waytime'], 0.0001);
+        // (2*90 + 4*10 + 0*100) / 200 = 1.1; waytime 0 with 100 customers is a real value
+        $this->assertEqualsWithDelta(1.1, $entity->data['max']['average_waytime'], 0.0001);
+    }
+
+    public function testZeroTimeWithCustomersCountsTowardsAverage(): void
+    {
+        $entity = new \stdClass();
+        $entity->data = [
+            '2026-01-05' => [
+                // early calls: 90 appointment customers with way time 0
+                '08' => ['waytime_termin' => 0, 'waycount_termin' => 90],
+                '09' => ['waytime_termin' => 10, 'waycount_termin' => 10],
+                // no customers: must not count
+                '10' => ['waytime_termin' => 0, 'waycount_termin' => 0],
+            ],
+        ];
+        $entity = ReportHelper::withMaxAndAverage($entity, 'waytime_termin');
+        $entity = ReportHelper::withGlobalMaxAndAverage($entity, 'waytime_termin');
+
+        // (0*90 + 10*10) / 100 = 1
+        $this->assertEqualsWithDelta(1.0, $entity->data['2026-01-05']['average_waytime_termin'], 0.0001);
+        $this->assertEqualsWithDelta(1.0, $entity->data['max']['average_waytime_termin'], 0.0001);
+        $this->assertEquals(10, $entity->data['max']['max_waytime_termin']);
     }
 
     public function testTotalsAreWeightedAcrossCustomerTypes(): void
