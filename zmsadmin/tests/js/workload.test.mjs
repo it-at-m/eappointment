@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('./workload.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../../js/page/availabilityDay/widgets/workload.js', import.meta.url), 'utf8');
 
 // workload.js contains JSX, so node evaluates the plain chart functions from the source.
 

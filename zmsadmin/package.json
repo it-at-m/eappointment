@@ -7,7 +7,7 @@
   "author": "BerlinOnline GmbH & Co. KG",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
-    "test": "node --test js/page/availabilityDay/widgets/workload.test.mjs",
+    "test": "node --test tests/js/workload.test.mjs",
     "lint": "eslint js/",
     "fix": "eslint --fix js/",
     "css": "parcel build scss/admin.scss --log-level verbose --detailed-report --target css",
