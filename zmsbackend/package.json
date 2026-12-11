@@ -20,21 +20,19 @@
   "// overrides.minimatch": "Force ^11.0.1 for CVE-2026-118764 (DoS via crafted glob pattern expansion). No 10.x backport.",
   "// overrides.glob": "Force ^14.0.2 for CVE-2026-118773 (aborted glob walks keep reading directories). swagger-jsdoc pins glob@11.1.0.",
   "overrides": {
-    "fast-uri": "^4.2.3",
-    "brace-expansion": "5.0.13",
-    "minimatch": "^11.0.9",
-    "glob": "^14.0.6",
+    "fast-uri": "^4.2.4",
+    "brace-expansion": "5.1.4",
+    "minimatch": "^11.0.12",
+    "glob": "^15.0.3",
     "@apidevtools/swagger-cli": {
-      "js-yaml": "5.5.0"
+      "js-yaml": "5.6.0"
     }
   },
   "dependencies": {
     "@apidevtools/swagger-cli": "^4.0.4"
   },
-    "devDependencies": {
-        "swagger-jsdoc": "^6.1.0",
-        "swagger-parser": "^10.0.0",
-        "openapi-types": "^12.0.0",
-        "js-yaml": "^5.4.2"
-    }
+  "devDependencies": {
+    "js-yaml": "^5.4.2",
+    "swagger-jsdoc": "^6.1.0"
+  }
 }

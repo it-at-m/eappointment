@@ -19,14 +19,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "12a2",
@@ -81,14 +81,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "a6df",
@@ -143,14 +143,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "1f39",
@@ -205,14 +205,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "79ee",
@@ -267,14 +267,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3112",
@@ -329,14 +329,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "fd4a",
@@ -391,14 +391,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "02c5",
@@ -453,14 +453,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "8908",
@@ -515,14 +515,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "fd4a",
@@ -577,14 +577,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "0887",
@@ -639,14 +639,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "53be",
@@ -701,14 +701,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "e774",
@@ -763,14 +763,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "7b05",
@@ -825,14 +825,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "d345",
@@ -887,14 +887,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "2c86",
@@ -949,14 +949,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "1a4b",
@@ -1011,14 +1011,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "8bd1",
@@ -1073,14 +1073,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "633f",
@@ -1135,14 +1135,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "36e3",
@@ -1197,14 +1197,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "e030",
@@ -1259,14 +1259,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3d1e",
@@ -1321,14 +1321,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "2751",
@@ -1383,14 +1383,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3365",
@@ -1445,14 +1445,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "a8a2",
@@ -1507,14 +1507,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "f59e",
@@ -1569,14 +1569,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3d1e",
@@ -1631,14 +1631,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "5454",
@@ -1693,14 +1693,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "1eba",
@@ -1755,14 +1755,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "7317",
@@ -1817,14 +1817,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "48d6",
@@ -1872,14 +1872,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "c4de",
@@ -1934,14 +1934,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "128d",
@@ -1996,14 +1996,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "48d6",
@@ -2051,14 +2051,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "98e7",
@@ -2113,14 +2113,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "55b3",
@@ -2175,14 +2175,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "48d6",
@@ -2230,14 +2230,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "4788",
@@ -2292,14 +2292,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "68e0",
@@ -2354,14 +2354,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "48d6",
@@ -2409,14 +2409,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "46da",
@@ -2471,14 +2471,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "82a2",
@@ -2533,14 +2533,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3d6c",
@@ -2595,14 +2595,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "be6c",
@@ -2657,14 +2657,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "6422",
@@ -2729,14 +2729,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3d6c",
@@ -2791,14 +2791,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "7993",
@@ -2853,14 +2853,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "69da",
@@ -2908,14 +2908,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "6022",
@@ -2970,14 +2970,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "86c0",
@@ -3032,14 +3032,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "e6c5",
@@ -3094,14 +3094,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "69da",
@@ -3149,14 +3149,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "7eab",
@@ -3211,14 +3211,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "aa91",
@@ -3273,14 +3273,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "69da",
@@ -3328,14 +3328,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3973",
@@ -3390,14 +3390,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "9d9b",
@@ -3452,14 +3452,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "2b88",
@@ -3514,14 +3514,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "16ac",
@@ -3576,14 +3576,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "16ac",
@@ -3638,14 +3638,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "16ac",
@@ -3700,14 +3700,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "d827",
@@ -3755,14 +3755,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "1709",
@@ -3817,14 +3817,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "16ac",
@@ -3879,14 +3879,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "787a",
@@ -3941,14 +3941,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "d827",
@@ -3996,14 +3996,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "6f91",
@@ -4058,14 +4058,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "feb1",
@@ -4120,14 +4120,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "e662",
@@ -4182,14 +4182,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "d827",
@@ -4237,14 +4237,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "d21d",
@@ -4299,14 +4299,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "65eb",
@@ -4361,14 +4361,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "e420",
@@ -4423,14 +4423,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3b9b",
@@ -4485,14 +4485,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "0d70",
@@ -4547,14 +4547,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "2d2c",
@@ -4602,14 +4602,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "2"
+          "slotCount": 4
         }
       ],
       "authKey": "2b67",
@@ -4664,14 +4664,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "2d2c",
@@ -4719,14 +4719,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "1d29",
@@ -4781,14 +4781,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "59ae",
@@ -4843,14 +4843,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "2d2c",
@@ -4898,14 +4898,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "fc76",
@@ -4965,14 +4965,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "e6c2",
@@ -5020,14 +5020,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "4be4",
@@ -5082,14 +5082,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "e6c2",
@@ -5137,14 +5137,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3905",
@@ -5199,14 +5199,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3b6a",
@@ -5261,14 +5261,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "c185",
@@ -5323,14 +5323,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "788d",
@@ -5385,14 +5385,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "e6c2",
@@ -5440,14 +5440,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "6f85",
@@ -5502,14 +5502,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "3"
+          "slotCount": 6
         }
       ],
       "authKey": "8663",
@@ -5564,14 +5564,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "ffcf",
@@ -5626,14 +5626,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "d596",
@@ -5688,14 +5688,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "ffca",
@@ -5750,14 +5750,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "e62e",
@@ -5812,14 +5812,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "c42c",
@@ -5874,14 +5874,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "1e24",
@@ -5936,14 +5936,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "5a67",
@@ -5998,14 +5998,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "808f",
@@ -6060,14 +6060,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "34b4",
@@ -6127,14 +6127,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "3b6a",
@@ -6189,14 +6189,14 @@
           "availability": {
             "id": "68985",
     "multipleSlotsAllowed": "0",
-    "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
     "startDate": 1453935600,
     "endDate": 1463868000,
     "startTime": "08:00:00",
     "endTime": "12:50:00",
     "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "6318",
@@ -6251,14 +6251,14 @@
           "availability": {
             "id": "68985",
             "multipleSlotsAllowed": "0",
-            "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
             "startDate": 1453935600,
             "endDate": 1463868000,
             "startTime": "08:00:00",
             "endTime": "12:50:00",
             "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "6318",
@@ -6313,14 +6313,14 @@
           "availability": {
             "id": "68985",
             "multipleSlotsAllowed": "0",
-            "slotTimeInMinutes": "10",
+    "slotTimeInMinutes": 5,
             "startDate": 1453935600,
             "endDate": 1463868000,
             "startTime": "08:00:00",
             "endTime": "12:50:00",
             "type": "appointment"
           },
-          "slotCount": "1"
+          "slotCount": 2
         }
       ],
       "authKey": "6318",

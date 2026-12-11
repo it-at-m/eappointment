@@ -48,6 +48,25 @@ class ProcessStatusFree extends \BO\Zmsbackend\Query\Base
         INNER JOIN slot_sequence sq ON sq.slotsequence <= available.free
     ';
 
+    /** Free five-minute steps for clerk bookings that do not fit in a single opening section. */
+    const string QUERY_SELECT_INTERNAL_SLOT_STEPS = '
+        SELECT s.scopeID, s.year, s.month, s.day, s.time, s.slotID,
+            TIME_TO_SEC(s.time) AS startSecond,
+            IF(' . \BO\Zmsbackend\Day\Repository\Day::EXPR_ON_APPOINTMENT_INTERVAL . ',
+                IF(a.multiple_slots_allowed, c.slotsRequired, :forceRequiredSlots), 0) AS slotsRequired
+        FROM calendarscope c
+        INNER JOIN slot s ON s.scopeID = c.scopeID %s
+            AND s.status = "free" AND s.slotTimeInMinutes = 5
+        INNER JOIN oeffnungszeit a ON a.OeffnungszeitID = s.availabilityID
+        WHERE (c.slotsRequired > 1 OR :forceRequiredSlots > 1)
+            AND s.intern > (SELECT COUNT(*) FROM slot_process p WHERE p.slotID = s.slotID)
+            AND NOT EXISTS (
+                SELECT 1 FROM closures cc
+                WHERE cc.StandortID = s.scopeID AND cc.year = s.year AND cc.month = s.month AND cc.day = s.day
+            )
+        ORDER BY s.scopeID, s.year, s.month, s.day, s.time, s.slotID
+    ';
+
     /**
      * Citizen calendar-availability free-process query only.
      *

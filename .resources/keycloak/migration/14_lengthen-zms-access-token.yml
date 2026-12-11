@@ -1,0 +1,10 @@
+id: lengthen zms access token
+author: ZMS Development
+realm: zms
+changes:
+  # Realm zms kept Keycloak's 300s access-token default. Local Bürger-Login stores
+  # that token and does not refresh it, so a scenario longer than five minutes
+  # paints Anmelden again. 1800s matches the master admin token.
+  - updateRealm:
+      id: zms
+      accessTokenLifespan: 1800

@@ -21,7 +21,7 @@ services:
       - default
 
   mail-viewer:
-    image: node:26.13.1@sha256:f8e5d4bb28fa55c74f1345166a082a10b7c68f22304350c1ce0d18358ae94996
+    image: node:26.15.0@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
     container_name: zms-mail-viewer
     working_dir: /workspace/.devcontainer/mail-viewer
     volumes:
@@ -45,7 +45,7 @@ services:
     restart: unless-stopped
 
   citizenview:
-    image: node:26.13.1@sha256:f8e5d4bb28fa55c74f1345166a082a10b7c68f22304350c1ce0d18358ae94996
+    image: node:26.15.0@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
     container_name: zms-citizenview
     working_dir: /workspace/zmscitizenview
     volumes:
@@ -67,7 +67,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: mariadb:10.11.19@sha256:e5fe75b2b9de0eb9f6f9a4d9c97272fb3a7480e389ccd487a786bab2a12cc0d7
+    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
     container_name: zms-db
     restart: unless-stopped
     environment:
@@ -83,7 +83,7 @@ services:
       - "3306:3306"
 
   phpmyadmin:
-    image: phpmyadmin:5.2.3@sha256:7d0b1d9826aa1345a4cab1feded7b19b5f8b1d90579b3180fbc1353157e35c7b
+    image: phpmyadmin:5.2.3@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd
     container_name: zms-phpmyadmin
     restart: unless-stopped
     ports:
@@ -118,7 +118,7 @@ services:
     restart: unless-stopped
 
   captchaservice:
-    image: ghcr.io/it-at-m/captchaservice/backend:2.1.0@sha256:fcb1d20101aa7437ab90beb6c4d5c655a3a043a4ae59e6ff32224c2f2759964f
+    image: ghcr.io/it-at-m/captchaservice/backend:2.2.1@sha256:2d9dde09aab513e8fb9d13adc80d8985ebdeb43c01acc6d2677e1640b16e77f8
     platform: linux/amd64
     container_name: zms-captchaservice
     environment:
@@ -148,7 +148,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
     container_name: zms-keycloak
     hostname: keycloak
     command:
@@ -170,20 +170,34 @@ services:
           - keycloak
     restart: unless-stopped
 
+  # Master admin login lasts 60s. keycloakmigration keeps that one token for the
+  # whole changelog, so lengthen it before init-keycloak logs in.
   init-keycloak-token:
-    image: curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
     container_name: zms-init-keycloak-token
     depends_on:
       keycloak:
         condition: service_started
-    environment:
-      - ADMIN_USER=admin
-      - ADMIN_PASSWORD=admin
-      - BASEURL=http://keycloak:8080/auth
-      - KEYCLOAK_ADMIN_TOKEN_LIFESPAN=1800
-    volumes:
-      - ../.resources/keycloak/extend-admin-token-lifespan.sh:/extend-admin-token-lifespan.sh:ro,z
-    entrypoint: ["/bin/sh", "/extend-admin-token-lifespan.sh"]
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -eu
+        export HOME=/tmp
+        i=0
+        until /opt/keycloak/bin/kcadm.sh config credentials \
+          --server http://keycloak:8080/auth \
+          --realm master \
+          --user admin \
+          --password admin
+        do
+          i=$$((i + 1))
+          if [ "$$i" -ge 90 ]; then
+            echo "Keycloak did not become ready" >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        /opt/keycloak/bin/kcadm.sh update realms/master -s accessTokenLifespan=1800
     networks:
       - default
     restart: "no"

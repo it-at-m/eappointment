@@ -293,6 +293,7 @@ class Availability extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Q
                     FROM slot_process mapped_process
                         INNER JOIN slot mapped_slot ON mapped_slot.slotID = mapped_process.slotID
                     WHERE mapped_process.processID = $process.BuergerID
+                    ORDER BY mapped_slot.year, mapped_slot.month, mapped_slot.day, mapped_slot.time, mapped_slot.slotID
                     LIMIT 1
                 ),
                 (

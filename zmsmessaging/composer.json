@@ -28,10 +28,6 @@
         "eappointment/zmsentities": "@dev",
         "eappointment/zmsslim": "@dev",
         "giggsey/libphonenumber-for-php": "^9.0.0",
-        "react/event-loop": "^1.5",
-        "react/promise": "^3.2",
-        "react/http": "^1.10",
-        "react/socket": "^1.15",
         "roave/security-advisories": "dev-latest"
     },
     "autoload": {
@@ -41,7 +37,7 @@
         }
     },
     "require-dev": {
-        "vimeo/psalm": "7.16.0",
+        "vimeo/psalm": "7.36.0",
         "phpunit/phpunit": "^13",
         "phpspec/prophecy-phpunit": "^2.4",
         "phpmd/phpmd": "^2.3",

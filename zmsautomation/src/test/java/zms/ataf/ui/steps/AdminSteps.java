@@ -572,19 +572,6 @@ public class AdminSteps {
         AUTHORITIES_AND_LOCATIONS_PAGE.assertMonthLockedDayIconForDay(TestDataHelper.transformTestData(day));
     }
 
-    /** ZMSKVR-933 / ZMSKVR-934: Terminabstand (#AvDaySlottime) on Öffnungszeiten. */
-    @Then("the opening hours slot time should be {int} minutes.")
-    public void theOpeningHoursSlotTimeShouldBeMinutes(int expectedMinutes) {
-        int found = AUTHORITIES_AND_LOCATIONS_PAGE.getOpeningHoursSlotTimeInMinutes();
-        Assert.assertEquals(
-                found,
-                expectedMinutes,
-                "Expected Öffnungszeiten Terminabstand (AvDaySlottime) to be "
-                        + expectedMinutes
-                        + " minutes, was "
-                        + found);
-    }
-
     @When("I open the opening hour with the note {string} for editing.")
     public void iOpenTheOpeningHourWithTheNoteForEditing(String note) {
         AUTHORITIES_AND_LOCATIONS_PAGE.openOpeningHourForEditing(TestDataHelper.transformTestData(note));
@@ -2125,9 +2112,24 @@ public class AdminSteps {
     @When("the no-show lockout for {string} has passed.")
     public void theNoShowLockoutHasPassed(String familyName) {
         String name = TestDataHelper.transformTestData(familyName);
-        COUNTER_PROCESSING_STATION_PAGE.waitUntilCustomerIsBackInQueue(name);
-        endNoShowLockout(name);
-        COUNTER_PROCESSING_STATION_PAGE.reloadWorkstationPage();
+        // A reload can restore the called-customer panel, which has no queue link. Confirm the
+        // no-show, clear the lockout that click starts, then load the workstation again.
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            if (PROCESSING_STATION_SECTION.dismissCalledCustomerPanelIfOpen()) {
+                ScenarioLogManager.getLogger()
+                        .warn(
+                                "Called-customer panel still open for \"{}\" (attempt {}); confirming the no-show",
+                                name,
+                                attempt);
+                PROCESSING_STATION_SECTION.waitUntilCalledCustomerPanelClosed();
+            }
+            COUNTER_PROCESSING_STATION_PAGE.waitUntilCustomerIsBackInQueue(name);
+            endNoShowLockout(name);
+            COUNTER_PROCESSING_STATION_PAGE.reloadWorkstationPage();
+            if (PROCESSING_STATION_SECTION.isCustomerCallLinkVisible(name)) {
+                return;
+            }
+        }
         PROCESSING_STATION_SECTION.waitUntilCustomerCallLinkVisible(name);
     }
 

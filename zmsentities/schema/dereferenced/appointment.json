@@ -128,7 +128,7 @@
                 },
                 "slotTimeInMinutes": {
                     "type": "number",
-                    "default": 10,
+                    "default": 5,
                     "description": "Multiplicated with a slotCount from an appointment this gives the duration in minutes for a appointment\/process."
                 },
                 "version": {
