@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-10T15:57:28.005Z",
+  "publishedAt": "2026-12-11T05:31:50.555Z",
   "branches": [
     {
       "name": "next",
@@ -316,8 +316,8 @@
     {
       "name": "fix-gh-4195-admin-workload-chart",
       "slug": "fix-gh-4195-admin-workload-chart",
-      "runId": "47696050441",
-      "runStartedAt": "2026-12-06T20:11:20Z"
+      "runId": "48716370718",
+      "runStartedAt": "2026-12-11T04:51:44Z"
     },
     {
       "name": "fix-possibly-null-property-fetch",
