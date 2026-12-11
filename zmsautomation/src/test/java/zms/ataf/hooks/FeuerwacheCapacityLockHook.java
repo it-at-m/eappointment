@@ -4,6 +4,7 @@ import ataf.core.logging.ScenarioLogManager;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import zms.ataf.ui.pages.citizenview.support.FeuerwacheCapacityLock;
+import zms.ataf.ui.pages.citizenview.support.FeuerwacheOrderDaySeats;
 
 /**
  * See {@link FeuerwacheCapacityLock}. Tag scenarios with {@code @feuerwache-capacity-lock}.
@@ -18,7 +19,11 @@ public class FeuerwacheCapacityLockHook {
 
     @After(value = "@feuerwache-capacity-lock", order = 40)
     public void releaseFeuerwacheCapacityLock() {
-        FeuerwacheCapacityLock.release();
-        ScenarioLogManager.getLogger().info("Released Feuerwache capacity lock");
+        try {
+            FeuerwacheOrderDaySeats.collapseIfExpanded();
+        } finally {
+            FeuerwacheCapacityLock.release();
+            ScenarioLogManager.getLogger().info("Released Feuerwache capacity lock");
+        }
     }
 }
