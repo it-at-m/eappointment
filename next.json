@@ -1,10 +1,10 @@
 {
   "branch": "next",
   "branchSlug": "next",
-  "runId": "48821798282",
-  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48821798282",
-  "runStartedAt": "2026-12-11T16:09:52Z",
-  "publishedAt": "2026-12-11T18:00:38.655Z",
+  "runId": "48856653828",
+  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48856653828",
+  "runStartedAt": "2026-12-11T19:22:18Z",
+  "publishedAt": "2026-12-11T19:44:10.604Z",
   "features": {
     "feature-rest-zmsapi-zmskvr-1328": {
       "status": "passed",
@@ -3847,36 +3847,36 @@
       }
     },
     "feature-ui-zmscitizenview-callouts-zmskvr-1235-zmskvr-1244-zmskvr-695-zmskvr-653-no-appointment-callout": {
-      "status": "failed",
-      "shard": "zmscitizenview",
+      "status": "passed",
+      "shard": "custom",
       "browser": "chrome",
       "browsers": {
         "chrome": {
           "status": "passed",
-          "shard": "zmscitizenview",
-          "runId": "48821798282",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48821798282",
-          "runStartedAt": "2026-12-11T16:09:52Z"
+          "shard": "custom",
+          "runId": "48856653828",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48856653828",
+          "runStartedAt": "2026-12-11T19:22:18Z"
         },
         "edge": {
-          "status": "failed",
-          "shard": "zmscitizenview",
-          "runId": "48821798282",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48821798282",
-          "runStartedAt": "2026-12-11T16:09:52Z"
+          "status": "passed",
+          "shard": "custom",
+          "runId": "48856653828",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48856653828",
+          "runStartedAt": "2026-12-11T19:22:18Z"
         },
         "firefox": {
           "status": "passed",
-          "shard": "zmscitizenview",
-          "runId": "48821798282",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48821798282",
-          "runStartedAt": "2026-12-11T16:09:52Z"
+          "shard": "custom",
+          "runId": "48856653828",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48856653828",
+          "runStartedAt": "2026-12-11T19:22:18Z"
         }
       },
       "rel": "ui/zmscitizenview/callouts/zmskvr-1235_zmskvr-1244_zmskvr-695_zmskvr-653_no_appointment_callout.feature",
-      "runId": "48821798282",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48821798282",
-      "runStartedAt": "2026-12-11T16:09:52Z"
+      "runId": "48856653828",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48856653828",
+      "runStartedAt": "2026-12-11T19:22:18Z"
     },
     "feature-rest-zmscitizenapi-rebooking-zmskvr-1620-zmskvr-1691-rebooking-disabled-citizenapi": {
       "status": "passed",
@@ -6107,35 +6107,35 @@
     },
     "feature-ui-zmscitizenview-dldb-special-cases-zmskvr-151-zmskvr-714-feuerwache-office-order": {
       "status": "passed",
-      "shard": "zmscitizenview",
+      "shard": "custom",
       "browser": "chrome",
       "browsers": {
         "chrome": {
           "status": "passed",
-          "shard": "zmscitizenview",
-          "runId": "48821798282",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48821798282",
-          "runStartedAt": "2026-12-11T16:09:52Z"
+          "shard": "custom",
+          "runId": "48856653828",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48856653828",
+          "runStartedAt": "2026-12-11T19:22:18Z"
         },
         "edge": {
           "status": "passed",
-          "shard": "zmscitizenview",
-          "runId": "48821798282",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48821798282",
-          "runStartedAt": "2026-12-11T16:09:52Z"
+          "shard": "custom",
+          "runId": "48856653828",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48856653828",
+          "runStartedAt": "2026-12-11T19:22:18Z"
         },
         "firefox": {
           "status": "passed",
-          "shard": "zmscitizenview",
-          "runId": "48821798282",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48821798282",
-          "runStartedAt": "2026-12-11T16:09:52Z"
+          "shard": "custom",
+          "runId": "48856653828",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48856653828",
+          "runStartedAt": "2026-12-11T19:22:18Z"
         }
       },
       "rel": "ui/zmscitizenview/dldb-special-cases/zmskvr-151_zmskvr-714_feuerwache_office_order.feature",
-      "runId": "48821798282",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48821798282",
-      "runStartedAt": "2026-12-11T16:09:52Z"
+      "runId": "48856653828",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/48856653828",
+      "runStartedAt": "2026-12-11T19:22:18Z"
     },
     "feature-ui-zmscitizenview-dldb-special-cases-zmskvr-590-zmskvr-657-jumpin-location-preselect": {
       "status": "passed",
