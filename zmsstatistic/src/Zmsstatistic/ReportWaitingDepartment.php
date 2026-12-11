@@ -64,15 +64,7 @@ class ReportWaitingDepartment extends BaseController
                 ->withMaxByHour($this->hashset)
                 ->withMaxAndAverageFromWaitingTime();
 
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waitingtime');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waitingtime_termin');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waytime');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waytime_termin');
-
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waitingtime_total');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waytime_total');
-            $exchangeWaiting = ReportHelper::withGlobalMaxAndAverage($exchangeWaiting, 'waitingtime_total');
-            $exchangeWaiting = ReportHelper::withGlobalMaxAndAverage($exchangeWaiting, 'waytime_total');
+            $exchangeWaiting = ReportHelper::withWaitingMaxAndAverages($exchangeWaiting);
         }
 
         $type = $validator->getParameter('type')->isString()->getValue();

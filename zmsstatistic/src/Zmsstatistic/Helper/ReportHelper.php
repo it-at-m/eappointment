@@ -7,27 +7,78 @@ use DateTimeImmutable;
 
 class ReportHelper
 {
+    /**
+     * Count field used to weight each time field, so that hours/scopes with
+     * more customers have proportionally more influence on the average.
+     */
+    private const array WEIGHT_KEYS = [
+        'waitingtime' => 'waitingcount',
+        'waytime' => 'waitingcount',
+        'waitingtime_termin' => 'waitingcount_termin',
+        'waytime_termin' => 'waycount_termin',
+        'waitingtime_total' => 'waitingcount_total',
+        'waytime_total' => 'waycount_total',
+    ];
+
+    /**
+     * Per-day and overall max and count-weighted average for all waiting/way time fields.
+     */
+    public static function withWaitingMaxAndAverages(mixed $entity): mixed
+    {
+        foreach (array_keys(self::WEIGHT_KEYS) as $targetKey) {
+            $entity = self::withMaxAndAverage($entity, $targetKey);
+            $entity = self::withGlobalMaxAndAverage($entity, $targetKey);
+        }
+        return $entity;
+    }
+
     public static function withMaxAndAverage(mixed $entity, string $targetKey): mixed
     {
         foreach ($entity->data as $date => $dateItems) {
-            $maxima = 0;
-            $total = 0;
-            $count = 0;
-            foreach ($dateItems as $hourItems) {
-                if (is_array($hourItems)) { // Check if $hourItems is an array
-                    foreach ($hourItems as $key => $value) {
-                        if (is_numeric($value) && $targetKey == $key && 0 < $value) {
-                            $total += $value;
-                            $count += 1;
-                            $maxima = ($maxima > $value) ? $maxima : $value;
-                        }
-                    }
-                }
+            if ($date === 'max' || !is_array($dateItems)) {
+                continue;
             }
+            [$maxima, $average] = self::calculateMaxAndWeightedAverage([$dateItems], $targetKey);
             $entity->data[$date]['max_' . $targetKey] = $maxima;
-            $entity->data[$date]['average_' . $targetKey] = (! $total || ! $count) ? 0 : $total / $count;
+            $entity->data[$date]['average_' . $targetKey] = $average;
         }
         return $entity;
+    }
+
+    /**
+     * Max and count-weighted average of $targetKey over the hour items of the given days.
+     * Falls back to weight 1 if the row carries no count for the value.
+     *
+     * @return array{0: float|int, 1: float|int}
+     */
+    private static function calculateMaxAndWeightedAverage(iterable $days, string $targetKey): array
+    {
+        $weightKey = self::WEIGHT_KEYS[$targetKey] ?? null;
+        $maxima = 0;
+        $weightedSum = 0.0;
+        $weightTotal = 0.0;
+        foreach ($days as $dateItems) {
+            foreach ($dateItems as $hourItems) {
+                if (!is_array($hourItems)) {
+                    continue;
+                }
+                $value = $hourItems[$targetKey] ?? null;
+                if (!is_numeric($value) || $value <= 0) {
+                    continue;
+                }
+                $value = (float) $value;
+                $weight = 1.0;
+                if ($weightKey !== null && isset($hourItems[$weightKey]) && is_numeric($hourItems[$weightKey])) {
+                    $weight = (float) $hourItems[$weightKey];
+                }
+                $maxima = max($maxima, $value);
+                if ($weight > 0) {
+                    $weightedSum += $value * $weight;
+                    $weightTotal += $weight;
+                }
+            }
+        }
+        return [$maxima, $weightTotal > 0 ? $weightedSum / $weightTotal : 0];
     }
 
     public static function withTotalCustomers(mixed $entity): mixed
@@ -58,6 +109,7 @@ class ReportHelper
                 $wayTermin   = (float) ($hourItems['waytime_termin'] ?? 0);
 
                 $entity->data[$dateKey][$hour]['waitingcount_total'] = $countTotal;
+                $entity->data[$dateKey][$hour]['waycount_total'] = $countWayTotal;
 
                 $entity->data[$dateKey][$hour]['waitingtime_total'] = ($countTotal > 0)
                     ? (($waitSpontan * $countSpontan) + ($waitTermin * $countTermin)) / $countTotal
@@ -74,29 +126,13 @@ class ReportHelper
 
     public static function withGlobalMaxAndAverage(mixed $entity, string $targetKey): mixed
     {
-        $maxima = 0;
-        $total  = 0;
-        $count  = 0;
-
-        foreach ($entity->data as $dateItems) {
-            if (!is_array($dateItems)) {
-                continue;
-            }
-            foreach ($dateItems as $hourItems) {
-                if (!is_array($hourItems)) {
-                    continue;
-                }
-                $value = $hourItems[$targetKey] ?? null;
-                if (is_numeric($value) && $value > 0) {
-                    $value  = (float) $value;
-                    $maxima = ($maxima > $value) ? $maxima : $value;
-                    $total += $value;
-                    $count++;
-                }
+        $days = [];
+        foreach ($entity->data as $date => $dateItems) {
+            if ($date !== 'max' && is_array($dateItems)) {
+                $days[] = $dateItems;
             }
         }
-
-        $average = ($count > 0) ? ($total / $count) : 0;
+        [$maxima, $average] = self::calculateMaxAndWeightedAverage($days, $targetKey);
 
         if (is_object($entity->data)) {
             if (!isset($entity->data->max) || !is_array($entity->data->max)) {

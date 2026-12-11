@@ -10,78 +10,222 @@ class ExchangeWaitingscope extends \BO\Zmsbackend\Query\Base
     const string TABLE = 'wartenrstatistik';
 
     const string WAITING_VALUES = "
-        AVG(hour_00_waiting_time_spontaneous) as hour_00_waiting_time_spontaneous,
-        AVG(hour_01_waiting_time_spontaneous) as hour_01_waiting_time_spontaneous,
-        AVG(hour_02_waiting_time_spontaneous) as hour_02_waiting_time_spontaneous,
-        AVG(hour_03_waiting_time_spontaneous) as hour_03_waiting_time_spontaneous,
-        AVG(hour_04_waiting_time_spontaneous) as hour_04_waiting_time_spontaneous,
-        AVG(hour_05_waiting_time_spontaneous) as hour_05_waiting_time_spontaneous,
-        AVG(hour_06_waiting_time_spontaneous) as hour_06_waiting_time_spontaneous,
-        AVG(hour_07_waiting_time_spontaneous) as hour_07_waiting_time_spontaneous,
-        AVG(hour_08_waiting_time_spontaneous) as hour_08_waiting_time_spontaneous,
-        AVG(hour_09_waiting_time_spontaneous) as hour_09_waiting_time_spontaneous,
-        AVG(hour_10_waiting_time_spontaneous) as hour_10_waiting_time_spontaneous,
-        AVG(hour_11_waiting_time_spontaneous) as hour_11_waiting_time_spontaneous,
-        AVG(hour_12_waiting_time_spontaneous) as hour_12_waiting_time_spontaneous,
-        AVG(hour_13_waiting_time_spontaneous) as hour_13_waiting_time_spontaneous,
-        AVG(hour_14_waiting_time_spontaneous) as hour_14_waiting_time_spontaneous,
-        AVG(hour_15_waiting_time_spontaneous) as hour_15_waiting_time_spontaneous,
-        AVG(hour_16_waiting_time_spontaneous) as hour_16_waiting_time_spontaneous,
-        AVG(hour_17_waiting_time_spontaneous) as hour_17_waiting_time_spontaneous,
-        AVG(hour_18_waiting_time_spontaneous) as hour_18_waiting_time_spontaneous,
-        AVG(hour_19_waiting_time_spontaneous) as hour_19_waiting_time_spontaneous,
-        AVG(hour_20_waiting_time_spontaneous) as hour_20_waiting_time_spontaneous,
-        AVG(hour_21_waiting_time_spontaneous) as hour_21_waiting_time_spontaneous,
-        AVG(hour_22_waiting_time_spontaneous) as hour_22_waiting_time_spontaneous,
-        AVG(hour_23_waiting_time_spontaneous) as hour_23_waiting_time_spontaneous,
-        AVG(hour_00_estimated_waiting_time_spontaneous) as hour_00_estimated_waiting_time_spontaneous,
-        AVG(hour_01_estimated_waiting_time_spontaneous) as hour_01_estimated_waiting_time_spontaneous,
-        AVG(hour_02_estimated_waiting_time_spontaneous) as hour_02_estimated_waiting_time_spontaneous,
-        AVG(hour_03_estimated_waiting_time_spontaneous) as hour_03_estimated_waiting_time_spontaneous,
-        AVG(hour_04_estimated_waiting_time_spontaneous) as hour_04_estimated_waiting_time_spontaneous,
-        AVG(hour_05_estimated_waiting_time_spontaneous) as hour_05_estimated_waiting_time_spontaneous,
-        AVG(hour_06_estimated_waiting_time_spontaneous) as hour_06_estimated_waiting_time_spontaneous,
-        AVG(hour_07_estimated_waiting_time_spontaneous) as hour_07_estimated_waiting_time_spontaneous,
-        AVG(hour_08_estimated_waiting_time_spontaneous) as hour_08_estimated_waiting_time_spontaneous,
-        AVG(hour_09_estimated_waiting_time_spontaneous) as hour_09_estimated_waiting_time_spontaneous,
-        AVG(hour_10_estimated_waiting_time_spontaneous) as hour_10_estimated_waiting_time_spontaneous,
-        AVG(hour_11_estimated_waiting_time_spontaneous) as hour_11_estimated_waiting_time_spontaneous,
-        AVG(hour_12_estimated_waiting_time_spontaneous) as hour_12_estimated_waiting_time_spontaneous,
-        AVG(hour_13_estimated_waiting_time_spontaneous) as hour_13_estimated_waiting_time_spontaneous,
-        AVG(hour_14_estimated_waiting_time_spontaneous) as hour_14_estimated_waiting_time_spontaneous,
-        AVG(hour_15_estimated_waiting_time_spontaneous) as hour_15_estimated_waiting_time_spontaneous,
-        AVG(hour_16_estimated_waiting_time_spontaneous) as hour_16_estimated_waiting_time_spontaneous,
-        AVG(hour_17_estimated_waiting_time_spontaneous) as hour_17_estimated_waiting_time_spontaneous,
-        AVG(hour_18_estimated_waiting_time_spontaneous) as hour_18_estimated_waiting_time_spontaneous,
-        AVG(hour_19_estimated_waiting_time_spontaneous) as hour_19_estimated_waiting_time_spontaneous,
-        AVG(hour_20_estimated_waiting_time_spontaneous) as hour_20_estimated_waiting_time_spontaneous,
-        AVG(hour_21_estimated_waiting_time_spontaneous) as hour_21_estimated_waiting_time_spontaneous,
-        AVG(hour_22_estimated_waiting_time_spontaneous) as hour_22_estimated_waiting_time_spontaneous,
-        AVG(hour_23_estimated_waiting_time_spontaneous) as hour_23_estimated_waiting_time_spontaneous,
-        AVG(hour_00_way_time_spontaneous) as hour_00_way_time_spontaneous,
-        AVG(hour_01_way_time_spontaneous) as hour_01_way_time_spontaneous,
-        AVG(hour_02_way_time_spontaneous) as hour_02_way_time_spontaneous,
-        AVG(hour_03_way_time_spontaneous) as hour_03_way_time_spontaneous,
-        AVG(hour_04_way_time_spontaneous) as hour_04_way_time_spontaneous,
-        AVG(hour_05_way_time_spontaneous) as hour_05_way_time_spontaneous,
-        AVG(hour_06_way_time_spontaneous) as hour_06_way_time_spontaneous,
-        AVG(hour_07_way_time_spontaneous) as hour_07_way_time_spontaneous,
-        AVG(hour_08_way_time_spontaneous) as hour_08_way_time_spontaneous,
-        AVG(hour_09_way_time_spontaneous) as hour_09_way_time_spontaneous,
-        AVG(hour_10_way_time_spontaneous) as hour_10_way_time_spontaneous,
-        AVG(hour_11_way_time_spontaneous) as hour_11_way_time_spontaneous,
-        AVG(hour_12_way_time_spontaneous) as hour_12_way_time_spontaneous,
-        AVG(hour_13_way_time_spontaneous) as hour_13_way_time_spontaneous,
-        AVG(hour_14_way_time_spontaneous) as hour_14_way_time_spontaneous,
-        AVG(hour_15_way_time_spontaneous) as hour_15_way_time_spontaneous,
-        AVG(hour_16_way_time_spontaneous) as hour_16_way_time_spontaneous,
-        AVG(hour_17_way_time_spontaneous) as hour_17_way_time_spontaneous,
-        AVG(hour_18_way_time_spontaneous) as hour_18_way_time_spontaneous,
-        AVG(hour_19_way_time_spontaneous) as hour_19_way_time_spontaneous,
-        AVG(hour_20_way_time_spontaneous) as hour_20_way_time_spontaneous,
-        AVG(hour_21_way_time_spontaneous) as hour_21_way_time_spontaneous,
-        AVG(hour_22_way_time_spontaneous) as hour_22_way_time_spontaneous,
-        AVG(hour_23_way_time_spontaneous) as hour_23_way_time_spontaneous,
+        SUM(hour_00_waiting_time_spontaneous * hour_00_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_00_waiting_time_spontaneous IS NOT NULL THEN hour_00_waiting_count_spontaneous END), 0)
+            as hour_00_waiting_time_spontaneous,
+        SUM(hour_01_waiting_time_spontaneous * hour_01_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_01_waiting_time_spontaneous IS NOT NULL THEN hour_01_waiting_count_spontaneous END), 0)
+            as hour_01_waiting_time_spontaneous,
+        SUM(hour_02_waiting_time_spontaneous * hour_02_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_02_waiting_time_spontaneous IS NOT NULL THEN hour_02_waiting_count_spontaneous END), 0)
+            as hour_02_waiting_time_spontaneous,
+        SUM(hour_03_waiting_time_spontaneous * hour_03_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_03_waiting_time_spontaneous IS NOT NULL THEN hour_03_waiting_count_spontaneous END), 0)
+            as hour_03_waiting_time_spontaneous,
+        SUM(hour_04_waiting_time_spontaneous * hour_04_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_04_waiting_time_spontaneous IS NOT NULL THEN hour_04_waiting_count_spontaneous END), 0)
+            as hour_04_waiting_time_spontaneous,
+        SUM(hour_05_waiting_time_spontaneous * hour_05_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_05_waiting_time_spontaneous IS NOT NULL THEN hour_05_waiting_count_spontaneous END), 0)
+            as hour_05_waiting_time_spontaneous,
+        SUM(hour_06_waiting_time_spontaneous * hour_06_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_06_waiting_time_spontaneous IS NOT NULL THEN hour_06_waiting_count_spontaneous END), 0)
+            as hour_06_waiting_time_spontaneous,
+        SUM(hour_07_waiting_time_spontaneous * hour_07_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_07_waiting_time_spontaneous IS NOT NULL THEN hour_07_waiting_count_spontaneous END), 0)
+            as hour_07_waiting_time_spontaneous,
+        SUM(hour_08_waiting_time_spontaneous * hour_08_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_08_waiting_time_spontaneous IS NOT NULL THEN hour_08_waiting_count_spontaneous END), 0)
+            as hour_08_waiting_time_spontaneous,
+        SUM(hour_09_waiting_time_spontaneous * hour_09_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_09_waiting_time_spontaneous IS NOT NULL THEN hour_09_waiting_count_spontaneous END), 0)
+            as hour_09_waiting_time_spontaneous,
+        SUM(hour_10_waiting_time_spontaneous * hour_10_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_10_waiting_time_spontaneous IS NOT NULL THEN hour_10_waiting_count_spontaneous END), 0)
+            as hour_10_waiting_time_spontaneous,
+        SUM(hour_11_waiting_time_spontaneous * hour_11_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_11_waiting_time_spontaneous IS NOT NULL THEN hour_11_waiting_count_spontaneous END), 0)
+            as hour_11_waiting_time_spontaneous,
+        SUM(hour_12_waiting_time_spontaneous * hour_12_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_12_waiting_time_spontaneous IS NOT NULL THEN hour_12_waiting_count_spontaneous END), 0)
+            as hour_12_waiting_time_spontaneous,
+        SUM(hour_13_waiting_time_spontaneous * hour_13_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_13_waiting_time_spontaneous IS NOT NULL THEN hour_13_waiting_count_spontaneous END), 0)
+            as hour_13_waiting_time_spontaneous,
+        SUM(hour_14_waiting_time_spontaneous * hour_14_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_14_waiting_time_spontaneous IS NOT NULL THEN hour_14_waiting_count_spontaneous END), 0)
+            as hour_14_waiting_time_spontaneous,
+        SUM(hour_15_waiting_time_spontaneous * hour_15_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_15_waiting_time_spontaneous IS NOT NULL THEN hour_15_waiting_count_spontaneous END), 0)
+            as hour_15_waiting_time_spontaneous,
+        SUM(hour_16_waiting_time_spontaneous * hour_16_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_16_waiting_time_spontaneous IS NOT NULL THEN hour_16_waiting_count_spontaneous END), 0)
+            as hour_16_waiting_time_spontaneous,
+        SUM(hour_17_waiting_time_spontaneous * hour_17_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_17_waiting_time_spontaneous IS NOT NULL THEN hour_17_waiting_count_spontaneous END), 0)
+            as hour_17_waiting_time_spontaneous,
+        SUM(hour_18_waiting_time_spontaneous * hour_18_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_18_waiting_time_spontaneous IS NOT NULL THEN hour_18_waiting_count_spontaneous END), 0)
+            as hour_18_waiting_time_spontaneous,
+        SUM(hour_19_waiting_time_spontaneous * hour_19_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_19_waiting_time_spontaneous IS NOT NULL THEN hour_19_waiting_count_spontaneous END), 0)
+            as hour_19_waiting_time_spontaneous,
+        SUM(hour_20_waiting_time_spontaneous * hour_20_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_20_waiting_time_spontaneous IS NOT NULL THEN hour_20_waiting_count_spontaneous END), 0)
+            as hour_20_waiting_time_spontaneous,
+        SUM(hour_21_waiting_time_spontaneous * hour_21_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_21_waiting_time_spontaneous IS NOT NULL THEN hour_21_waiting_count_spontaneous END), 0)
+            as hour_21_waiting_time_spontaneous,
+        SUM(hour_22_waiting_time_spontaneous * hour_22_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_22_waiting_time_spontaneous IS NOT NULL THEN hour_22_waiting_count_spontaneous END), 0)
+            as hour_22_waiting_time_spontaneous,
+        SUM(hour_23_waiting_time_spontaneous * hour_23_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_23_waiting_time_spontaneous IS NOT NULL THEN hour_23_waiting_count_spontaneous END), 0)
+            as hour_23_waiting_time_spontaneous,
+        SUM(hour_00_estimated_waiting_time_spontaneous * hour_00_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_00_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_00_waiting_count_spontaneous END), 0)
+            as hour_00_estimated_waiting_time_spontaneous,
+        SUM(hour_01_estimated_waiting_time_spontaneous * hour_01_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_01_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_01_waiting_count_spontaneous END), 0)
+            as hour_01_estimated_waiting_time_spontaneous,
+        SUM(hour_02_estimated_waiting_time_spontaneous * hour_02_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_02_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_02_waiting_count_spontaneous END), 0)
+            as hour_02_estimated_waiting_time_spontaneous,
+        SUM(hour_03_estimated_waiting_time_spontaneous * hour_03_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_03_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_03_waiting_count_spontaneous END), 0)
+            as hour_03_estimated_waiting_time_spontaneous,
+        SUM(hour_04_estimated_waiting_time_spontaneous * hour_04_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_04_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_04_waiting_count_spontaneous END), 0)
+            as hour_04_estimated_waiting_time_spontaneous,
+        SUM(hour_05_estimated_waiting_time_spontaneous * hour_05_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_05_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_05_waiting_count_spontaneous END), 0)
+            as hour_05_estimated_waiting_time_spontaneous,
+        SUM(hour_06_estimated_waiting_time_spontaneous * hour_06_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_06_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_06_waiting_count_spontaneous END), 0)
+            as hour_06_estimated_waiting_time_spontaneous,
+        SUM(hour_07_estimated_waiting_time_spontaneous * hour_07_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_07_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_07_waiting_count_spontaneous END), 0)
+            as hour_07_estimated_waiting_time_spontaneous,
+        SUM(hour_08_estimated_waiting_time_spontaneous * hour_08_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_08_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_08_waiting_count_spontaneous END), 0)
+            as hour_08_estimated_waiting_time_spontaneous,
+        SUM(hour_09_estimated_waiting_time_spontaneous * hour_09_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_09_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_09_waiting_count_spontaneous END), 0)
+            as hour_09_estimated_waiting_time_spontaneous,
+        SUM(hour_10_estimated_waiting_time_spontaneous * hour_10_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_10_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_10_waiting_count_spontaneous END), 0)
+            as hour_10_estimated_waiting_time_spontaneous,
+        SUM(hour_11_estimated_waiting_time_spontaneous * hour_11_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_11_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_11_waiting_count_spontaneous END), 0)
+            as hour_11_estimated_waiting_time_spontaneous,
+        SUM(hour_12_estimated_waiting_time_spontaneous * hour_12_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_12_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_12_waiting_count_spontaneous END), 0)
+            as hour_12_estimated_waiting_time_spontaneous,
+        SUM(hour_13_estimated_waiting_time_spontaneous * hour_13_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_13_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_13_waiting_count_spontaneous END), 0)
+            as hour_13_estimated_waiting_time_spontaneous,
+        SUM(hour_14_estimated_waiting_time_spontaneous * hour_14_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_14_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_14_waiting_count_spontaneous END), 0)
+            as hour_14_estimated_waiting_time_spontaneous,
+        SUM(hour_15_estimated_waiting_time_spontaneous * hour_15_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_15_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_15_waiting_count_spontaneous END), 0)
+            as hour_15_estimated_waiting_time_spontaneous,
+        SUM(hour_16_estimated_waiting_time_spontaneous * hour_16_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_16_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_16_waiting_count_spontaneous END), 0)
+            as hour_16_estimated_waiting_time_spontaneous,
+        SUM(hour_17_estimated_waiting_time_spontaneous * hour_17_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_17_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_17_waiting_count_spontaneous END), 0)
+            as hour_17_estimated_waiting_time_spontaneous,
+        SUM(hour_18_estimated_waiting_time_spontaneous * hour_18_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_18_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_18_waiting_count_spontaneous END), 0)
+            as hour_18_estimated_waiting_time_spontaneous,
+        SUM(hour_19_estimated_waiting_time_spontaneous * hour_19_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_19_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_19_waiting_count_spontaneous END), 0)
+            as hour_19_estimated_waiting_time_spontaneous,
+        SUM(hour_20_estimated_waiting_time_spontaneous * hour_20_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_20_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_20_waiting_count_spontaneous END), 0)
+            as hour_20_estimated_waiting_time_spontaneous,
+        SUM(hour_21_estimated_waiting_time_spontaneous * hour_21_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_21_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_21_waiting_count_spontaneous END), 0)
+            as hour_21_estimated_waiting_time_spontaneous,
+        SUM(hour_22_estimated_waiting_time_spontaneous * hour_22_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_22_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_22_waiting_count_spontaneous END), 0)
+            as hour_22_estimated_waiting_time_spontaneous,
+        SUM(hour_23_estimated_waiting_time_spontaneous * hour_23_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_23_estimated_waiting_time_spontaneous IS NOT NULL THEN hour_23_waiting_count_spontaneous END), 0)
+            as hour_23_estimated_waiting_time_spontaneous,
+        SUM(hour_00_way_time_spontaneous * hour_00_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_00_way_time_spontaneous IS NOT NULL THEN hour_00_waiting_count_spontaneous END), 0)
+            as hour_00_way_time_spontaneous,
+        SUM(hour_01_way_time_spontaneous * hour_01_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_01_way_time_spontaneous IS NOT NULL THEN hour_01_waiting_count_spontaneous END), 0)
+            as hour_01_way_time_spontaneous,
+        SUM(hour_02_way_time_spontaneous * hour_02_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_02_way_time_spontaneous IS NOT NULL THEN hour_02_waiting_count_spontaneous END), 0)
+            as hour_02_way_time_spontaneous,
+        SUM(hour_03_way_time_spontaneous * hour_03_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_03_way_time_spontaneous IS NOT NULL THEN hour_03_waiting_count_spontaneous END), 0)
+            as hour_03_way_time_spontaneous,
+        SUM(hour_04_way_time_spontaneous * hour_04_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_04_way_time_spontaneous IS NOT NULL THEN hour_04_waiting_count_spontaneous END), 0)
+            as hour_04_way_time_spontaneous,
+        SUM(hour_05_way_time_spontaneous * hour_05_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_05_way_time_spontaneous IS NOT NULL THEN hour_05_waiting_count_spontaneous END), 0)
+            as hour_05_way_time_spontaneous,
+        SUM(hour_06_way_time_spontaneous * hour_06_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_06_way_time_spontaneous IS NOT NULL THEN hour_06_waiting_count_spontaneous END), 0)
+            as hour_06_way_time_spontaneous,
+        SUM(hour_07_way_time_spontaneous * hour_07_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_07_way_time_spontaneous IS NOT NULL THEN hour_07_waiting_count_spontaneous END), 0)
+            as hour_07_way_time_spontaneous,
+        SUM(hour_08_way_time_spontaneous * hour_08_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_08_way_time_spontaneous IS NOT NULL THEN hour_08_waiting_count_spontaneous END), 0)
+            as hour_08_way_time_spontaneous,
+        SUM(hour_09_way_time_spontaneous * hour_09_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_09_way_time_spontaneous IS NOT NULL THEN hour_09_waiting_count_spontaneous END), 0)
+            as hour_09_way_time_spontaneous,
+        SUM(hour_10_way_time_spontaneous * hour_10_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_10_way_time_spontaneous IS NOT NULL THEN hour_10_waiting_count_spontaneous END), 0)
+            as hour_10_way_time_spontaneous,
+        SUM(hour_11_way_time_spontaneous * hour_11_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_11_way_time_spontaneous IS NOT NULL THEN hour_11_waiting_count_spontaneous END), 0)
+            as hour_11_way_time_spontaneous,
+        SUM(hour_12_way_time_spontaneous * hour_12_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_12_way_time_spontaneous IS NOT NULL THEN hour_12_waiting_count_spontaneous END), 0)
+            as hour_12_way_time_spontaneous,
+        SUM(hour_13_way_time_spontaneous * hour_13_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_13_way_time_spontaneous IS NOT NULL THEN hour_13_waiting_count_spontaneous END), 0)
+            as hour_13_way_time_spontaneous,
+        SUM(hour_14_way_time_spontaneous * hour_14_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_14_way_time_spontaneous IS NOT NULL THEN hour_14_waiting_count_spontaneous END), 0)
+            as hour_14_way_time_spontaneous,
+        SUM(hour_15_way_time_spontaneous * hour_15_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_15_way_time_spontaneous IS NOT NULL THEN hour_15_waiting_count_spontaneous END), 0)
+            as hour_15_way_time_spontaneous,
+        SUM(hour_16_way_time_spontaneous * hour_16_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_16_way_time_spontaneous IS NOT NULL THEN hour_16_waiting_count_spontaneous END), 0)
+            as hour_16_way_time_spontaneous,
+        SUM(hour_17_way_time_spontaneous * hour_17_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_17_way_time_spontaneous IS NOT NULL THEN hour_17_waiting_count_spontaneous END), 0)
+            as hour_17_way_time_spontaneous,
+        SUM(hour_18_way_time_spontaneous * hour_18_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_18_way_time_spontaneous IS NOT NULL THEN hour_18_waiting_count_spontaneous END), 0)
+            as hour_18_way_time_spontaneous,
+        SUM(hour_19_way_time_spontaneous * hour_19_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_19_way_time_spontaneous IS NOT NULL THEN hour_19_waiting_count_spontaneous END), 0)
+            as hour_19_way_time_spontaneous,
+        SUM(hour_20_way_time_spontaneous * hour_20_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_20_way_time_spontaneous IS NOT NULL THEN hour_20_waiting_count_spontaneous END), 0)
+            as hour_20_way_time_spontaneous,
+        SUM(hour_21_way_time_spontaneous * hour_21_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_21_way_time_spontaneous IS NOT NULL THEN hour_21_waiting_count_spontaneous END), 0)
+            as hour_21_way_time_spontaneous,
+        SUM(hour_22_way_time_spontaneous * hour_22_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_22_way_time_spontaneous IS NOT NULL THEN hour_22_waiting_count_spontaneous END), 0)
+            as hour_22_way_time_spontaneous,
+        SUM(hour_23_way_time_spontaneous * hour_23_waiting_count_spontaneous)
+            / NULLIF(SUM(CASE WHEN hour_23_way_time_spontaneous IS NOT NULL THEN hour_23_waiting_count_spontaneous END), 0)
+            as hour_23_way_time_spontaneous,
         SUM(hour_00_waiting_count_spontaneous) as hour_00_waiting_count_spontaneous,
         SUM(hour_01_waiting_count_spontaneous) as hour_01_waiting_count_spontaneous,
         SUM(hour_02_waiting_count_spontaneous) as hour_02_waiting_count_spontaneous,
@@ -106,54 +250,150 @@ class ExchangeWaitingscope extends \BO\Zmsbackend\Query\Base
         SUM(hour_21_waiting_count_spontaneous) as hour_21_waiting_count_spontaneous,
         SUM(hour_22_waiting_count_spontaneous) as hour_22_waiting_count_spontaneous,
         SUM(hour_23_waiting_count_spontaneous) as hour_23_waiting_count_spontaneous,
-        AVG(hour_00_waiting_time_appointment) as hour_00_waiting_time_appointment,
-        AVG(hour_01_waiting_time_appointment) as hour_01_waiting_time_appointment,
-        AVG(hour_02_waiting_time_appointment) as hour_02_waiting_time_appointment,
-        AVG(hour_03_waiting_time_appointment) as hour_03_waiting_time_appointment,
-        AVG(hour_04_waiting_time_appointment) as hour_04_waiting_time_appointment,
-        AVG(hour_05_waiting_time_appointment) as hour_05_waiting_time_appointment,
-        AVG(hour_06_waiting_time_appointment) as hour_06_waiting_time_appointment,
-        AVG(hour_07_waiting_time_appointment) as hour_07_waiting_time_appointment,
-        AVG(hour_08_waiting_time_appointment) as hour_08_waiting_time_appointment,
-        AVG(hour_09_waiting_time_appointment) as hour_09_waiting_time_appointment,
-        AVG(hour_10_waiting_time_appointment) as hour_10_waiting_time_appointment,
-        AVG(hour_11_waiting_time_appointment) as hour_11_waiting_time_appointment,
-        AVG(hour_12_waiting_time_appointment) as hour_12_waiting_time_appointment,
-        AVG(hour_13_waiting_time_appointment) as hour_13_waiting_time_appointment,
-        AVG(hour_14_waiting_time_appointment) as hour_14_waiting_time_appointment,
-        AVG(hour_15_waiting_time_appointment) as hour_15_waiting_time_appointment,
-        AVG(hour_16_waiting_time_appointment) as hour_16_waiting_time_appointment,
-        AVG(hour_17_waiting_time_appointment) as hour_17_waiting_time_appointment,
-        AVG(hour_18_waiting_time_appointment) as hour_18_waiting_time_appointment,
-        AVG(hour_19_waiting_time_appointment) as hour_19_waiting_time_appointment,
-        AVG(hour_20_waiting_time_appointment) as hour_20_waiting_time_appointment,
-        AVG(hour_21_waiting_time_appointment) as hour_21_waiting_time_appointment,
-        AVG(hour_22_waiting_time_appointment) as hour_22_waiting_time_appointment,
-        AVG(hour_23_waiting_time_appointment) as hour_23_waiting_time_appointment,
-        AVG(hour_00_estimated_waiting_time_appointment) as hour_00_estimated_waiting_time_appointment,
-        AVG(hour_01_estimated_waiting_time_appointment) as hour_01_estimated_waiting_time_appointment,
-        AVG(hour_02_estimated_waiting_time_appointment) as hour_02_estimated_waiting_time_appointment,
-        AVG(hour_03_estimated_waiting_time_appointment) as hour_03_estimated_waiting_time_appointment,
-        AVG(hour_04_estimated_waiting_time_appointment) as hour_04_estimated_waiting_time_appointment,
-        AVG(hour_05_estimated_waiting_time_appointment) as hour_05_estimated_waiting_time_appointment,
-        AVG(hour_06_estimated_waiting_time_appointment) as hour_06_estimated_waiting_time_appointment,
-        AVG(hour_07_estimated_waiting_time_appointment) as hour_07_estimated_waiting_time_appointment,
-        AVG(hour_08_estimated_waiting_time_appointment) as hour_08_estimated_waiting_time_appointment,
-        AVG(hour_09_estimated_waiting_time_appointment) as hour_09_estimated_waiting_time_appointment,
-        AVG(hour_10_estimated_waiting_time_appointment) as hour_10_estimated_waiting_time_appointment,
-        AVG(hour_11_estimated_waiting_time_appointment) as hour_11_estimated_waiting_time_appointment,
-        AVG(hour_12_estimated_waiting_time_appointment) as hour_12_estimated_waiting_time_appointment,
-        AVG(hour_13_estimated_waiting_time_appointment) as hour_13_estimated_waiting_time_appointment,
-        AVG(hour_14_estimated_waiting_time_appointment) as hour_14_estimated_waiting_time_appointment,
-        AVG(hour_15_estimated_waiting_time_appointment) as hour_15_estimated_waiting_time_appointment,
-        AVG(hour_16_estimated_waiting_time_appointment) as hour_16_estimated_waiting_time_appointment,
-        AVG(hour_17_estimated_waiting_time_appointment) as hour_17_estimated_waiting_time_appointment,
-        AVG(hour_18_estimated_waiting_time_appointment) as hour_18_estimated_waiting_time_appointment,
-        AVG(hour_19_estimated_waiting_time_appointment) as hour_19_estimated_waiting_time_appointment,
-        AVG(hour_20_estimated_waiting_time_appointment) as hour_20_estimated_waiting_time_appointment,
-        AVG(hour_21_estimated_waiting_time_appointment) as hour_21_estimated_waiting_time_appointment,
-        AVG(hour_22_estimated_waiting_time_appointment) as hour_22_estimated_waiting_time_appointment,
-        AVG(hour_23_estimated_waiting_time_appointment) as hour_23_estimated_waiting_time_appointment,
+        SUM(hour_00_waiting_time_appointment * hour_00_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_00_waiting_time_appointment IS NOT NULL THEN hour_00_waiting_count_appointment END), 0)
+            as hour_00_waiting_time_appointment,
+        SUM(hour_01_waiting_time_appointment * hour_01_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_01_waiting_time_appointment IS NOT NULL THEN hour_01_waiting_count_appointment END), 0)
+            as hour_01_waiting_time_appointment,
+        SUM(hour_02_waiting_time_appointment * hour_02_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_02_waiting_time_appointment IS NOT NULL THEN hour_02_waiting_count_appointment END), 0)
+            as hour_02_waiting_time_appointment,
+        SUM(hour_03_waiting_time_appointment * hour_03_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_03_waiting_time_appointment IS NOT NULL THEN hour_03_waiting_count_appointment END), 0)
+            as hour_03_waiting_time_appointment,
+        SUM(hour_04_waiting_time_appointment * hour_04_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_04_waiting_time_appointment IS NOT NULL THEN hour_04_waiting_count_appointment END), 0)
+            as hour_04_waiting_time_appointment,
+        SUM(hour_05_waiting_time_appointment * hour_05_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_05_waiting_time_appointment IS NOT NULL THEN hour_05_waiting_count_appointment END), 0)
+            as hour_05_waiting_time_appointment,
+        SUM(hour_06_waiting_time_appointment * hour_06_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_06_waiting_time_appointment IS NOT NULL THEN hour_06_waiting_count_appointment END), 0)
+            as hour_06_waiting_time_appointment,
+        SUM(hour_07_waiting_time_appointment * hour_07_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_07_waiting_time_appointment IS NOT NULL THEN hour_07_waiting_count_appointment END), 0)
+            as hour_07_waiting_time_appointment,
+        SUM(hour_08_waiting_time_appointment * hour_08_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_08_waiting_time_appointment IS NOT NULL THEN hour_08_waiting_count_appointment END), 0)
+            as hour_08_waiting_time_appointment,
+        SUM(hour_09_waiting_time_appointment * hour_09_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_09_waiting_time_appointment IS NOT NULL THEN hour_09_waiting_count_appointment END), 0)
+            as hour_09_waiting_time_appointment,
+        SUM(hour_10_waiting_time_appointment * hour_10_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_10_waiting_time_appointment IS NOT NULL THEN hour_10_waiting_count_appointment END), 0)
+            as hour_10_waiting_time_appointment,
+        SUM(hour_11_waiting_time_appointment * hour_11_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_11_waiting_time_appointment IS NOT NULL THEN hour_11_waiting_count_appointment END), 0)
+            as hour_11_waiting_time_appointment,
+        SUM(hour_12_waiting_time_appointment * hour_12_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_12_waiting_time_appointment IS NOT NULL THEN hour_12_waiting_count_appointment END), 0)
+            as hour_12_waiting_time_appointment,
+        SUM(hour_13_waiting_time_appointment * hour_13_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_13_waiting_time_appointment IS NOT NULL THEN hour_13_waiting_count_appointment END), 0)
+            as hour_13_waiting_time_appointment,
+        SUM(hour_14_waiting_time_appointment * hour_14_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_14_waiting_time_appointment IS NOT NULL THEN hour_14_waiting_count_appointment END), 0)
+            as hour_14_waiting_time_appointment,
+        SUM(hour_15_waiting_time_appointment * hour_15_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_15_waiting_time_appointment IS NOT NULL THEN hour_15_waiting_count_appointment END), 0)
+            as hour_15_waiting_time_appointment,
+        SUM(hour_16_waiting_time_appointment * hour_16_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_16_waiting_time_appointment IS NOT NULL THEN hour_16_waiting_count_appointment END), 0)
+            as hour_16_waiting_time_appointment,
+        SUM(hour_17_waiting_time_appointment * hour_17_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_17_waiting_time_appointment IS NOT NULL THEN hour_17_waiting_count_appointment END), 0)
+            as hour_17_waiting_time_appointment,
+        SUM(hour_18_waiting_time_appointment * hour_18_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_18_waiting_time_appointment IS NOT NULL THEN hour_18_waiting_count_appointment END), 0)
+            as hour_18_waiting_time_appointment,
+        SUM(hour_19_waiting_time_appointment * hour_19_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_19_waiting_time_appointment IS NOT NULL THEN hour_19_waiting_count_appointment END), 0)
+            as hour_19_waiting_time_appointment,
+        SUM(hour_20_waiting_time_appointment * hour_20_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_20_waiting_time_appointment IS NOT NULL THEN hour_20_waiting_count_appointment END), 0)
+            as hour_20_waiting_time_appointment,
+        SUM(hour_21_waiting_time_appointment * hour_21_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_21_waiting_time_appointment IS NOT NULL THEN hour_21_waiting_count_appointment END), 0)
+            as hour_21_waiting_time_appointment,
+        SUM(hour_22_waiting_time_appointment * hour_22_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_22_waiting_time_appointment IS NOT NULL THEN hour_22_waiting_count_appointment END), 0)
+            as hour_22_waiting_time_appointment,
+        SUM(hour_23_waiting_time_appointment * hour_23_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_23_waiting_time_appointment IS NOT NULL THEN hour_23_waiting_count_appointment END), 0)
+            as hour_23_waiting_time_appointment,
+        SUM(hour_00_estimated_waiting_time_appointment * hour_00_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_00_estimated_waiting_time_appointment IS NOT NULL THEN hour_00_waiting_count_appointment END), 0)
+            as hour_00_estimated_waiting_time_appointment,
+        SUM(hour_01_estimated_waiting_time_appointment * hour_01_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_01_estimated_waiting_time_appointment IS NOT NULL THEN hour_01_waiting_count_appointment END), 0)
+            as hour_01_estimated_waiting_time_appointment,
+        SUM(hour_02_estimated_waiting_time_appointment * hour_02_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_02_estimated_waiting_time_appointment IS NOT NULL THEN hour_02_waiting_count_appointment END), 0)
+            as hour_02_estimated_waiting_time_appointment,
+        SUM(hour_03_estimated_waiting_time_appointment * hour_03_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_03_estimated_waiting_time_appointment IS NOT NULL THEN hour_03_waiting_count_appointment END), 0)
+            as hour_03_estimated_waiting_time_appointment,
+        SUM(hour_04_estimated_waiting_time_appointment * hour_04_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_04_estimated_waiting_time_appointment IS NOT NULL THEN hour_04_waiting_count_appointment END), 0)
+            as hour_04_estimated_waiting_time_appointment,
+        SUM(hour_05_estimated_waiting_time_appointment * hour_05_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_05_estimated_waiting_time_appointment IS NOT NULL THEN hour_05_waiting_count_appointment END), 0)
+            as hour_05_estimated_waiting_time_appointment,
+        SUM(hour_06_estimated_waiting_time_appointment * hour_06_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_06_estimated_waiting_time_appointment IS NOT NULL THEN hour_06_waiting_count_appointment END), 0)
+            as hour_06_estimated_waiting_time_appointment,
+        SUM(hour_07_estimated_waiting_time_appointment * hour_07_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_07_estimated_waiting_time_appointment IS NOT NULL THEN hour_07_waiting_count_appointment END), 0)
+            as hour_07_estimated_waiting_time_appointment,
+        SUM(hour_08_estimated_waiting_time_appointment * hour_08_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_08_estimated_waiting_time_appointment IS NOT NULL THEN hour_08_waiting_count_appointment END), 0)
+            as hour_08_estimated_waiting_time_appointment,
+        SUM(hour_09_estimated_waiting_time_appointment * hour_09_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_09_estimated_waiting_time_appointment IS NOT NULL THEN hour_09_waiting_count_appointment END), 0)
+            as hour_09_estimated_waiting_time_appointment,
+        SUM(hour_10_estimated_waiting_time_appointment * hour_10_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_10_estimated_waiting_time_appointment IS NOT NULL THEN hour_10_waiting_count_appointment END), 0)
+            as hour_10_estimated_waiting_time_appointment,
+        SUM(hour_11_estimated_waiting_time_appointment * hour_11_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_11_estimated_waiting_time_appointment IS NOT NULL THEN hour_11_waiting_count_appointment END), 0)
+            as hour_11_estimated_waiting_time_appointment,
+        SUM(hour_12_estimated_waiting_time_appointment * hour_12_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_12_estimated_waiting_time_appointment IS NOT NULL THEN hour_12_waiting_count_appointment END), 0)
+            as hour_12_estimated_waiting_time_appointment,
+        SUM(hour_13_estimated_waiting_time_appointment * hour_13_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_13_estimated_waiting_time_appointment IS NOT NULL THEN hour_13_waiting_count_appointment END), 0)
+            as hour_13_estimated_waiting_time_appointment,
+        SUM(hour_14_estimated_waiting_time_appointment * hour_14_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_14_estimated_waiting_time_appointment IS NOT NULL THEN hour_14_waiting_count_appointment END), 0)
+            as hour_14_estimated_waiting_time_appointment,
+        SUM(hour_15_estimated_waiting_time_appointment * hour_15_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_15_estimated_waiting_time_appointment IS NOT NULL THEN hour_15_waiting_count_appointment END), 0)
+            as hour_15_estimated_waiting_time_appointment,
+        SUM(hour_16_estimated_waiting_time_appointment * hour_16_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_16_estimated_waiting_time_appointment IS NOT NULL THEN hour_16_waiting_count_appointment END), 0)
+            as hour_16_estimated_waiting_time_appointment,
+        SUM(hour_17_estimated_waiting_time_appointment * hour_17_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_17_estimated_waiting_time_appointment IS NOT NULL THEN hour_17_waiting_count_appointment END), 0)
+            as hour_17_estimated_waiting_time_appointment,
+        SUM(hour_18_estimated_waiting_time_appointment * hour_18_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_18_estimated_waiting_time_appointment IS NOT NULL THEN hour_18_waiting_count_appointment END), 0)
+            as hour_18_estimated_waiting_time_appointment,
+        SUM(hour_19_estimated_waiting_time_appointment * hour_19_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_19_estimated_waiting_time_appointment IS NOT NULL THEN hour_19_waiting_count_appointment END), 0)
+            as hour_19_estimated_waiting_time_appointment,
+        SUM(hour_20_estimated_waiting_time_appointment * hour_20_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_20_estimated_waiting_time_appointment IS NOT NULL THEN hour_20_waiting_count_appointment END), 0)
+            as hour_20_estimated_waiting_time_appointment,
+        SUM(hour_21_estimated_waiting_time_appointment * hour_21_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_21_estimated_waiting_time_appointment IS NOT NULL THEN hour_21_waiting_count_appointment END), 0)
+            as hour_21_estimated_waiting_time_appointment,
+        SUM(hour_22_estimated_waiting_time_appointment * hour_22_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_22_estimated_waiting_time_appointment IS NOT NULL THEN hour_22_waiting_count_appointment END), 0)
+            as hour_22_estimated_waiting_time_appointment,
+        SUM(hour_23_estimated_waiting_time_appointment * hour_23_waiting_count_appointment)
+            / NULLIF(SUM(CASE WHEN hour_23_estimated_waiting_time_appointment IS NOT NULL THEN hour_23_waiting_count_appointment END), 0)
+            as hour_23_estimated_waiting_time_appointment,
         SUM(hour_00_way_time_appointment * COALESCE(hour_00_way_count_appointment, hour_00_waiting_count_appointment))
             / NULLIF(SUM(COALESCE(hour_00_way_count_appointment, hour_00_waiting_count_appointment)), 0)
             as hour_00_way_time_appointment,
