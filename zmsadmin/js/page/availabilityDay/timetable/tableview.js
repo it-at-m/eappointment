@@ -25,6 +25,7 @@ const TableView = (props) => {
     const TableBody = <TableBodyLayout
         availabilityList={sortedAvailabilityList}
         data={data}
+        scope={props.scope}
         onDelete={onDelete}
         onSelect={onSelect}
         onAbort={onAbort}
@@ -51,6 +52,7 @@ TableView.defaultProps = {
 TableView.propTypes = {
     timestamp: PropTypes.number,
     links: PropTypes.object,
+    scope: PropTypes.object,
     data: PropTypes.object,
     availabilityList: PropTypes.array,
     onNewAvailability: PropTypes.func,

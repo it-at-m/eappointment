@@ -4,7 +4,7 @@ import * as Inputs from '../../../lib/inputs'
 import AvailabilityDatePicker from './datepicker'
 const { Label, FormGroup, Controls, Description } = Inputs
 import { range } from '../../../lib/utils'
-import { weekDayList, availabilitySeries, availabilityTypes, getDataValuesFromForm } from '../helpers'
+import { weekDayList, availabilitySeries, availabilityTypes, getDataValuesFromForm, openingHourTimeInterval } from '../helpers'
 import ErrorBar from '../errorBar'
 
 // eslint-disable-next-line complexity
@@ -16,7 +16,8 @@ const FormContent = (props) => {
         conflictList,
         onChange,
         today,
-        setErrorRef
+        setErrorRef,
+        scope
     } = props;
 
     const currentAvailabilityId = data.id || data.tempId;
@@ -168,8 +169,8 @@ const FormContent = (props) => {
                         <legend className="label">Terminabstand</legend>
                         <FormGroup inline={true}>
                             <Controls>
-                                <Inputs.Text name="slotTimeInMinutes"
-                                    value={data.slotTimeInMinutes}
+                                <Inputs.Text name="appointmentIntervalInMinutes"
+                                    value={openingHourTimeInterval(scope, data.slotTimeInMinutes)}
                                     width="2"
                                     attributes={{ disabled: 'disabled', maxLength: 3, "id": "AvDaySlottime" }}
                                     {...{ onChange }} />
