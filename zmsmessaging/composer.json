@@ -37,7 +37,7 @@
         }
     },
     "require-dev": {
-        "vimeo/psalm": "7.35.0",
+        "vimeo/psalm": "7.36.0",
         "phpunit/phpunit": "^13",
         "phpspec/prophecy-phpunit": "^2.4",
         "phpmd/phpmd": "^2.3",
