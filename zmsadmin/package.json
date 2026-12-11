@@ -7,7 +7,7 @@
   "author": "BerlinOnline GmbH & Co. KG",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests/js/workload.test.mjs",
     "lint": "eslint js/",
     "fix": "eslint --fix js/",
     "css": "parcel build scss/admin.scss --log-level verbose --detailed-report --target css",
@@ -54,8 +54,7 @@
   "dependencies": {
     "bo-zms-layout-js": "file:../zmslayout/js",
     "bo-zms-layout-scss": "file:../zmslayout/scss",
-    "chart.js": "^4.6.2",
-    "react-chartjs-2": "^5.3.1"
+    "chart.js": "^4.6.2"
   },
   "// overrides.dompurify": "monaco-editor depends on dompurify@3.4.8; override to ^3.4.15 (patched) until Monaco ships a newer dompurify.",
   "// overrides.brace-expansion": "Force 5.0.8 for CVE-2026-14257 (DoS via unbounded expansion length); no 1.x/2.x backport.",
