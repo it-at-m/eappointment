@@ -41,6 +41,23 @@
       "postUpdateOptions": ["composerWithAll"]
     },
     {
+      "description": "Babel packages skip releases independently. A monorepo group asks npm for one version that some packages never published.",
+      "matchPackageNames": ["@babel/**"],
+      "groupName": null
+    },
+    {
+      "description": "eslint and @eslint/* do not share version numbers. A monorepo group asks npm for one version that some packages never published.",
+      "matchPackageNames": ["eslint", "@eslint/**"],
+      "groupName": null
+    },
+    {
+      "description": "Maven Central rate-limits the shared Renovate runners. The Google mirror serves the same artifacts.",
+      "matchDatasources": ["maven"],
+      "registryUrls": [
+        "https://maven-central.storage-download.googleapis.com/maven2"
+      ]
+    },
+    {
       "description": "Stay on the PHP 8.4 base image tags. Refresh the digest only.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["php"],
@@ -67,6 +84,12 @@
       "matchPackageNames": ["composer"],
       "matchFileNames": ["zmsbase/**"],
       "allowedVersions": "/^2$/"
+    },
+    {
+      "description": "Module images and CI stay on zmsbase 8.4 until PHP 8.6 is wired through. Refresh the digest only.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/it-at-m/eappointment/zmsbase"],
+      "allowedVersions": "/^8\\.4-/"
     }
   ]
 }
