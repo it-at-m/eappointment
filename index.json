@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-13T14:55:19.161Z",
+  "publishedAt": "2026-12-13T19:28:09.344Z",
   "branches": [
     {
       "name": "next",
@@ -318,6 +318,12 @@
       "slug": "fix-gh-4195-admin-workload-chart",
       "runId": "48716370718",
       "runStartedAt": "2026-12-11T04:51:44Z"
+    },
+    {
+      "name": "fix-gh-610-renovate-updates",
+      "slug": "fix-gh-610-renovate-updates",
+      "runId": "49149023750",
+      "runStartedAt": "2026-12-13T18:47:19Z"
     },
     {
       "name": "fix-possibly-null-property-fetch",
