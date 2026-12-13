@@ -48,6 +48,9 @@
     },
     "require-dev": {
         "vimeo/psalm": "7.38.0",
+        "symfony/config": "^8.0",
+        "symfony/console": "^8.0",
+        "symfony/dependency-injection": "^8.0",
         "aronduby/dump": "*",
         "phpmd/phpmd": "@stable",
         "squizlabs/php_codesniffer": "*",
