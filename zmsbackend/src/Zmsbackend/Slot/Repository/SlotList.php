@@ -61,7 +61,10 @@ class SlotList extends \BO\Zmsbackend\Query\Base
 
             -- availability overwrites scope settings if greater zero
             IF(o.open_from_days, o.open_from_days, s.Termine_ab) AS availability__bookable__startInDays,
-            IF(o.open_until_days, o.open_until_days, s.Termine_bis) AS availability__bookable__endInDays
+            LEAST(
+                IF(o.open_until_days, o.open_until_days, s.Termine_bis),
+                o.booking_horizon_days
+            ) AS availability__bookable__endInDays
         FROM
             standort s
             LEFT JOIN oeffnungszeit o ON o.scope_id = s.StandortID

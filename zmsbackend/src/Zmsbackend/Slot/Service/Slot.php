@@ -23,7 +23,10 @@ class Slot extends \BO\Zmsbackend\Base
      */
     const int MAX_SLOTS = 96;
 
-    const int MAX_DAYS_OF_SLOT_CALCULATION = 180;
+    /**
+     * Exclusive safety boundary: the maximum supported horizon is 365 days.
+     */
+    const int MAX_DAYS_OF_SLOT_CALCULATION = 366;
 
     /**
      * @return \BO\Zmsentities\Collection\SlotList
@@ -508,7 +511,8 @@ class Slot extends \BO\Zmsbackend\Base
         ?\DateTimeInterface $slotLastChange = null
     ) {
         $now = \BO\Zmsentities\Helper\DateTime::create($now);
-        $calculateSlotsUntilDate = \BO\Zmsentities\Helper\DateTime::create($now)->modify('+' . self::MAX_DAYS_OF_SLOT_CALCULATION . ' days');
+        $calculateSlotsUntilDate = \BO\Zmsentities\Helper\DateTime::create($now)
+            ->modify('+' . self::MAX_DAYS_OF_SLOT_CALCULATION . ' days');
         if (!$slotLastChange) {
             $slotLastChange = $this->readLastChangedTimeByAvailability($availability);
         }

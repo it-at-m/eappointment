@@ -23,6 +23,11 @@ class SlotTest extends \BO\Zmsbackend\Tests\Service\Base
         $this->assertTrue($changed instanceof \DateTimeInterface);
     }
 
+    public function testSlotCalculationSafetyBoundaryIncludes365DayHorizon(): void
+    {
+        $this->assertSame(366, Slot::MAX_DAYS_OF_SLOT_CALCULATION);
+    }
+
     public function testNoChange()
     {
         $availability = $this->readTestAvailability();

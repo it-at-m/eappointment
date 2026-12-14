@@ -43,7 +43,16 @@ class AvailabilityListUpdate extends \BO\Zmsbackend\Api\BaseController
         self::validateScopeConsistency($input['availabilityList']);
         $newAvailabilities = $this->createAvailabilityList($input['availabilityList']);
         $selectedDate = $this->createSelectedDateTime($input['selectedDate']);
-        $scope = new \BO\Zmsentities\Scope($input['availabilityList'][0]['scope']);
+        $scopeId = (int) $input['availabilityList'][0]['scope']['id'];
+        $scope = (new \BO\Zmsbackend\Scope\Service\Scope())->readEntity($scopeId, 1, true);
+        if (!$scope) {
+            throw new \BO\Zmsbackend\Scope\Exception\ScopeNotFound();
+        }
+        foreach ($newAvailabilities as $availability) {
+            // Scope preferences from a client payload are not authoritative.
+            $availability->scope = clone $scope;
+            $availability->bookingHorizonDays = $scope->getBookingHorizonDays();
+        }
         $existingAvailabilities = $this->createMergedAvailabilityList($scope);
 
         $validationErrors = $this->validateAvailabilityList($newAvailabilities, $existingAvailabilities, $selectedDate);
@@ -178,6 +187,22 @@ class AvailabilityListUpdate extends \BO\Zmsbackend\Api\BaseController
         AvailabilityList $existingAvailabilities,
         \DateTimeImmutable $selectedDate
     ): array {
+        $scope = $availability->scope;
+        $startInDays = $availability->bookable['startInDays']
+            ?? $scope->getPreference('appointment', 'startInDaysDefault', false, 1);
+        $endInDays = $availability->bookable['endInDays']
+            ?? $scope->getPreference('appointment', 'endInDaysDefault', false, 60);
+        $start = filter_var($startInDays, FILTER_VALIDATE_INT);
+        $end = filter_var($endInDays, FILTER_VALIDATE_INT);
+        if ($start === false || $end === false) {
+            return [[
+                'type' => 'bookableDayRangeInteger',
+                'message' => 'Die Werte bei „Buchbar“ müssen ganze Zahlen sein.'
+            ]];
+        }
+        if (null === $availability->bookable['endInDays']) {
+            $end = min($end, $scope->getBookingHorizonDays());
+        }
         $startDate = (new \DateTimeImmutable())->setTimestamp($availability->startDate);
         $endDate = (new \DateTimeImmutable())->setTimestamp($availability->endDate);
         $startDateTime = new \DateTimeImmutable(
@@ -192,9 +217,10 @@ class AvailabilityListUpdate extends \BO\Zmsbackend\Api\BaseController
             $endDateTime,
             $selectedDate,
             $availability->kind ?? 'default',
-            $availability->bookable['startInDays'],
-            $availability->bookable['endInDays'],
-            $availability->weekday
+            $start,
+            $end,
+            $availability->weekday,
+            $scope->getBookingHorizonDays()
         );
     }
 

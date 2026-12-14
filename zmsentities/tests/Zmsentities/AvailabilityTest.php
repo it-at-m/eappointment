@@ -420,6 +420,105 @@ class AvailabilityTest extends EntityCommonTests
         );
     }
 
+    public function testBookableEndUsesAvailabilityEndWithinScopeHorizon(): void
+    {
+        $now = new \DateTimeImmutable(self::DEFAULT_TIME);
+        $entity = new Availability([
+            'endDate' => $now->modify('+400 days')->getTimestamp(),
+            'endTime' => '17:00:00',
+            'bookable' => ['startInDays' => 0, 'endInDays' => 200],
+            'scope' => [
+                'preferences' => [
+                    'appointment' => [
+                        'endInDaysDefault' => 300,
+                        'bookingHorizonDays' => 365,
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertSame(
+            $now->modify('+200 days')->format('Y-m-d'),
+            $entity->getBookableEnd($now)->format('Y-m-d')
+        );
+    }
+
+    public function testBookableEndIsCappedByCurrentScopeHorizon(): void
+    {
+        $now = new \DateTimeImmutable(self::DEFAULT_TIME);
+        $entity = new Availability([
+            'endDate' => $now->modify('+400 days')->getTimestamp(),
+            'endTime' => '17:00:00',
+            'bookable' => ['startInDays' => 0, 'endInDays' => 200],
+            'scope' => [
+                'preferences' => [
+                    'appointment' => [
+                        'endInDaysDefault' => 300,
+                        'bookingHorizonDays' => 180,
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertSame(
+            $now->modify('+180 days')->format('Y-m-d'),
+            $entity->getBookableEnd($now)->format('Y-m-d')
+        );
+    }
+
+    public function testBookableEndSupportsFull365DayHorizon(): void
+    {
+        $now = new \DateTimeImmutable(self::DEFAULT_TIME);
+        $entity = new Availability([
+            'endDate' => $now->modify('+400 days')->getTimestamp(),
+            'endTime' => '17:00:00',
+            'bookable' => ['startInDays' => 0, 'endInDays' => 365],
+            'scope' => [
+                'preferences' => [
+                    'appointment' => [
+                        'endInDaysDefault' => 365,
+                        'bookingHorizonDays' => 365,
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertSame(
+            $now->modify('+365 days')->format('Y-m-d'),
+            $entity->getBookableEnd($now)->format('Y-m-d')
+        );
+    }
+
+    public function testExistingAvailabilityKeepsStoredHorizonAfterScopeUpdate(): void
+    {
+        $now = new \DateTimeImmutable(self::DEFAULT_TIME);
+        $entity = new Availability([
+            'endDate' => $now->modify('+400 days')->getTimestamp(),
+            'endTime' => '17:00:00',
+            'bookable' => ['startInDays' => 0, 'endInDays' => 365],
+            'bookingHorizonDays' => 180,
+            'scope' => [
+                'preferences' => [
+                    'appointment' => [
+                        'bookingHorizonDays' => 180,
+                        'endInDaysDefault' => 365,
+                    ],
+                ],
+            ],
+        ]);
+        $beforeUpdate = $entity->getBookableEnd($now)->format('Y-m-d');
+
+        $updatedScope = $entity['scope'];
+        $updatedScope['preferences']['appointment']['bookingHorizonDays'] = 365;
+        $entity['scope'] = $updatedScope;
+        $afterUpdate = $entity->getBookableEnd($now)->format('Y-m-d');
+
+        $this->assertSame(
+            [$now->modify('+180 days')->format('Y-m-d'), $now->modify('+180 days')->format('Y-m-d')],
+            [$beforeUpdate, $afterUpdate]
+        );
+    }
+
     public function testIsBookableMidnight()
     {
         $time = new \DateTimeImmutable(self::DEFAULT_TIME);

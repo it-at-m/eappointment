@@ -17,6 +17,8 @@ class ScopeAvailabilityDayTest extends Base
     public function testRendering()
     {
         $startDate = new \DateTimeImmutable('2016-04-01');
+        $scopeResponse = json_decode($this->readFixture("GET_scope_141.json"), true);
+        $scopeResponse['data']['preferences']['appointment']['bookingHorizonDays'] = "200";
 
         $this->setApiCalls(
             [
@@ -34,7 +36,7 @@ class ScopeAvailabilityDayTest extends Base
                     'parameters' => [
                         'resolveReferences' => 3
                     ],
-                    'response' => $this->readFixture("GET_scope_141.json")
+                    'response' => json_encode($scopeResponse)
                 ],
                 [
                     'function' => 'readGetResult',
@@ -61,8 +63,10 @@ class ScopeAvailabilityDayTest extends Base
             ]
         );
         $response = $this->render($this->arguments, $this->parameters, []);
-        $this->assertStringContainsString('Öffnungszeiten für den Standort Bürgeramt Heerstraße', (string)$response->getBody());
-        $this->assertStringContainsString('data-busyslots="{&quot;68997&quot;:210}"', (string)$response->getBody());
+        $body = (string) $response->getBody();
+        $this->assertStringContainsString('Öffnungszeiten für den Standort Bürgeramt Heerstraße', $body);
+        $this->assertStringContainsString('bookingHorizonDays&quot;:&quot;200', $body);
+        $this->assertStringContainsString('data-busyslots="{&quot;68997&quot;:210}"', $body);
         $this->assertEquals(200, $response->getStatusCode());
     }
 

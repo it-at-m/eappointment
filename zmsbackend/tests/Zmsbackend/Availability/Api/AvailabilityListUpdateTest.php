@@ -385,6 +385,45 @@ class AvailabilityListUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->assertEquals('Bitte geben Sie im Feld \'von\' eine kleinere Zahl ein als im Feld \'bis\', wenn Sie bei \'Buchbar\' sind.', $messageData['errors'][0]['message']);
     }
 
+    public function testBookableDayRangeAboveScopeHorizonIsRejected(): void
+    {
+        $this->setWorkstation()->getUseraccount()->setPermissions('availability');
+        $response = $this->render([], [
+            '__body' => '{
+                "availabilityList": [
+                    {
+                        "description": "Test range above the scope booking horizon",
+                        "scope": {"id": 141},
+                        "weekday": {
+                            "monday": 1,
+                            "tuesday": 0,
+                            "wednesday": 0,
+                            "thursday": 0,
+                            "friday": 0,
+                            "saturday": 0,
+                            "sunday": 0
+                        },
+                        "startDate": ' . strtotime("+1 day") . ',
+                        "endDate": ' . strtotime("+30 days") . ',
+                        "startTime": "09:00:00",
+                        "endTime": "17:00:00",
+                        "slotTimeInMinutes": 60,
+                        "bookable": {"startInDays": 1, "endInDays": 181},
+                        "workstationCount": {"public": 1, "intern": 1}
+                    }
+                ],
+                "selectedDate": "' . date("Y-m-d", strtotime("+1 day")) . '"
+            }'
+        ], []);
+
+        $responseData = json_decode((string) $response->getBody(), true);
+        $messageData = json_decode($responseData['meta']['message'], true);
+        $this->assertSame(
+            [400, 'bookableDayRangeMax'],
+            [$response->getStatusCode(), $messageData['errors'][0]['type']]
+        );
+    }
+
     public function testTypeValidation()
     {
         $this->setWorkstation() ->getUseraccount() ->setPermissions('availability');

@@ -131,6 +131,7 @@
                         "infoForAppointment": "",
                         "infoForAllAppointments": "",
                         "endInDaysDefault": "60",
+                        "bookingHorizonDays": "180",
                         "multipleSlotsEnabled": true,
                         "reservationDuration": "5",
                         "startInDaysDefault": "2"
@@ -247,7 +248,7 @@
                     "properties": {
                         "appointment": {
                             "type": "object",
-                            "additionalProperties": false,
+                            "additionalProperties": true,
                             "properties": {
                                 "deallocationDuration": {
                                     "oneOf": [
@@ -360,6 +361,21 @@
                                     ],
                                     "description": "maximum number of days in the future to offer appointments",
                                     "default": 60
+                                },
+                                "bookingHorizonDays": {
+                                    "oneOf": [
+                                        {
+                                            "type": "integer"
+                                        },
+                                        {
+                                            "type": "string",
+                                            "pattern": "^[0-9]+$"
+                                        }
+                                    ],
+                                    "minimum": 1,
+                                    "maximum": 365,
+                                    "description": "Maximum booking horizon for this location in days",
+                                    "default": 180
                                 }
                             }
                         },
@@ -698,6 +714,14 @@
                     }
                 }
             }
+        },
+        "bookingHorizonDays": {
+            "oneOf": [
+                { "type": "null" },
+                { "type": "integer", "minimum": 1, "maximum": 365 },
+                { "type": "string", "pattern": "^[1-9][0-9]{0,2}$" }
+            ],
+            "description": "Current booking horizon configured for the availability's scope"
         },
         "slotTimeInMinutes": {
             "type": "number",
