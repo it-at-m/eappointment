@@ -29,7 +29,7 @@ class ProcessDeleteQuickTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->assertStringContainsString('blocked', (string)$response->getBody());
         $this->assertTrue(200 == $response->getStatusCode());
 
-        $remainingSlotMappings = $slotQuery->fetchValue(
+        $remainingSlotMappings = (new \BO\Zmsbackend\Slot\Service\Slot())->fetchValue(
             'SELECT COUNT(*) FROM slot_process WHERE processID = :processId',
             ['processId' => 10029]
         );
