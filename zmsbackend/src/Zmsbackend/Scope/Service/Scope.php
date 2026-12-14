@@ -544,6 +544,7 @@ class Scope extends \BO\Zmsbackend\Base
         $this->writeItem($query);
         $lastInsertId = $this->getWriter()
             ->lastInsertId();
+        $entity->id = $lastInsertId;
         $this->replacePreferences($entity);
 
         $this->removeCacheByContext($entity, $parentId);
@@ -551,8 +552,11 @@ class Scope extends \BO\Zmsbackend\Base
         return $this->readEntity($lastInsertId);
     }
 
-    public function updateEntity(string|int $scopeId, \BO\Zmsentities\Scope $entity, int $resolveReferences = 0): Entity|null
-    {
+    public function updateEntity(
+        string|int $scopeId,
+        \BO\Zmsentities\Scope $entity,
+        int $resolveReferences = 0
+    ): Entity|null {
         self::$cache = [];
 
         $departmentId = $this->readDepartmentIdByScopeId($scopeId);

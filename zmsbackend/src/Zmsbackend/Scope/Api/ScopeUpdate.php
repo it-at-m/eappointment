@@ -32,17 +32,40 @@ class ScopeUpdate extends \BO\Zmsbackend\Api\BaseController
         $scope->addData($input);
         $scope->id = $existingScope->id;
         $scope->testValid('de_DE', 1);
-        $user = new \BO\Zmsbackend\Helper\User($request, 2);
 
+        $user = new \BO\Zmsbackend\Helper\User($request, 2);
         $user->checkAnyPermission(
             'restrictedscope',
             'scope'
         );
-
         $user->checkPermissions(
             new \BO\Zmsentities\Useraccount\EntityAccess($existingScope)
         );
 
+        $useraccount = \BO\Zmsbackend\Helper\User::readWorkstation()->getUseraccount();
+        $isTechnicalAdmin = $useraccount->isSuperUser() || $useraccount->hasRole('system_admin');
+        $incomingAppointmentPreferences = $input['preferences']['appointment'] ?? [];
+        $horizonWasSubmitted = array_key_exists('bookingHorizonDays', $incomingAppointmentPreferences);
+        $requestedHorizon = $incomingAppointmentPreferences['bookingHorizonDays'] ?? null;
+        $horizonChanged = $horizonWasSubmitted
+            && filter_var($requestedHorizon, FILTER_VALIDATE_INT) !== $existingScope->getBookingHorizonDays();
+        if ($horizonWasSubmitted && $horizonChanged && !$isTechnicalAdmin) {
+            throw new \BO\Zmsentities\Exception\UserAccountMissingRights(
+                'Only technical administrators may change the booking horizon'
+            );
+        }
+
+        if ($horizonChanged) {
+            $scope->assertValidBookingHorizon();
+        }
+        $bookableDefaultsChanged =
+            (string) $existingScope->getPreference('appointment', 'startInDaysDefault', false, 1)
+                !== (string) $scope->getPreference('appointment', 'startInDaysDefault', false, 1)
+            || (string) $existingScope->getPreference('appointment', 'endInDaysDefault', false, 60)
+                !== (string) $scope->getPreference('appointment', 'endInDaysDefault', false, 60);
+        if ($horizonChanged || $bookableDefaultsChanged) {
+            $scope->assertValidBookableDefault();
+        }
         if (! \BO\Zmsbackend\Helper\User::readWorkstation()->getUseraccount()->hasPermissions(['scope'])) {
             $scope = $scope->withProviderSourceFrom($existingScope);
         }

@@ -76,7 +76,16 @@ class ScopeTest extends Base
             ]
         );
         $response = $this->render($this->arguments, $this->parameters, []);
-        $this->assertStringContainsString('Bürgeramt Heerstraße', (string)$response->getBody());
+        $body = (string) $response->getBody();
+        $this->assertStringContainsString('Bürgeramt Heerstraße', $body);
+        $this->assertSame(
+            1,
+            preg_match(
+                '/<input\b(?=[^>]*name="preferences\[appointment\]\[bookingHorizonDays\]")'
+                . '(?![^>]*readonly="readonly")[^>]*>/',
+                $body
+            )
+        );
         $this->assertEquals(200, $response->getStatusCode());
     }
 

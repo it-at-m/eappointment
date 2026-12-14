@@ -22,6 +22,7 @@
                 "infoForAppointment": "",
                 "infoForAllAppointments": "",
                 "endInDaysDefault": "60",
+                "bookingHorizonDays": "180",
                 "multipleSlotsEnabled": true,
                 "rebookingDisabled": false,
                 "reservationDuration": "5",
@@ -165,6 +166,21 @@
                     "type": "object",
                     "additionalProperties": true,
                     "properties": {
+                        "bookingHorizonDays": {
+                            "oneOf": [
+                                {
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "string",
+                                    "pattern": "^[0-9]+$"
+                                }
+                            ],
+                            "minimum": 1,
+                            "maximum": 365,
+                            "description": "Maximum booking horizon for this location in days",
+                            "default": 180
+                        },
                         "deallocationDuration": {
                             "oneOf": [
                                 {

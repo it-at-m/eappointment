@@ -183,6 +183,14 @@ class Scope extends Base implements MappingInterface
             'preferences__appointment__infoForAppointment' => 'scope.info_for_appointment',
             'preferences__appointment__infoForAllAppointments' => 'scope.info_for_all_appointments',
             'preferences__appointment__endInDaysDefault' => 'scope.Termine_bis',
+            'preferences__appointment__bookingHorizonDays' => self::expression(
+                '(SELECT CAST(`scope_booking_horizon`.`value` AS UNSIGNED)'
+                . ' FROM `preferences` AS `scope_booking_horizon`'
+                . ' WHERE `scope_booking_horizon`.`entity` = "scope"'
+                . ' AND `scope_booking_horizon`.`id` = `scope`.`StandortID`'
+                . ' AND `scope_booking_horizon`.`groupName` = "appointment"'
+                . ' AND `scope_booking_horizon`.`name` = "bookingHorizonDays" LIMIT 1)'
+            ),
             'preferences__appointment__multipleSlotsEnabled' => 'scope.mehrfachtermine',
             'preferences__appointment__rebookingDisabled' => 'scope.rebooking_disabled',
             'preferences__appointment__reservationDuration' => 'scope.reservierungsdauer',
@@ -401,7 +409,6 @@ class Scope extends Base implements MappingInterface
         $data['wartenrdatum'] = ($lastGivenTimestamp) ? date('Y-m-d', $lastGivenTimestamp) : null;
         $data['wartenrsperre'] = $entity->getStatus('ticketprinter', 'deactivated');
         $data['source'] = $entity->getProvider()->source;
-
         $data = array_filter($data, function ($value) {
             return ($value !== null && $value !== false);
         });
@@ -460,6 +467,11 @@ class Scope extends Base implements MappingInterface
 
     private function setDefaultValues(array $data)
     {
+        $bookingHorizonKey = $this->getPrefixed('preferences__appointment__bookingHorizonDays');
+        if (!isset($data[$bookingHorizonKey]) || $data[$bookingHorizonKey] === null) {
+            $data[$bookingHorizonKey] = \BO\Zmsentities\Scope::DEFAULT_BOOKING_HORIZON_DAYS;
+        }
+
         if ($this->shouldLoadEntity('scopemail')) {
             $this->setIfEmpty($data, 'preferences__client__emailFrom', [
                 'preferences__client__emailRequired' => 0

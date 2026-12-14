@@ -48,6 +48,7 @@
                         "infoForAppointment": "",
                         "infoForAllAppointments": "",
                         "endInDaysDefault": "60",
+                        "bookingHorizonDays": "180",
                         "multipleSlotsEnabled": "1",
                         "reservationDuration": "5",
                         "startInDaysDefault": "0"

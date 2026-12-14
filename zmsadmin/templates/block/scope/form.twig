@@ -144,6 +144,16 @@
 			<fieldset>
 				<legend>Grundkonfiguration der Terminvergabe</legend>
 				<div class="panel--heavy">
+                    {% set bookingHorizonDays = scope.preferences.appointment.bookingHorizonDays|default(180, true) %}
+                    {% set isTechnicalAdmin = workstation.useraccount.permissions.superuser|default(false)
+                        or 'system_admin' in workstation.useraccount.roles|default([]) %}
+                    {% set currentStartInDays = scope.preferences.appointment.startInDaysDefault|default(2) %}
+                    {% set maxStartInDays = min(99, bookingHorizonDays) %}
+                    {% if currentStartInDays > maxStartInDays %}
+                        {% set maxStartInDays = currentStartInDays %}
+                    {% endif %}
+                    {% set currentEndInDays = scope.preferences.appointment.endInDaysDefault|default(60) %}
+                    {% set maxEndInDays = max(bookingHorizonDays, currentEndInDays) %}
 					{{ formgroup(
                         {
                             "legend": "Mehrfachtermine:",
@@ -162,14 +172,14 @@
                     ) }}
 
 					{{ formgroup(
-                        {"label": "Terminvergabe ab:", "description": "Tage im Voraus"},
+                        {"label": "Buchbar von:", "description": "Standardwert für neu angelegte Öffnungszeiten; kann dort individuell überschrieben werden. Die tatsächliche Buchbarkeit richtet sich zusätzlich nach dem Buchungshorizont."},
                         [{
                             "type":"input",
                             "parameter": {
                                 "name": "preferences[appointment][startInDaysDefault]",
-                                "value": scope.preferences.appointment.startInDaysDefault|default(2),
+                                "value": currentStartInDays,
                                 "maxlength": 2,
-                                "max": 99,
+                                "max": maxStartInDays,
                                 "width": 1,
                                 "integer": true
                             }
@@ -177,16 +187,36 @@
                     ) }}
 
 					{{ formgroup(
-                        {"label": "Terminvergabe bis:", "description": "Tage im Voraus"},
+                        {"label": "Buchbar bis:", "description": "Standardwert für neu angelegte Öffnungszeiten; kann dort individuell überschrieben werden. Die tatsächliche Buchbarkeit richtet sich zusätzlich nach dem Buchungshorizont."},
                         [{
                             "type":"input",
                             "parameter": {
                                 "name": "preferences[appointment][endInDaysDefault]",
-                                "value": scope.preferences.appointment.endInDaysDefault|default(60),
+                                "value": currentEndInDays,
                                 "maxlength": 3,
-                                "max": 999,
+                                "max": maxEndInDays,
                                 "width": 1,
                                 "integer": true
+                            }
+                        }]
+                    ) }}
+
+                    {{ formgroup(
+                        {
+                            "label": "Buchungshorizont (Tage):",
+                            "description": "Begrenzt die Slotberechnung standortweit. Bereits angelegte Öffnungszeiten müssen erneut gespeichert werden, damit ein erhöhter/reduzierter Buchungshorizont für sie gilt. Standardwert: 180 Tage; technische Admins können bis auf 365 Tage erhöhen."
+                        },
+                        [{
+                            "type":"input",
+                            "parameter": {
+                                "name": "preferences[appointment][bookingHorizonDays]",
+                                "value": bookingHorizonDays,
+                                "maxlength": 3,
+                                "min": 1,
+                                "max": 365,
+                                "width": 1,
+                                "integer": true,
+                                "readonly": not isTechnicalAdmin
                             }
                         }]
                     ) }}

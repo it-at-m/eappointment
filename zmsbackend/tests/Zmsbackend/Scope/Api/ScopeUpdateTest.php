@@ -19,6 +19,69 @@ class ScopeUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->assertTrue(200 == $response->getStatusCode());
     }
 
+    public function testAppointmentAdminCannotChangeBookingHorizon(): void
+    {
+        $department = new \BO\Zmsentities\Department();
+        $department->scopes[] = new \BO\Zmsentities\Scope(['id' => 141]);
+        $useraccount = $this->setWorkstation()->getUserAccount();
+        $useraccount->setPermissions('scope')->addDepartment($department);
+        $useraccount->roles = ['appointment_admin'];
+
+        $body = json_decode($this->readFixture('GetScope_lessData.json'), true);
+        $body['preferences']['appointment']['bookingHorizonDays'] = 365;
+
+        $this->expectException(\BO\Zmsentities\Exception\UserAccountMissingRights::class);
+        $this->render(['id' => 141], ['__body' => json_encode($body)], []);
+    }
+
+    public function testTechnicalAdminCanChangeBookingHorizon(): void
+    {
+        $useraccount = $this->setWorkstation()->getUserAccount();
+        $useraccount->setPermissions('superuser');
+
+        $body = json_decode($this->readFixture('GetScope_lessData.json'), true);
+        $body['preferences']['appointment']['bookingHorizonDays'] = 365;
+
+        $response = $this->render(['id' => 141], ['__body' => json_encode($body)], []);
+        $responseData = json_decode((string) $response->getBody(), true);
+
+        $this->assertSame(
+            [200, 365],
+            [
+                $response->getStatusCode(),
+                (int) $responseData['data']['preferences']['appointment']['bookingHorizonDays']
+            ]
+        );
+    }
+
+    public function testAppointmentAdminCanChangeBookableDefaultWithoutChangingHorizon(): void
+    {
+        $department = new \BO\Zmsentities\Department();
+        $department->scopes[] = new \BO\Zmsentities\Scope(['id' => 141]);
+        $this->setWorkstation()->getUserAccount()->setPermissions('scope')->addDepartment($department);
+
+        $body = json_decode($this->readFixture('GetScope_lessData.json'), true);
+        $body['preferences']['appointment']['endInDaysDefault'] = 120;
+
+        $response = $this->render(['id' => 141], ['__body' => json_encode($body)], []);
+
+        $this->assertSame(200, $response->getStatusCode());
+    }
+
+    public function testAppointmentAdminCanChangeBookableDefaults(): void
+    {
+        $department = new \BO\Zmsentities\Department();
+        $department->scopes[] = new \BO\Zmsentities\Scope(['id' => 141]);
+        $this->setWorkstation()->getUserAccount()->setPermissions('scope')->addDepartment($department);
+
+        $body = json_decode($this->readFixture('GetScope_lessData.json'), true);
+        $body['preferences']['appointment']['endInDaysDefault'] = 120;
+
+        $response = $this->render(['id' => 141], ['__body' => json_encode($body)], []);
+
+        $this->assertSame(200, $response->getStatusCode());
+    }
+
     public function testEmpty()
     {
         $this->setWorkstation();
