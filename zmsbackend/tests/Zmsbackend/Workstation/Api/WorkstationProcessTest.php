@@ -14,6 +14,10 @@ class WorkstationProcessTest extends \BO\Zmsbackend\Tests\Api\Base
 
     const string AUTHKEY = '7b41';
 
+    const int CLUSTER_DISABLED_PROCESS_ID = 23378;
+
+    const string CLUSTER_DISABLED_AUTHKEY = '2e59';
+
     const int SCOPE_ID = 143;
 
     #[\Override]
@@ -41,8 +45,11 @@ class WorkstationProcessTest extends \BO\Zmsbackend\Tests\Api\Base
     public function testClusterWideCallDisabled()
     {
         $this->setWorkstation();
+        $input = $this->getInput();
+        $input->id = self::CLUSTER_DISABLED_PROCESS_ID;
+        $input->authKey = self::CLUSTER_DISABLED_AUTHKEY;
         $response = $this->render([], [
-            '__body' => json_encode($this->getInput()),
+            '__body' => json_encode($input),
             'allowClusterWideCall' => false
         ], []);
         $this->assertStringContainsString(User::$workstation->process['id'], (string)$response->getBody());
@@ -90,6 +97,24 @@ class WorkstationProcessTest extends \BO\Zmsbackend\Tests\Api\Base
             }',
             'allowClusterWideCall' => true
         ], []);
+    }
+
+    public function testBlockedProcessCannotBeCalledFromStaleInput()
+    {
+        $this->setWorkstation();
+        (new \BO\Zmsbackend\Process\Service\Process())->perform(
+            'UPDATE buerger SET status = :status WHERE BuergerID = :processId',
+            ['status' => 'blocked', 'processId' => self::PROCESS_ID]
+        );
+
+        try {
+            $this->render([], [
+                '__body' => json_encode($this->getInput())
+            ], []);
+            $this->fail('Expected a blocked process to be rejected.');
+        } catch (\BO\Zmsbackend\Process\Exception\ProcessNotCallable $exception) {
+            $this->assertSame(403, $exception->getCode());
+        }
     }
 
     public function testEmpty()

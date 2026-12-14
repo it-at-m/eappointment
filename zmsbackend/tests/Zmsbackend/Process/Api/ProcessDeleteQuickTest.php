@@ -68,6 +68,39 @@ class ProcessDeleteQuickTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->render(['id' => '9999999'], [], []);
     }
 
+    public function testCalledProcessKeepsItsSlotMappings()
+    {
+        $this->setWorkstation(123, 'testuser', 167)
+            ->getUseraccount()
+            ->setPermissions('appointment');
+        $slotQuery = new \BO\Zmsbackend\Slot\Service\Slot();
+        $slotMappingsBefore = (int) $slotQuery->fetchValue(
+            'SELECT COUNT(*) FROM slot_process WHERE processID = :processId',
+            ['processId' => 10029]
+        );
+        $this->assertGreaterThan(0, $slotMappingsBefore);
+
+        (new \BO\Zmsbackend\Process\Service\Process())->perform(
+            'UPDATE buerger
+                SET status = :status, aufrufzeit = :callTime, NutzerID = :userId, AbholortID = 0
+                WHERE BuergerID = :processId',
+            ['status' => 'called', 'callTime' => '10:00:00', 'userId' => 123, 'processId' => 10029]
+        );
+
+        try {
+            $this->render(['id' => 10029], [], []);
+            $this->fail('Expected a called process to be rejected.');
+        } catch (\BO\Zmsbackend\Process\Exception\ProcessAlreadyCalled) {
+            // A process called before the delete request must retain its capacity.
+        }
+
+        $slotMappingsAfter = (int) $slotQuery->fetchValue(
+            'SELECT COUNT(*) FROM slot_process WHERE processID = :processId',
+            ['processId' => 10029]
+        );
+        $this->assertSame($slotMappingsBefore, $slotMappingsAfter);
+    }
+
     public function testRenderingWithInitiator()
     {
         $this->setWorkstation(123, 'testuser', 451)

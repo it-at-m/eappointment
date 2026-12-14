@@ -29,7 +29,7 @@ class ProcessDeleteQuick extends ProcessDelete
     ) {
         $workstation = (new \BO\Zmsbackend\Helper\User($request, 2))->checkPermissions('appointment');
         \BO\Zmsbackend\Connection\Select::getWriteConnection();
-        $process = (new \BO\Zmsbackend\Process\Service\Process())->readEntity($args['id'], new \BO\Zmsbackend\Helper\NoAuth(), 2);
+        $process = (new \BO\Zmsbackend\Process\Service\Process())->readEntityForUpdate($args['id'], new \BO\Zmsbackend\Helper\NoAuth(), 2);
 
         $this->testProcess($workstation, $process);
         $this->writeCancelSearchHistory($process, HistoryService::STATUS_CANCELLED_BY_STAFF);
