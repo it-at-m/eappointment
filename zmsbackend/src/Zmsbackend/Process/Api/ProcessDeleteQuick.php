@@ -42,7 +42,7 @@ class ProcessDeleteQuick extends ProcessDelete
         }
         $process->status = 'blocked';
         $this->writeMails($request, $process);
-        $status = (new \BO\Zmsbackend\Process\Service\Process())->writeBlockedEntity($process, false, $workstation->getUseraccount());
+        $status = (new \BO\Zmsbackend\Process\Service\Process())->writeBlockedEntity($process, true, $workstation->getUseraccount());
         if (!$status) {
             throw new \BO\Zmsbackend\Process\Exception\ProcessDeleteFailed(); // @codeCoverageIgnore
         }

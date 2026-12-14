@@ -19,9 +19,21 @@ class ProcessDeleteQuickTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->setWorkstation(123, 'testuser', 167)
             ->getUseraccount()
             ->setPermissions('appointment');
+        $slotQuery = new \BO\Zmsbackend\Slot\Service\Slot();
+        $this->assertGreaterThan(0, (int) $slotQuery->fetchValue(
+            'SELECT COUNT(*) FROM slot_process WHERE processID = :processId',
+            ['processId' => 10029]
+        ));
+
         $response = $this->render(['id' => 10029], [], []);
         $this->assertStringContainsString('blocked', (string)$response->getBody());
         $this->assertTrue(200 == $response->getStatusCode());
+
+        $remainingSlotMappings = $slotQuery->fetchValue(
+            'SELECT COUNT(*) FROM slot_process WHERE processID = :processId',
+            ['processId' => 10029]
+        );
+        $this->assertSame(0, (int) $remainingSlotMappings);
 
         $historyEntry = (new HistoryService())->fetchRow(
             '
