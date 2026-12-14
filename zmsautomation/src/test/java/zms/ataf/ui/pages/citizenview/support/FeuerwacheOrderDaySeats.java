@@ -24,31 +24,57 @@ import ataf.core.logging.ScenarioLogManager;
  * <p>Citizen availability comes from the precomputed {@code slot} / {@code slot_process} tables.
  * Raising {@code oeffnungszeit} seat counts alone does nothing until {@code calculateSlots}
  * rebuilds those rows (same as {@code zmsautomation-test} after Flyway).
+ *
+ * <p>The 50-seat bump outlives the order scenario unless it is undone. Booked-out
+ * {@code reserve every available} stops after 40 appointments, so a later run cannot
+ * empty a 50-seat day. {@link #collapseIfExpanded()} puts the Flyway count back before
+ * the capacity lock is released.
  */
 public final class FeuerwacheOrderDaySeats {
 
     private static final int[] ORDER_DAY_OPENING_IDS = {136560, 136561, 136562, 136563};
     private static final int[] ORDER_DAY_SCOPE_IDS = {268, 274, 277, 280};
     private static final int SEATS = 50;
+    /** V59 {@code appointment_workstation_count}. Must stay under the reserve-every cap of 40. */
+    private static final int V59_SEATS = 3;
+    private static final ThreadLocal<Boolean> EXPANDED = new ThreadLocal<>();
 
     private FeuerwacheOrderDaySeats() {}
 
     public static void restore() {
+        rebuild(SEATS, "Restored");
+        EXPANDED.set(Boolean.TRUE);
+    }
+
+    /**
+     * Undo {@link #restore()} on the scenario that bumped day+7, so a later booked-out
+     * scenario can empty that day inside its reserve cap.
+     */
+    public static void collapseIfExpanded() {
+        if (!Boolean.TRUE.equals(EXPANDED.get())) {
+            return;
+        }
+        EXPANDED.remove();
+        rebuild(V59_SEATS, "Collapsed");
+    }
+
+    private static void rebuild(int seats, String action) {
         try (Connection connection = openZmsConnection()) {
             LocalDate orderDay = orderDayFromDb(connection);
             int removedBookings = deleteBookingsOnOrderDay(connection, orderDay);
             int clearedSlots = clearSlotsOnOrderDay(connection, orderDay);
-            bumpOpeningSeats(connection);
+            bumpOpeningSeats(connection, seats);
             recalculateSlots();
             ScenarioLogManager.getLogger()
                     .info(
-                            "Restored Feuerwache V59 order-day {} (seats={}, deletedBookings={}, clearedSlots={})",
+                            "{} Feuerwache V59 order-day {} (seats={}, deletedBookings={}, clearedSlots={})",
+                            action,
                             orderDay,
-                            SEATS,
+                            seats,
                             removedBookings,
                             clearedSlots);
         } catch (SQLException e) {
-            throw new IllegalStateException("Failed to restore Feuerwache order-day seats", e);
+            throw new IllegalStateException("Failed to rebuild Feuerwache order-day seats", e);
         }
     }
 
@@ -69,7 +95,7 @@ public final class FeuerwacheOrderDaySeats {
         }
     }
 
-    private static void bumpOpeningSeats(Connection connection) throws SQLException {
+    private static void bumpOpeningSeats(Connection connection, int seats) throws SQLException {
         boolean hasDeAppt = columnExists(connection, "Anzahlterminarbeitsplaetze");
         boolean hasEnAppt = columnExists(connection, "appointment_workstation_count");
         boolean hasDeWs = columnExists(connection, "Anzahlarbeitsplaetze");
@@ -98,14 +124,14 @@ public final class FeuerwacheOrderDaySeats {
             int index = 1;
             int bindCount = sets.size();
             for (int i = 0; i < bindCount; i++) {
-                statement.setInt(index++, SEATS);
+                statement.setInt(index++, seats);
             }
             for (int id : ORDER_DAY_OPENING_IDS) {
                 statement.setInt(index++, id);
             }
             int updated = statement.executeUpdate();
             ScenarioLogManager.getLogger()
-                    .info("Updated {} V59 order-day opening row(s) to {} seats", updated, SEATS);
+                    .info("Updated {} V59 order-day opening row(s) to {} seats", updated, seats);
         }
     }
 
