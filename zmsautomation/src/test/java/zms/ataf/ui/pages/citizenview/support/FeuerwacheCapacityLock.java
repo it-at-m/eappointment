@@ -8,7 +8,9 @@ import java.util.concurrent.locks.ReentrantLock;
  *
  * <p>Both share the same ATAF DB in one zmscitizenview JVM. Booked-out empties every
  * seat including Flyway V59 day+7; the order scenario needs that day bookable. A
- * process-wide lock plus order-day reseed keeps both green under parallel Cucumber.
+ * process-wide lock keeps them apart. The order scenario reseeds day+7 to 50 seats
+ * and {@link FeuerwacheOrderDaySeats#collapseIfExpanded()} puts the Flyway count back
+ * before unlock, because reserve-every stops after 40 appointments.
  */
 public final class FeuerwacheCapacityLock {
 
