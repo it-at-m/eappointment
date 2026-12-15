@@ -163,7 +163,7 @@ function validateBookableDayRange(data) {
     const endInDays = parseInt(
         data.bookable?.endInDays !== undefined && data.bookable?.endInDays !== null && data.bookable?.endInDays !== '' 
             ? data.bookable.endInDays 
-            : data.scope?.preferences?.appointment?.endInDaysDefault || 60, 
+            : data.scope?.preferences?.appointment?.endInDaysDefault ?? 60,
         10
     );
 
