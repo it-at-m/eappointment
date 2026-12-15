@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "20735f54c5a9c3bda9720b40c7fb0479",
+    "content-hash": "4c583e746592f1c7218e2d2ae2247975",
     "packages": [
         {
             "name": "aronduby/dump",
@@ -279,7 +279,7 @@
             "dist": {
                 "type": "path",
                 "url": "../mellon",
-                "reference": "497bb58c2633d19fccc5df95b6c199a9c1a0fbba"
+                "reference": "530ec8e9f19bff36ef3efca2f65910611836b9a9"
             },
             "require": {
                 "ext-json": ">=0",
@@ -292,7 +292,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.39.0"
+                "vimeo/psalm": "7.40.0"
             },
             "type": "library",
             "autoload": {
@@ -329,7 +329,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsclient",
-                "reference": "cd965a14d1de5e52faaa6a596ef7387d49891a0b"
+                "reference": "4c0fce8eef907951c1bdbd1160c3efa60d871b7e"
             },
             "require": {
                 "aronduby/dump": "^0.9",
@@ -354,7 +354,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.39.0"
+                "vimeo/psalm": "7.40.0"
             },
             "type": "library",
             "autoload": {
@@ -389,7 +389,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsentities",
-                "reference": "7e0a3a05f30e5c89aca6dd68b6961c71d3bd1b88"
+                "reference": "e75bde8f61845af6f7d16b8fd01b39aae38a3676"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -414,7 +414,7 @@
                 "symfony/config": "^8.0",
                 "symfony/console": "^8.0",
                 "symfony/dependency-injection": "^8.0",
-                "vimeo/psalm": "7.39.0"
+                "vimeo/psalm": "7.40.0"
             },
             "type": "library",
             "autoload": {
@@ -449,7 +449,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsslim",
-                "reference": "fbb74ffbf78fdbf56de31769b528ba7ea74d2dd8"
+                "reference": "a6c4e3c50ff256d3984fe1a353f73f28586c220d"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -482,7 +482,7 @@
                 "symfony/config": "^8.0",
                 "symfony/console": "^8.0",
                 "symfony/dependency-injection": "^8.0",
-                "vimeo/psalm": "7.39.0"
+                "vimeo/psalm": "7.40.0"
             },
             "type": "library",
             "autoload": {
@@ -12143,16 +12143,16 @@
         },
         {
             "name": "vimeo/psalm",
-            "version": "7.39.0",
+            "version": "7.40.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vimeo/psalm.git",
-                "reference": "81e867be53721eb12530d1e42155c5a5263e07a6"
+                "reference": "22922b181c24ab542bdd1b8c035d69c9056b0e28"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vimeo/psalm/zipball/81e867be53721eb12530d1e42155c5a5263e07a6",
-                "reference": "81e867be53721eb12530d1e42155c5a5263e07a6",
+                "url": "https://api.github.com/repos/vimeo/psalm/zipball/22922b181c24ab542bdd1b8c035d69c9056b0e28",
+                "reference": "22922b181c24ab542bdd1b8c035d69c9056b0e28",
                 "shasum": ""
             },
             "require": {
@@ -12275,8 +12275,8 @@
                 "issues": "https://github.com/vimeo/psalm/issues",
                 "source": "https://github.com/vimeo/psalm"
             },
-            "time": "2026-12-13T22:37:19+00:00",
-            "published-time": "2026-12-14T00:55:59+00:00"
+            "time": "2026-12-15T06:16:52+00:00",
+            "published-time": "2026-12-15T06:44:40+00:00"
         },
         {
             "name": "webmozart/assert",
