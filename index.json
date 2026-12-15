@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-14T16:53:49.876Z",
+  "publishedAt": "2026-12-15T11:56:16.738Z",
   "branches": [
     {
       "name": "next",
@@ -252,6 +252,12 @@
       "slug": "feature-zmskvr-1656-calendar-list-toggle",
       "runId": "37605311412",
       "runStartedAt": "2026-10-07T10:07:37Z"
+    },
+    {
+      "name": "feature-zmskvr-1712-sorting-service-list",
+      "slug": "feature-zmskvr-1712-sorting-service-list",
+      "runId": "49527024182",
+      "runStartedAt": "2026-12-15T11:13:56Z"
     },
     {
       "name": "feature-zmskvr-1756-terminabstand-wording",
