@@ -53,6 +53,7 @@ class ScopeTest extends EntityCommonTests
         $scope = $this->getExample();
         $scope->preferences['appointment']['bookingHorizonDays'] = 366;
 
+        $scope->testValid('de_DE', 1);
         $this->expectException(\BO\Zmsentities\Exception\SchemaValidation::class);
         $scope->assertValidBookingHorizon();
     }

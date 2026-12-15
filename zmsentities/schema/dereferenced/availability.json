@@ -372,8 +372,6 @@
                                             "pattern": "^[0-9]+$"
                                         }
                                     ],
-                                    "minimum": 1,
-                                    "maximum": 365,
                                     "description": "Maximum booking horizon for this location in days",
                                     "default": 180
                                 }
@@ -718,8 +716,8 @@
         "bookingHorizonDays": {
             "oneOf": [
                 { "type": "null" },
-                { "type": "integer", "minimum": 1, "maximum": 365 },
-                { "type": "string", "pattern": "^[1-9][0-9]{0,2}$" }
+                { "type": "integer" },
+                { "type": "string", "pattern": "^[0-9]+$" }
             ],
             "description": "Current booking horizon configured for the availability's scope"
         },
