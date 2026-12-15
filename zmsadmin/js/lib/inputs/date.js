@@ -26,7 +26,11 @@ class Datepicker extends React.Component {
             this.datepicker.input.ariaLive = "polite";
 
         document.addEventListener("keydown", this.escHandler, false);
-      }
+    }
+
+    componentWillUnmount() {
+        document.removeEventListener("keydown", this.escHandler, false);
+    }
 
     escHandler(event) {
         if (event.key === "Escape") {
@@ -72,6 +76,7 @@ class Datepicker extends React.Component {
             datePickerIsOpen: true,
         });
         this.datepicker.input.focus();
+        this.props.onOpen?.(this.state.startDate);
     }
 
     closeDatePicker() {
@@ -96,6 +101,8 @@ class Datepicker extends React.Component {
                     selected={this.state.startDate}
                     onChange={this.handleChange}
                     excludeDates={this.props.excludeDates}
+                    dayClassName={this.props.dayClassName}
+                    onMonthChange={this.props.onMonthChange}
                     minDate={this.props.minDate}
                     maxDate={this.props.maxDate}
                     showYearDropdown={false}

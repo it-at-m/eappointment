@@ -155,7 +155,7 @@ class AppointmentFormHelper
         return $slotType;
     }
 
-    protected static function setSlotsRequired(\BO\Mellon\Validator $validator, ?Scope $scope, ?\BO\Zmsentities\Process $process)
+    public static function setSlotsRequired(\BO\Mellon\Validator $validator, ?Scope $scope, ?\BO\Zmsentities\Process $process)
     {
         $slotsRequired = 0;
         if ($scope && $scope->getPreference('appointment', 'multipleSlotsEnabled')) {

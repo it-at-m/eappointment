@@ -5,9 +5,11 @@ import FreeProcessView from './free-process-list'
 import FormButtons from './form-buttons'
 import $ from "jquery"
 import maxChars from '../../element/form/maxChars'
-import Datepicker from '../../lib/inputs/date'
+import AppointmentDatepicker from './date-picker'
 import { getDataAttributes } from '../../lib/utils'
 import moment from 'moment'
+
+const datepickerRoots = new WeakMap();
 
 class View extends RequestView {
 
@@ -105,7 +107,11 @@ class View extends RequestView {
     }
 
     loadDatePicker() {
-        const calendarElement = createRoot(document.getElementById('appointment-datepicker'));
+        const container = document.getElementById('appointment-datepicker');
+        if (!datepickerRoots.has(container)) {
+            datepickerRoots.set(container, createRoot(container));
+        }
+        const calendarElement = datepickerRoots.get(container);
         const onChangeDate = (value) => {
             if (this.hasSlotCountEnabled && this.serviceListSelected.length == 0)
                 this.auralMessage(this.auralMessages.chooseRequestFirst)
@@ -123,11 +129,14 @@ class View extends RequestView {
         }
         return (
             calendarElement.render(
-                <Datepicker
-                    id="process_date"
-                    accessKey="m"
+                <AppointmentDatepicker
+                    key={`${this.selectedDate}:${this.selectedScope}:${this.selectedProcess}`}
                     value={new Date(this.selectedDate).getTime() / 1000}
                     onChange={onChangeDate}
+                    includeUrl={this.includeUrl}
+                    selectedScope={this.selectedScope}
+                    selectedProcess={this.selectedProcess}
+                    getSlotsRequired={() => this.slotsRequired || 0}
                 />
             )
         );

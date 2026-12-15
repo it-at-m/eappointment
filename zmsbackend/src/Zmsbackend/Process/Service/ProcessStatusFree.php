@@ -2,6 +2,9 @@
 
 namespace BO\Zmsbackend\Process\Service;
 
+use BO\Zmsbackend\Process\Repository\ProcessStatusFree as Repository;
+use BO\Zmsentities\Collection\DayList;
+use BO\Zmsentities\Day;
 use BO\Zmsentities\Process as Entity;
 use BO\Zmsentities\Collection\ProcessList as Collection;
 
@@ -130,6 +133,53 @@ class ProcessStatusFree extends Process
             . ($groupData ? \BO\Zmsbackend\Process\Repository\ProcessStatusFree::GROUPBY_SELECT_PROCESSLIST_DAY : ''),
             $params
         );
+    }
+
+    public function readFreeDates(
+        \BO\Zmsentities\Calendar $calendar,
+        \DateTimeInterface $now,
+        int $slotsRequired
+    ): DayList {
+        $today = $now->format('Y-m-d');
+        $currentTime = $now->format('H:i:s');
+        $freeDays = new DayList();
+        if ($calendar->getLastDay()->format('Y-m-d') < $today) {
+            return $freeDays;
+        }
+
+        [, $dayQuery, $days] = $this->prepareCalendarAndDays($calendar, $now, $slotsRequired);
+        $days = array_filter($days, static fn ($day) => $day->format('Y-m-d') >= $today);
+        $condition = Repository::buildDaysCondition($days);
+        $availableDates = [];
+        foreach ($this->fetchAll(sprintf(Repository::QUERY_SELECT_FREE_DATES, $condition), [
+            'slotType' => 'intern',
+            'forceRequiredSlots' => max(1, $slotsRequired),
+        ]) as $row) {
+            $date = sprintf('%04d-%02d-%02d', $row['year'], $row['month'], $row['day']);
+            if ($date !== $today || $row['lastTime'] > $currentTime) {
+                $availableDates[$date] = true;
+            }
+        }
+
+        $missingDays = array_filter($days, static fn ($day) => !isset($availableDates[$day->format('Y-m-d')]));
+        if ($slotsRequired !== 1 && $missingDays !== []) {
+            foreach ((new SplitInternalSlots())->readPlans($missingDays, $slotsRequired) as $plan) {
+                [$date, $time] = explode(' ', $plan['appointments__0__date']);
+                $date = sprintf('%04d-%02d-%02d', ...explode('-', $date));
+                if ($date !== $today || $time > $currentTime) {
+                    $availableDates[$date] = true;
+                }
+            }
+        }
+
+        foreach ($days as $day) {
+            if (isset($availableDates[$day->format('Y-m-d')])) {
+                $freeDays->addEntity((new Day(['status' => Day::BOOKABLE]))->setDateTime($day));
+            }
+        }
+        // Keep calendarscope available until both queries have finished.
+        unset($dayQuery);
+        return $freeDays;
     }
 
     public function readFreeProcesses(
