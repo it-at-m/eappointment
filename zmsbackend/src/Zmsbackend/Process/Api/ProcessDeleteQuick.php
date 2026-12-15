@@ -29,7 +29,7 @@ class ProcessDeleteQuick extends ProcessDelete
     ) {
         $workstation = (new \BO\Zmsbackend\Helper\User($request, 2))->checkPermissions('appointment');
         \BO\Zmsbackend\Connection\Select::getWriteConnection();
-        $process = (new \BO\Zmsbackend\Process\Service\Process())->readEntity($args['id'], new \BO\Zmsbackend\Helper\NoAuth(), 2);
+        $process = (new \BO\Zmsbackend\Process\Service\Process())->readEntityForUpdate($args['id'], new \BO\Zmsbackend\Helper\NoAuth(), 2);
 
         $this->testProcess($workstation, $process);
         $this->writeCancelSearchHistory($process, HistoryService::STATUS_CANCELLED_BY_STAFF);
@@ -42,7 +42,7 @@ class ProcessDeleteQuick extends ProcessDelete
         }
         $process->status = 'blocked';
         $this->writeMails($request, $process);
-        $status = (new \BO\Zmsbackend\Process\Service\Process())->writeBlockedEntity($process, false, $workstation->getUseraccount());
+        $status = (new \BO\Zmsbackend\Process\Service\Process())->writeBlockedEntity($process, true, $workstation->getUseraccount());
         if (!$status) {
             throw new \BO\Zmsbackend\Process\Exception\ProcessDeleteFailed(); // @codeCoverageIgnore
         }

@@ -39,6 +39,20 @@ class Process extends \BO\Zmsbackend\Base implements \BO\Zmsbackend\Interfaces\R
         return $process;
     }
 
+    /**
+     * Read a process while holding its row lock for the rest of the current transaction.
+     */
+    public function readEntityForUpdate(
+        int|string $processId,
+        string|\BO\Zmsbackend\Helper\NoAuth $authKey,
+        int $resolveReferences = 2
+    ): Entity {
+        $query = new \BO\Zmsbackend\Process\Repository\Process(\BO\Zmsbackend\Query\Base::SELECT);
+        $this->perform($query->getLockProcessId(), ['processId' => $processId]);
+
+        return $this->readEntity($processId, $authKey, $resolveReferences) ?? new Entity();
+    }
+
     public function readById(string|int $processId, int $resolveReferences = 1): Entity
     {
         $query = new \BO\Zmsbackend\Process\Repository\Process(\BO\Zmsbackend\Query\Base::SELECT);
