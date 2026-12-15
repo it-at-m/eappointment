@@ -1,7 +1,7 @@
 ARG PHP_VERSION=8.4
 # Digests pinned for supply-chain integrity; override via build-args when retargeting.
 ARG ZMSBASE_DEV_DIGEST=sha256:1d6b8aa0c9ef87cee0efea08c06be05ee988c911d019566adc98fb00cca165d1
-ARG ZMSBASE_BASE_DIGEST=sha256:91fbbe0d33d6961b737d99cbc67321a24daa0bedca0019ab75c3810fa2802995
+ARG ZMSBASE_BASE_DIGEST=sha256:5cedcb1cf4d6fd75e419051030098cd764add52135cd683570e83599407b1641
 FROM ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-dev@${ZMSBASE_DEV_DIGEST} AS build
 COPY --chown=1000:1000 . /var/www/html
 WORKDIR /var/www/html
