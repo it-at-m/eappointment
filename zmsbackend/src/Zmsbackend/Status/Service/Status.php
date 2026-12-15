@@ -79,7 +79,7 @@ class Status extends \BO\Zmsbackend\Base
     {
         $fromDay = $now->format('Y-m-d');
         $untilDay = $now->modify(
-            '+' . \BO\Zmsentities\Scope::MAX_BOOKING_HORIZON_DAYS . ' days'
+            '+' . (\BO\Zmsentities\Scope::MAX_BOOKING_HORIZON_DAYS + 1) . ' days'
         )->format('Y-m-d');
         $counts = $this->countOverbookedSlots(
             $this->readOverbookingAppointments($fromDay, $untilDay),
