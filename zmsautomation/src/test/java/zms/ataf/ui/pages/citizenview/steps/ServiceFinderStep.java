@@ -2,6 +2,7 @@ package zms.ataf.ui.pages.citizenview.steps;
 
 import java.time.Duration;
 import java.util.Locale;
+import java.text.Collator;
 
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
@@ -206,6 +207,55 @@ public final class ServiceFinderStep {
         Assert.assertTrue(
                 state.path("alphabetical").asBoolean(),
                 "The service list is not alphabetical: " + state.path("names"));
+    }
+
+    public static int getSearchRank(String label, String query) {
+        String name = label.trim().toLowerCase(Locale.GERMAN);
+        String searchTerm = query.trim().toLowerCase(Locale.GERMAN);
+
+        if (searchTerm.isEmpty() || name.equals(searchTerm)) {
+            return 0;
+        }
+
+        if (name.startsWith(searchTerm)) {
+            return 1;
+        }
+
+        for (String word : name.split("[\\s-]+")) {
+            if (word.startsWith(searchTerm)) {
+                return 2;
+            }
+        }
+
+        return 3;
+    }
+
+    public void assertServiceListRankedByRelevance(String query) {
+        context.set();
+
+        JsonNode names = waitForFilteredServiceNames(query).path("names");
+
+        Assert.assertTrue(names.size() > 0, "The service list is empty for \"" + query +"\".");
+
+        Collator collator = Collator.getInstance(Locale.GERMAN);
+        collator.setStrength(Collator.PRIMARY);
+
+        for (int i = 1; i < names.size(); i++) {
+            String previous = names.get(i - 1).asText();
+            String current = names.get(i).asText();
+
+            int previousRank = getSearchRank(previous, query);
+            int currentRank = getSearchRank(current, query);
+
+            Assert.assertTrue(previousRank <= currentRank,
+             "Incorrect relvance order for \"" + query + "\": " + previous + " before " + current + ".List:" + names);
+
+             if (previousRank == currentRank) {
+                Assert.assertTrue(collator.compare(previous, current) <= 0,
+                "Incorrect alphabetical order for \"" + query + "\": " + previous + " before " + current
+                + ". List:" + names);
+             }
+        }
     }
 
     public void typeIntoServiceSearch(String query) {
@@ -639,8 +689,8 @@ public final class ServiceFinderStep {
                         + "picked=true;break;}}"
                         + "return JSON.stringify({chosen:picked});}"
                         + "var list=namesOf(choices);"
-                        + "var sorted=list.slice().sort(function(a,b){return a.localeCompare(b,undefined,"
-                        + "{sensitivity:'base',ignorePunctuation:true,numeric:true});});"
+                        + "var sorted=list.slice().sort(function(a,b){return a.localeCompare(b,'de',"
+                        + "{sensitivity:'base'});});"
                         + "var innerBox=choices.querySelector('.choices__inner');var drop=dropdown(choices);"
                         + "var under=false;if(innerBox&&drop){var ir=innerBox.getBoundingClientRect();"
                         + "var dr=drop.getBoundingClientRect();under=dr.top>=ir.bottom-12;}"
