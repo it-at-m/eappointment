@@ -174,10 +174,11 @@ function validateBookableDayRange(data) {
         });
     }
     const maxBookableInDays = getMaxBookableInDays(data.scope);
-    if (
+
+    if ((data.__modified || !data.id) && (
         (Number.isFinite(startInDays) && startInDays > maxBookableInDays) ||
         (Number.isFinite(endInDays) && endInDays > maxBookableInDays)
-    ) {
+    )) {
         errorList.push({
             type: 'bookableDayRangeMax',
             message: `Bitte geben Sie bei 'Buchbar bis' höchstens ${maxBookableInDays} Tage im Voraus ein.`
