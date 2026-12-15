@@ -38,6 +38,11 @@ class ProcessSearch extends \BO\Zmsbackend\Api\BaseController
         $offset = SearchPagination::offset($page, $resultsPerPage);
 
         $parameters = $request->getParams();
+        if (array_key_exists('scopeIds', $parameters)) {
+            throw new \BO\Zmsbackend\Exception\BadRequest(
+                'Der Parameter scopeIds wird nicht mehr unterstützt. Bitte selectedScopeIds[] verwenden.'
+            );
+        }
         unset($parameters['denyHistory']);
         unset($parameters['resolveReferences']);
         unset($parameters['lessResolvedData']);
@@ -57,7 +62,6 @@ class ProcessSearch extends \BO\Zmsbackend\Api\BaseController
         $useraccount = $workstation->getUseraccount();
         if (!$useraccount->isSuperUser()) {
             $allowedScopeIds = $useraccount->getDepartmentList()->getUniqueScopeList()->getIds();
-            unset($parameters['scopeIds']);
             $parameters['selectedScopeIds'] = $selectedScopeIds === []
                 ? $allowedScopeIds
                 : array_values(array_intersect($selectedScopeIds, $allowedScopeIds));

@@ -111,7 +111,7 @@ class ProcessSearchTest extends \BO\Zmsbackend\Tests\Api\Base
             [],
             [
                 'processId' => 990029,
-                'scopeIds' => '65991',
+                'selectedScopeIds' => ['65991'],
             ],
             []
         );
@@ -1277,12 +1277,36 @@ class ProcessSearchTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->assertTrue(200 == $response->getStatusCode());
     }
 
-    public function testNoScopesIgnoresCallerScopeIds()
+    public function testNoScopesDenySelectedScopeIds(): void
     {
         $this->setWorkstation()->getUseraccount()->setPermissions('customersearch');
-        $response = $this->render([], ['query' => 'dayoff', 'scopeIds' => (string) self::SCOPE_ID], []);
-        $this->assertStringNotContainsString('process.json', (string)$response->getBody());
-        $this->assertTrue(200 == $response->getStatusCode());
+        $response = $this->render([], [
+            'query' => 'dayoff',
+            'selectedScopeIds' => [(string) self::SCOPE_ID],
+        ], []);
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        $payload = json_decode(
+            (string) $response->getBody(),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        $this->assertSame([], $payload['data']);
+        $this->assertSame(0, (int) $payload['meta']['totalCount']);
+    }
+
+    public function testRejectsLegacyScopeIdsParameter(): void
+    {
+        $this->setWorkstation()->getUseraccount()->setPermissions('superuser');
+        $this->expectException(\BO\Zmsbackend\Exception\BadRequest::class);
+        $this->expectExceptionMessage(
+            'Der Parameter scopeIds wird nicht mehr unterstützt.'
+        );
+
+        $this->render([], ['scopeIds' => (string) self::SCOPE_ID], []);
     }
 
     public function testHistoryIsHiddenForUnauthorizedRole(): void

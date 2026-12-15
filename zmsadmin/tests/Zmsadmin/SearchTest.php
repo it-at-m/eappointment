@@ -105,8 +105,7 @@ class SearchTest extends Base
                         'resolveReferences' => 1,
                         'query' => 'Test%20BO',
                         'page' => 1,
-                        'limit' => 100,
-                        'scopeIds' => '380,1,141',
+                        'limit' => 100,                        
                     ],
                     'response' => $this->readFixture("GET_searchresult_others.json")
                 ]
@@ -242,8 +241,7 @@ class SearchTest extends Base
                         'resolveReferences' => 1,
                         'page' => 1,
                         'limit' => 100,
-                        'selectedScopeIds' => [141, 380],
-                        'scopeIds' => '380,1,141',
+                        'selectedScopeIds' => [141, 380],                        
                     ],
                     'response' => $this->readFixture("GET_searchresult_others.json")
                 ],
@@ -275,7 +273,6 @@ class SearchTest extends Base
                         'query' => '"Muster"',
                         'page' => 1,
                         'limit' => 100,
-                        'scopeIds' => '380,1,141',
                     ],
                     'response' => $this->readFixture("GET_searchresult_others.json")
                 ],
@@ -337,7 +334,6 @@ class SearchTest extends Base
                         'query' => '0',
                         'page' => 1,
                         'limit' => 100,
-                        'scopeIds' => '380,1,141',
                     ],
                     'response' => $this->readFixture("GET_searchresult_others.json")
                 ],
@@ -365,8 +361,7 @@ class SearchTest extends Base
                         'resolveReferences' => 1,
                         'query' => 'Niemand',
                         'page' => 1,
-                        'limit' => 100,
-                        'scopeIds' => '380,1,141',
+                        'limit' => 100,                        
                     ],
                     'response' => $this->readFixture("GET_processList_empty.json")
                 ],
@@ -397,7 +392,6 @@ class SearchTest extends Base
                         'query' => 'status-test',
                         'page' => 1,
                         'limit' => 100,
-                        'scopeIds' => '380,1,141',
                     ],
                     'response' => $this->readFixture("GET_searchresult_active_history.json")
                 ]
@@ -448,7 +442,6 @@ class SearchTest extends Base
                         'query' => 'time-test',
                         'page' => 1,
                         'limit' => 100,
-                        'scopeIds' => '380,1,141',
                     ],
                     'response' => $this->readFixture("GET_searchresult_active_history.json")
                 ]
@@ -562,7 +555,6 @@ class SearchTest extends Base
                         'page' => $page,
                         'limit' => 10,
                         'selectedScopeIds' => [141, 380],
-                        'scopeIds' => '380,1,141',
                     ],
                     'response' => $this->readFixture("GET_searchresult_paged.json")
                 ],
@@ -610,7 +602,6 @@ class SearchTest extends Base
                         'query' => 'status-test',
                         'page' => 1,
                         'limit' => 100,
-                        'scopeIds' => '380,1,141',
                     ],
                     'response' => $this->readFixture("GET_searchresult_active_history.json")
                 ],
@@ -638,7 +629,6 @@ class SearchTest extends Base
                         'query' => 'status-test',
                         'page' => 1,
                         'limit' => 1,
-                        'scopeIds' => '380,1,141',
                     ],
                     'response' => $this->readFixture("GET_searchresult_active_history.json")
                 ],

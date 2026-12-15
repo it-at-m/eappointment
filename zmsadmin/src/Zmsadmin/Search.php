@@ -117,7 +117,7 @@ class Search extends BaseController
             return [new ProcessList(), 0];
         }
 
-        $searchParameters = $this->buildProcessSearchParameters($workstation, $parameters, $scopeIds);
+        $searchParameters = $this->buildProcessSearchParameters($parameters);
         $searchResult = \App::$http->readGetResult('/process/search/', $searchParameters);
         $processList = $searchResult->getCollection() ?? new ProcessList();
         $searchMeta = $searchResult->getMeta();
@@ -177,7 +177,7 @@ class Search extends BaseController
             || $parameters['userAction'] !== 0;
     }
 
-    private function buildProcessSearchParameters(\BO\Zmsentities\Workstation $workstation, array $parameters, array $scopeIds): array
+    private function buildProcessSearchParameters(array $parameters): array
     {
         $queryString = trim((string) $parameters['queryString']);
         $searchParameters = [
@@ -196,9 +196,6 @@ class Search extends BaseController
         }
         if ($parameters['date'] !== null) {
             $searchParameters['date'] = $parameters['date'];
-        }
-        if (!$workstation->getUseraccount()->isSuperUser()) {
-            $searchParameters['scopeIds'] = implode(',', $scopeIds);
         }
 
         return $searchParameters;
