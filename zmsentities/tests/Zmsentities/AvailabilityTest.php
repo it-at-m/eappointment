@@ -489,6 +489,23 @@ class AvailabilityTest extends EntityCommonTests
         );
     }
 
+    public function testBookableDayRangeIsValidatedWhenNoAvailabilitiesExist(): void
+    {
+        $startDateTime = new \DateTimeImmutable(self::DEFAULT_TIME);
+        $errors = (new AvailabilityList())->validateTimeRangesAndRules(
+            $startDateTime,
+            $startDateTime->modify('+1 hour'),
+            $startDateTime,
+            'default',
+            1,
+            181,
+            [],
+            180
+        );
+
+        $this->assertSame('bookableDayRangeMax', $errors[0]['type']);
+    }
+
     public function testExistingAvailabilityKeepsStoredHorizonAfterScopeUpdate(): void
     {
         $now = new \DateTimeImmutable(self::DEFAULT_TIME);

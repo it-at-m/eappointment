@@ -262,7 +262,11 @@ class AvailabilityList extends Base
         array $weekday,
         int $maxBookableInDays = Availability::DEFAULT_BOOKING_HORIZON_DAYS
     ): array {
-        $errorList = [];
+        $errorList = Availability::validateBookableDayRange(
+            (int) $startInDays,
+            (int) $endInDays,
+            $maxBookableInDays
+        );
 
         $today = new \DateTimeImmutable('now', $selectedDate->getTimezone());
         $yesterday = (clone $selectedDate)->modify('-1 day');
@@ -276,12 +280,7 @@ class AvailabilityList extends Base
                 $availability->validateEndTime($startDate, $endDate),
                 $availability->validateOriginEndTime($today, $yesterday, $endDate, $selectedDate, $kind),
                 $availability->validateType($kind),
-                $availability->validateSlotTime($startDate, $endDate),
-                $availability->validateBookableDayRange(
-                    (int) $startInDays,
-                    (int) $endInDays,
-                    $maxBookableInDays
-                )
+                $availability->validateSlotTime($startDate, $endDate)
             );
         }
         return $errorList;
