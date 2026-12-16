@@ -186,12 +186,13 @@
                         }]
                     ) }}
 
-					{{ formgroup(
+                    {{ formgroup(
                         {"label": "Buchbar bis:", "description": "Standardwert für neu angelegte Öffnungszeiten; kann dort individuell überschrieben werden. Die tatsächliche Buchbarkeit richtet sich zusätzlich nach dem Buchungshorizont."},
                         [{
                             "type":"input",
                             "parameter": {
                                 "name": "preferences[appointment][endInDaysDefault]",
+                                "id": "scopeEndInDaysDefault",
                                 "value": currentEndInDays,
                                 "maxlength": 3,
                                 "max": maxEndInDays,
@@ -210,6 +211,7 @@
                             "type":"input",
                             "parameter": {
                                 "name": "preferences[appointment][bookingHorizonDays]",
+                                "id": "scopeBookingHorizonDays",
                                 "value": bookingHorizonDays,
                                 "maxlength": 3,
                                 "min": 1,
