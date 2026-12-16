@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0ac39709d70f48c93f423b33d3ef5c6e",
+    "content-hash": "7d6e26ac75562754db2acc04b295500b",
     "packages": [
         {
             "name": "eappointment/mellon",
@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "../mellon",
-                "reference": "4dd644d20560c60d73328b77a01036e805266250"
+                "reference": "a61f5bb30a539485fc9968dd19e5da9ea8b1e792"
             },
             "require": {
                 "ext-json": ">=0",
@@ -25,7 +25,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.41.0"
+                "vimeo/psalm": "7.42.0"
             },
             "type": "library",
             "autoload": {
@@ -8518,16 +8518,16 @@
         },
         {
             "name": "vimeo/psalm",
-            "version": "7.41.0",
+            "version": "7.42.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vimeo/psalm.git",
-                "reference": "35fbd67ccfa9dcc634493673b0c24a5d684c57fe"
+                "reference": "deecc8e86e48a33d1e9f6ac199041085344def1d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vimeo/psalm/zipball/35fbd67ccfa9dcc634493673b0c24a5d684c57fe",
-                "reference": "35fbd67ccfa9dcc634493673b0c24a5d684c57fe",
+                "url": "https://api.github.com/repos/vimeo/psalm/zipball/deecc8e86e48a33d1e9f6ac199041085344def1d",
+                "reference": "deecc8e86e48a33d1e9f6ac199041085344def1d",
                 "shasum": ""
             },
             "require": {
@@ -8650,8 +8650,8 @@
                 "issues": "https://github.com/vimeo/psalm/issues",
                 "source": "https://github.com/vimeo/psalm"
             },
-            "time": "2026-12-15T22:54:11+00:00",
-            "published-time": "2026-12-16T00:43:31+00:00"
+            "time": "2026-12-16T10:36:24+00:00",
+            "published-time": "2026-12-16T10:36:55+00:00"
         },
         {
             "name": "webmozart/assert",
