@@ -29,7 +29,7 @@ class Search extends BaseController
         \Psr\Http\Message\ResponseInterface $response,
         array $args
     ): \Psr\Http\Message\ResponseInterface {
-        $workstation = \App::$http->readGetResult('/workstation/', ['resolveReferences' => 3])->getEntity();
+        $workstation = \App::$http->readGetResult('/workstation/', ['resolveReferences' => 2])->getEntity();
         $parameters = $this->readSearchParameters($request->getAttribute('validator'));
         if ($workstation->getUseraccount()->hasRole('audit_viewer')) {
             $parameters['hideNavigation'] = 1;

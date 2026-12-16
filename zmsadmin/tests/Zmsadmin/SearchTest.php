@@ -22,7 +22,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_Workstation_audit_viewer.json")
                 ],
                 [
@@ -55,7 +55,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_Workstation_audit_viewer.json")
                 ],
                 [
@@ -95,7 +95,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
@@ -123,7 +123,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_Workstation_audit_viewer.json")
                 ]
             ]
@@ -135,6 +135,41 @@ class SearchTest extends Base
         $this->assertStringContainsString('Standortübergreifend', (string) $response->getBody());
     }
 
+    public function testScopePickerShowsProviderFallbackWithoutAvailability(): void
+    {
+        $workstation = json_decode(
+            $this->readFixture('GET_workstation_basic.json'),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        $workstation['data']['useraccount']['departments'][0]['scopes'] = [[
+            'id' => 141,
+            'contact' => ['name' => null],
+            'shortName' => '',
+            'provider' => ['id' => 122217, 'source' => 'dldb'],
+            '$ref' => '/scope/141/',
+        ]];
+
+        $workstation['data']['useraccount']['departments'][0]['clusters'] = [];
+
+        $this->setApiCalls([[
+            'function' => 'readGetResult',
+            'url' => '/workstation/',
+            'parameters' => ['resolveReferences' => 2],
+            'response' => json_encode($workstation, JSON_THROW_ON_ERROR),
+        ]]);
+
+        $response = $this->render($this->arguments, [], []);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertStringContainsString(
+            'Standort gelöscht, ehemals: dldb-122217',
+            (string) $response->getBody()
+        );
+    }
+
     public function testRenderingWithHiddenNavigation()
     {
         $this->setApiCalls(
@@ -142,7 +177,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_Workstation_audit_viewer.json")
                 ]
             ]
@@ -161,7 +196,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_Workstation_audit_viewer.json")
                 ],
                 [
@@ -196,7 +231,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_Workstation_audit_viewer.json")
                 ],
                 [
@@ -231,7 +266,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
@@ -262,7 +297,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
@@ -291,7 +326,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture('GET_Workstation_Resolved2.json'),
                 ],
                 [
@@ -323,7 +358,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
@@ -351,7 +386,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
@@ -381,7 +416,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
@@ -431,7 +466,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
@@ -482,7 +517,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_Workstation_audit_viewer.json")
                 ]
             ]
@@ -506,7 +541,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ]
             ]
@@ -543,7 +578,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
@@ -591,7 +626,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
@@ -618,7 +653,7 @@ class SearchTest extends Base
                 [
                     'function' => 'readGetResult',
                     'url' => '/workstation/',
-                    'parameters' => ['resolveReferences' => 3],
+                    'parameters' => ['resolveReferences' => 2],
                     'response' => $this->readFixture("GET_workstation_basic.json")
                 ],
                 [
