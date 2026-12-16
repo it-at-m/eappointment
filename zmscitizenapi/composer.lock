@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "250037dffbad4d7618807bf22181b41d",
+    "content-hash": "ec49ca39c0bbc97dc6419e169cab1e01",
     "packages": [
         {
             "name": "aronduby/dump",
@@ -201,7 +201,7 @@
             "dist": {
                 "type": "path",
                 "url": "../mellon",
-                "reference": "497bb58c2633d19fccc5df95b6c199a9c1a0fbba"
+                "reference": "4dd644d20560c60d73328b77a01036e805266250"
             },
             "require": {
                 "ext-json": ">=0",
@@ -214,7 +214,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.39.0"
+                "vimeo/psalm": "7.41.0"
             },
             "type": "library",
             "autoload": {
@@ -251,7 +251,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsclient",
-                "reference": "cd965a14d1de5e52faaa6a596ef7387d49891a0b"
+                "reference": "b19718d2a0307b2972b921157596c02d25707659"
             },
             "require": {
                 "aronduby/dump": "^0.9",
@@ -276,7 +276,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.39.0"
+                "vimeo/psalm": "7.41.0"
             },
             "type": "library",
             "autoload": {
@@ -311,7 +311,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsentities",
-                "reference": "7e0a3a05f30e5c89aca6dd68b6961c71d3bd1b88"
+                "reference": "76c490435425cb79a3ad1527097cc3d978033cdc"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -336,7 +336,7 @@
                 "symfony/config": "^8.0",
                 "symfony/console": "^8.0",
                 "symfony/dependency-injection": "^8.0",
-                "vimeo/psalm": "7.39.0"
+                "vimeo/psalm": "7.41.0"
             },
             "type": "library",
             "autoload": {
@@ -371,7 +371,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsslim",
-                "reference": "fbb74ffbf78fdbf56de31769b528ba7ea74d2dd8"
+                "reference": "854f39abc5096b31e4a2c065321159543b0add5a"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -404,7 +404,7 @@
                 "symfony/config": "^8.0",
                 "symfony/console": "^8.0",
                 "symfony/dependency-injection": "^8.0",
-                "vimeo/psalm": "7.39.0"
+                "vimeo/psalm": "7.41.0"
             },
             "type": "library",
             "autoload": {
@@ -558,16 +558,16 @@
         },
         {
             "name": "firebase/php-jwt",
-            "version": "v7.3.0",
+            "version": "v7.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/googleapis/php-jwt.git",
-                "reference": "80013d089d8de1b69c8cf4b495d44c11738d8ef3"
+                "reference": "3fa0862d301f0a84395ae359332315206ae64bf3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/googleapis/php-jwt/zipball/80013d089d8de1b69c8cf4b495d44c11738d8ef3",
-                "reference": "80013d089d8de1b69c8cf4b495d44c11738d8ef3",
+                "url": "https://api.github.com/repos/googleapis/php-jwt/zipball/3fa0862d301f0a84395ae359332315206ae64bf3",
+                "reference": "3fa0862d301f0a84395ae359332315206ae64bf3",
                 "shasum": ""
             },
             "require": {
@@ -626,9 +626,10 @@
             ],
             "support": {
                 "issues": "https://github.com/googleapis/php-jwt/issues",
-                "source": "https://github.com/googleapis/php-jwt/tree/v7.3.0"
+                "source": "https://github.com/googleapis/php-jwt/tree/v7.3.1"
             },
-            "time": "2026-12-09T00:57:42+00:00"
+            "time": "2026-12-16T02:48:32+00:00",
+            "published-time": "2026-12-16T02:57:56+00:00"
         },
         {
             "name": "giggsey/libphonenumber-for-php",
@@ -1440,16 +1441,16 @@
         },
         {
             "name": "monolog/monolog",
-            "version": "3.13.0",
+            "version": "3.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Seldaek/monolog.git",
-                "reference": "1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac"
+                "reference": "e371dd283fca4d46506428fef72ba85f49b60530"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Seldaek/monolog/zipball/1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac",
-                "reference": "1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac",
+                "url": "https://api.github.com/repos/Seldaek/monolog/zipball/e371dd283fca4d46506428fef72ba85f49b60530",
+                "reference": "e371dd283fca4d46506428fef72ba85f49b60530",
                 "shasum": ""
             },
             "require": {
@@ -1462,7 +1463,7 @@
             "require-dev": {
                 "aws/aws-sdk-php": "^3.0",
                 "doctrine/couchdb": "~1.0@dev",
-                "elasticsearch/elasticsearch": "^7 || ^8",
+                "elasticsearch/elasticsearch": "^7 || ^8 || ^9",
                 "ext-json": "*",
                 "graylog2/gelf-php": "^1.4.2 || ^2.0",
                 "guzzlehttp/guzzle": "^7.4.5",
@@ -1474,10 +1475,10 @@
                 "phpstan/phpstan-deprecation-rules": "^2",
                 "phpstan/phpstan-strict-rules": "^2",
                 "phpunit/phpunit": "^10.5.17 || ^11.0.7",
-                "predis/predis": "^1.1 || ^2",
+                "predis/predis": "^1.1 || ^2 || ^3",
                 "psr/clock": "^1.0",
                 "rollbar/rollbar": "^4.0",
-                "ruflin/elastica": "^7 || ^8",
+                "ruflin/elastica": "^7 || ^8 || ^9",
                 "symfony/mailer": "^5.4 || ^6",
                 "symfony/mime": "^5.4 || ^6"
             },
@@ -1529,7 +1530,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Seldaek/monolog/issues",
-                "source": "https://github.com/Seldaek/monolog/tree/3.13.0"
+                "source": "https://github.com/Seldaek/monolog/tree/3.14.0"
             },
             "funding": [
                 {
@@ -1541,7 +1542,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T10:43:05+00:00"
+            "time": "2026-12-15T21:55:19+00:00",
+            "published-time": "2026-12-15T21:56:52+00:00"
         },
         {
             "name": "nette/schema",
@@ -11785,16 +11787,16 @@
         },
         {
             "name": "vimeo/psalm",
-            "version": "7.39.0",
+            "version": "7.41.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vimeo/psalm.git",
-                "reference": "81e867be53721eb12530d1e42155c5a5263e07a6"
+                "reference": "35fbd67ccfa9dcc634493673b0c24a5d684c57fe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vimeo/psalm/zipball/81e867be53721eb12530d1e42155c5a5263e07a6",
-                "reference": "81e867be53721eb12530d1e42155c5a5263e07a6",
+                "url": "https://api.github.com/repos/vimeo/psalm/zipball/35fbd67ccfa9dcc634493673b0c24a5d684c57fe",
+                "reference": "35fbd67ccfa9dcc634493673b0c24a5d684c57fe",
                 "shasum": ""
             },
             "require": {
@@ -11917,8 +11919,8 @@
                 "issues": "https://github.com/vimeo/psalm/issues",
                 "source": "https://github.com/vimeo/psalm"
             },
-            "time": "2026-12-13T22:37:19+00:00",
-            "published-time": "2026-12-14T00:55:59+00:00"
+            "time": "2026-12-15T22:54:11+00:00",
+            "published-time": "2026-12-16T00:43:31+00:00"
         },
         {
             "name": "webmozart/assert",
