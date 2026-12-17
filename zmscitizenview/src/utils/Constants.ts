@@ -27,7 +27,6 @@ export function getServiceBaseURL(): string {
 
 export const MAX_SLOTS = 96;
 
-/** Absolute calendar request boundary; individual locations may expose less. */
 export const MAX_BOOKABLE_IN_DAYS = 365;
 
 export const OFTEN_SEARCHED_SERVICES = new Map<string, string>([

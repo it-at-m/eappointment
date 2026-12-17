@@ -79,11 +79,6 @@ export const deleteAvailabilityInState = (state, deleteAvailability) => {
 
 export const formatTimestampDate = timestamp => moment(timestamp, 'X').format('YYYY-MM-DD')
 
-export function getMaxBookableInDays(scope) {
-    const value = Number(scope?.preferences?.appointment?.bookingHorizonDays)
-    return Number.isInteger(value) && value >= 1 && value <= 365 ? value : 180
-}
-
 export const getInitialState = (props) => Object.assign({}, {
     availabilitylist: [],
     selectedAvailability: null,
@@ -112,7 +107,10 @@ export const getNewAvailability = (timestamp, tempId, scope) => {
         description: 'Neue Öffnungszeit',
         startDate: timestamp,
         endDate: timestamp,
-        bookable: {},
+        bookable: {
+            ...(scope.preferences.appointment.startInDaysDefault ? { startInDays: scope.preferences.appointment.startInDaysDefault } : {}),
+            ...(scope.preferences.appointment.endInDaysDefault ? { endInDays: scope.preferences.appointment.endInDaysDefault } : {})
+        },
         multipleSlotsAllowed: 1,
         slotTimeInMinutes: scope.provider.data['slotTimeInMinutes'],
         weekday: {

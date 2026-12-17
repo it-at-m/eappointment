@@ -233,17 +233,36 @@ class AvailabilityPage extends Component {
     }
 
     prepareAvailabilityPayload() {
-        const availabilityList = this.state.availabilitylist
-            .filter(availability => availability.__modified === true || availability.tempId?.includes('__temp__'))
-            .map(availability => cleanupAvailabilityForSave({
-                ...availability,
-                bookable: {
-                    startInDays: availability.bookable?.startInDays ?? null,
-                    endInDays: availability.bookable?.endInDays ?? null
-                },
-                kind: availability.kind || 'default'
-            }));
-        return { availabilityList, selectedDate: formatTimestampDate(this.props.timestamp) };
+        const selectedDate = formatTimestampDate(this.props.timestamp);
+
+        const defaultStartInDays = this.props.scope?.preferences?.appointment?.startInDaysDefault ?? 0;
+        const defaultEndInDays = this.props.scope?.preferences?.appointment?.endInDaysDefault ?? 60;
+
+        const modifiedAvailabilities = this.state.availabilitylist.filter(availability => {
+            const isModified = availability.__modified === true;
+            const isTemporary = availability.tempId?.includes('__temp__');
+
+            // Keep conflicted/error availabilities in payload so backend can respond
+            // with detailed validation results instead of receiving an empty list.
+            return isModified || isTemporary;
+        });
+
+        const availabilityPayload = modifiedAvailabilities.map(availability => {
+            const availabilityForBackend = { ...availability };
+            delete availabilityForBackend.tempId;
+            availabilityForBackend.bookable.startInDays =
+                availabilityForBackend.bookable.startInDays ?? defaultStartInDays;
+            availabilityForBackend.bookable.endInDays =
+                availabilityForBackend.bookable.endInDays ?? defaultEndInDays;
+            availabilityForBackend.kind = availability.kind || 'default';
+
+            return cleanupAvailabilityForSave(availabilityForBackend);
+        });
+
+        return {
+            availabilityList: availabilityPayload,
+            selectedDate
+        };
     }
 
     updateSaveBarState(type, success) {

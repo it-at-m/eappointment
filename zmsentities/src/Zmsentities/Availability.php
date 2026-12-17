@@ -692,11 +692,8 @@ class Availability extends Schema\Entity
         return $errorList;
     }
 
-    public static function validateBookableDayRange(
-        int $startInDays,
-        int $endInDays,
-        int $maxBookableInDays = self::DEFAULT_BOOKING_HORIZON_DAYS
-    ): array {
+    public static function validateBookableDayRange(int $startInDays, int $endInDays, int $maxBookableInDays = self::DEFAULT_BOOKING_HORIZON_DAYS): array
+    {
         $errorList = [];
         if ($startInDays > $endInDays) {
             $errorList[] = [
