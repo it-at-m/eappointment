@@ -67,7 +67,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    image: mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
     container_name: zms-db
     restart: unless-stopped
     environment:
@@ -148,7 +148,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    image: quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
     container_name: zms-keycloak
     hostname: keycloak
     command:
@@ -173,7 +173,7 @@ services:
   # Master admin login lasts 60s. keycloakmigration keeps that one token for the
   # whole changelog, so lengthen it before init-keycloak logs in.
   init-keycloak-token:
-    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    image: quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
     container_name: zms-init-keycloak-token
     depends_on:
       keycloak:
@@ -204,7 +204,7 @@ services:
 
   # 0.2.131 JAR is Java 24; upstream image still ships a 23 JRE.
   init-keycloak-jar:
-    image: klg71/keycloakmigration:0.3.1@sha256:9ddc34b452c29d00506bf4e935123a6bd354561ba87b84b2c3c760a13794d173
+    image: klg71/keycloakmigration:0.3.2@sha256:e672d8456fd772b3e9d0b5083fd33a7b8befadbc140dab9d777752004f94b17f
     # Image is amd64-only. Apple Silicon (arm64) still works: Podman emulates this
     # one-shot `cp`. Java itself runs natively on Temurin below.
     platform: linux/amd64
