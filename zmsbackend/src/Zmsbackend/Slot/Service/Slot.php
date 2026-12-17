@@ -28,7 +28,7 @@ class Slot extends \BO\Zmsbackend\Base
     /**
      * Exclusive safety boundary: the maximum supported horizon is 365 days.
      */
-    const int MAX_DAYS_OF_SLOT_CALCULATION = 366;
+    const int MAX_DAYS_OF_SLOT_CALCULATION = ScopeEntity::MAX_BOOKING_HORIZON_DAYS + 1;
 
     /**
      * @return \BO\Zmsentities\Collection\SlotList

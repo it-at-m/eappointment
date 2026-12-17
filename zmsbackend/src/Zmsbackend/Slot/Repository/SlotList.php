@@ -37,6 +37,7 @@ class SlotList extends \BO\Zmsbackend\Query\Base
 
             -- collect settings for the availability to calculate missing slots
             o.OeffnungszeitID AS availability__id,
+            o.booking_horizon_days AS availability__bookingHorizonDays,
             o.multiple_slots_allowed AS availability__multipleSlotsAllowed,
             o.every_x_weeks AS availability__repeat__afterWeeks,
             o.every_other_week AS availability__repeat__weekOfMonth,

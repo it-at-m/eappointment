@@ -38,6 +38,46 @@ class CalendarAvailabilityTest extends Base
         }
     }
 
+    public function testCalendarReturnsGeneratedSlotsOnDay365(): void
+    {
+        $now = static::$now;
+        $lastBookableDay = $now->modify('+365 days');
+        $date = $lastBookableDay->format('Y-m-d');
+        $availability = (new \BO\Zmsbackend\Availability\Service\Availability())->writeEntity(
+            new \BO\Zmsentities\Availability([
+                'scope' => ['id' => 141],
+                'description' => 'Day 365',
+                'bookingHorizonDays' => 365,
+                'startDate' => $lastBookableDay->getTimestamp(),
+                'endDate' => $lastBookableDay->getTimestamp(),
+                'startTime' => '08:00:00',
+                'endTime' => '09:00:00',
+                'weekday' => [strtolower($lastBookableDay->format('l')) => 1],
+                'bookable' => ['startInDays' => 0, 'endInDays' => 365],
+                'workstationCount' => ['intern' => 1, 'public' => 1],
+                'slotTimeInMinutes' => 15,
+            ]),
+            2
+        );
+        $written = (new \BO\Zmsbackend\Slot\Service\Slot())->writeByAvailability($availability, $now);
+        $this->assertTrue($written, implode('; ', $availability['processingNote'] ?? []));
+
+        $result = (new Query())->readFromQuery(
+            $now,
+            'public',
+            1,
+            $date,
+            $date,
+            '122217',
+            '120703',
+            '1',
+            'dldb',
+            'dldb'
+        );
+        $this->assertSame($date, $result['days'][0]['date'] ?? null);
+        $this->assertContains($lastBookableDay->setTime(8, 0)->getTimestamp(), $result['days'][0]['appointments']['122217']);
+    }
+
     public function testSlotsWindowOutsideHorizonDoesNotThrow()
     {
         $start = \App::$now;

@@ -11,7 +11,7 @@ namespace BO\Zmsentities;
  *
  * @property int|string $id
  * @property Scope|array $scope
- * @property int|string|null $bookingHorizonDays Current scope booking horizon, resolved from the scope
+ * @property int|string|null $bookingHorizonDays Scope booking horizon when the availability was saved
  * @property string|null $description
  * @property array $workstationCount
  * @property int|string|null $slotTimeInMinutes
@@ -136,7 +136,8 @@ class Availability extends Schema\Entity
         if ($this->getStartDateTime()->getTimestamp() > $stopDate->getTimestamp()) {
             return false;
         }
-        return $this->hasDateBetween($this->getBookableStart($now), $this->getBookableEnd($now), $now);
+        // Search whole calendar days, including the last day when its opening ends before today's clock time.
+        return $this->hasDateBetween($this->getBookableStart($now), $stopDate->setTime(23, 59, 59), $now);
     }
 
     /**
@@ -401,26 +402,16 @@ class Availability extends Schema\Entity
     public function getBookableEnd(\DateTimeInterface $now)
     {
         $now = Helper\DateTime::create($now);
-        $availabilityEnd = Helper\Property::create($this)->bookable->endInDays->get();
-        $time = $this->getEndDateTime()->format('H:i:s');
-        if (null !== $availabilityEnd) {
-            $endInDays = (int) $availabilityEnd;
-        } else {
-            $scopeEnd = Helper\Property::create($this)->scope->preferences->appointment->endInDaysDefault->get();
-            if (null === $scopeEnd) {
-                throw new \BO\Zmsentities\Exception\ProcessBookableFailed(
-                    "Undefined end time for booking, try to set the scope properly"
-                );
-            }
-            $endInDays = (int) $scopeEnd;
+        $properties = $this->toProperty();
+        $endInDays = $properties->bookable->endInDays->get()
+            ?? $properties->scope->preferences->appointment->endInDaysDefault->get();
+        if (null === $endInDays) {
+            throw new \BO\Zmsentities\Exception\ProcessBookableFailed(
+                "Undefined end time for booking, try to set the scope properly"
+            );
         }
-        $horizon = $this->getBookingHorizonDays();
-        $endInDays = min(
-            $endInDays,
-            (int) $horizon,
-            Scope::MAX_BOOKING_HORIZON_DAYS
-        );
-        return $now->modify('+' . $endInDays . 'days')->modify($time);
+        $endInDays = min((int) $endInDays, $this->getBookingHorizonDays());
+        return $now->modify('+' . $endInDays . 'days')->modify($this->getEndDateTime()->format('H:i:s'));
     }
 
     public function getBookingHorizonDays(): int
