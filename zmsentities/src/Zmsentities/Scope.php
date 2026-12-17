@@ -28,11 +28,6 @@ class Scope extends Schema\Entity implements Useraccount\AccessInterface
             'source' => 'dldb',
             'contact' => new Contact(),
             'provider' => new Provider(),
-            'preferences' => [
-                'appointment' => [
-                    'bookingHorizonDays' => self::DEFAULT_BOOKING_HORIZON_DAYS,
-                ],
-            ],
             'shortName' => '',
             'dayoff' => new DayoffList()
         ];
@@ -60,79 +55,6 @@ class Scope extends Schema\Entity implements Useraccount\AccessInterface
         return ($days !== false && $days >= 1 && $days <= self::MAX_BOOKING_HORIZON_DAYS)
             ? $days
             : self::DEFAULT_BOOKING_HORIZON_DAYS;
-    }
-
-    public function assertValidBookingHorizon(): void
-    {
-        $value = $this->getPreference(
-            'appointment',
-            'bookingHorizonDays',
-            false,
-            self::DEFAULT_BOOKING_HORIZON_DAYS
-        );
-        $days = filter_var($value, FILTER_VALIDATE_INT);
-        if ($days !== false && $days >= 1 && $days <= self::MAX_BOOKING_HORIZON_DAYS) {
-            return;
-        }
-        $this->throwBookingConfigurationError(
-            'preferences/appointment/bookingHorizonDays',
-            'Der Buchungshorizont muss eine ganze Zahl zwischen 1 und 365 Tagen sein.',
-            $value
-        );
-    }
-
-    public function assertValidBookableDefault(): void
-    {
-        $maxBookableInDays = $this->getBookingHorizonDays();
-        $startInDays = $this->getPreference('appointment', 'startInDaysDefault', false, 1);
-        $start = filter_var($startInDays, FILTER_VALIDATE_INT);
-        $errors = [];
-        if ($start === false || $start < 0 || $start > $maxBookableInDays) {
-            $path = '/preferences/appointment/startInDaysDefault';
-            $message = sprintf('„Buchbar von“ darf den Buchungshorizont von %d Tagen nicht überschreiten.', $maxBookableInDays);
-            $errors[$path] = [
-                'messages' => ['maximum' => $message],
-                'headline' => $path,
-                'failed' => 1,
-                'data' => $startInDays,
-            ];
-        }
-
-        $endInDays = $this->getPreference('appointment', 'endInDaysDefault', false, 60);
-        $end = filter_var($endInDays, FILTER_VALIDATE_INT);
-        if ($end === false || $end < 0 || $end > $maxBookableInDays) {
-            $path = '/preferences/appointment/endInDaysDefault';
-            $message = sprintf('„Buchbar bis“ darf den Buchungshorizont von %d Tagen nicht überschreiten.', $maxBookableInDays);
-            $errors[$path] = [
-                'messages' => ['maximum' => $message],
-                'headline' => $path,
-                'failed' => 1,
-                'data' => $endInDays,
-            ];
-        }
-        if (!$errors) {
-            return;
-        }
-
-        $exception = new Exception\SchemaValidation(
-            sprintf('„Buchbar von/bis“ darf den Buchungshorizont von %d Tagen nicht überschreiten.', $maxBookableInDays)
-        );
-        $exception->setSchemaName($this->getEntityName());
-        $exception->data = $errors;
-        throw $exception;
-    }
-
-    private function throwBookingConfigurationError(string $path, string $message, mixed $value): never
-    {
-        $exception = new Exception\SchemaValidation($message);
-        $exception->setSchemaName($this->getEntityName());
-        $exception->data['/' . $path] = [
-            'messages' => ['maximum' => $message],
-            'headline' => '/' . $path,
-            'failed' => 1,
-            'data' => $value,
-        ];
-        throw $exception;
     }
 
     public function getEmailFrom(): mixed

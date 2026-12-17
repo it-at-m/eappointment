@@ -24,15 +24,11 @@ class ScopeUpdate extends \BO\Zmsbackend\Api\BaseController
         array $args
     ) {
         $input = Validator::input()->isJson()->assertValid()->getValue();
-        $existingScope = (new \BO\Zmsbackend\Scope\Service\Scope())->readEntity($args['id'], 1);
+        $service = new Scope();
+        $existingScope = $service->readEntity($args['id']);
         if (! $existingScope) {
             throw new \BO\Zmsbackend\Scope\Exception\ScopeNotFound();
         }
-        $scope = clone $existingScope;
-        $scope->addData($input);
-        $scope->id = $existingScope->id;
-        $scope->testValid('de_DE', 1);
-
         $user = new \BO\Zmsbackend\Helper\User($request, 2);
         $user->checkAnyPermission(
             'restrictedscope',
@@ -43,35 +39,8 @@ class ScopeUpdate extends \BO\Zmsbackend\Api\BaseController
         );
 
         $useraccount = \BO\Zmsbackend\Helper\User::readWorkstation()->getUseraccount();
-        $isTechnicalAdmin = $useraccount->isSuperUser() || $useraccount->hasRole('system_admin');
-        $incomingAppointmentPreferences = $input['preferences']['appointment'] ?? [];
-        $horizonWasSubmitted = array_key_exists('bookingHorizonDays', $incomingAppointmentPreferences);
-        $requestedHorizon = $incomingAppointmentPreferences['bookingHorizonDays'] ?? null;
-        $horizonChanged = $horizonWasSubmitted
-            && filter_var($requestedHorizon, FILTER_VALIDATE_INT) !== $existingScope->getBookingHorizonDays();
-        if ($horizonWasSubmitted && $horizonChanged && !$isTechnicalAdmin) {
-            throw new \BO\Zmsentities\Exception\UserAccountMissingRights(
-                'Only technical administrators may change the booking horizon'
-            );
-        }
-
-        if ($horizonChanged) {
-            $scope->assertValidBookingHorizon();
-        }
-        $bookableDefaultsChanged =
-            (string) $existingScope->getPreference('appointment', 'startInDaysDefault', false, 1)
-                !== (string) $scope->getPreference('appointment', 'startInDaysDefault', false, 1)
-            || (string) $existingScope->getPreference('appointment', 'endInDaysDefault', false, 60)
-                !== (string) $scope->getPreference('appointment', 'endInDaysDefault', false, 60);
-        if ($horizonChanged || $bookableDefaultsChanged) {
-            $scope->assertValidBookableDefault();
-        }
-        if (! \BO\Zmsbackend\Helper\User::readWorkstation()->getUseraccount()->hasPermissions(['scope'])) {
-            $scope = $scope->withProviderSourceFrom($existingScope);
-        }
-
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
-        $message->data = (new \BO\Zmsbackend\Scope\Service\Scope())->updateEntity($scope->id, $scope);
+        $message->data = $service->updateFromInput($existingScope->id, $input, $useraccount);
 
         $response = Render::withLastModified($response, time(), '0');
         $response = Render::withJson($response, $message, $message->getStatuscode());

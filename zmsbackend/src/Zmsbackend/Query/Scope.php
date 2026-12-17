@@ -9,6 +9,8 @@ class Scope extends Base implements MappingInterface
      */
     const string TABLE = 'standort';
 
+    const string QUERY_LOCK_SCOPE = 'SELECT StandortID FROM standort WHERE StandortID = :scope_id FOR UPDATE';
+
     const string QUERY_BY_DEPARTMENTID = 'SELECT
             scope.`StandortID` AS id
         FROM `standort` scope
@@ -468,9 +470,7 @@ class Scope extends Base implements MappingInterface
     private function setDefaultValues(array $data)
     {
         $bookingHorizonKey = $this->getPrefixed('preferences__appointment__bookingHorizonDays');
-        if (!isset($data[$bookingHorizonKey]) || $data[$bookingHorizonKey] === null) {
-            $data[$bookingHorizonKey] = \BO\Zmsentities\Scope::DEFAULT_BOOKING_HORIZON_DAYS;
-        }
+        $data[$bookingHorizonKey] ??= \BO\Zmsentities\Scope::DEFAULT_BOOKING_HORIZON_DAYS;
 
         if ($this->shouldLoadEntity('scopemail')) {
             $this->setIfEmpty($data, 'preferences__client__emailFrom', [

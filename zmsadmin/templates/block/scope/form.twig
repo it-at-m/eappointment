@@ -145,8 +145,7 @@
 				<legend>Grundkonfiguration der Terminvergabe</legend>
 				<div class="panel--heavy">
                     {% set bookingHorizonDays = scope.preferences.appointment.bookingHorizonDays|default(180, true) %}
-                    {% set isTechnicalAdmin = workstation.useraccount.permissions.superuser|default(false)
-                        or 'system_admin' in workstation.useraccount.roles|default([]) %}
+                    {% set isTechnicalAdmin = permissions.superuser|default(false) %}
                     {% set currentStartInDays = scope.preferences.appointment.startInDaysDefault|default(2) %}
                     {% set maxStartInDays = min(99, bookingHorizonDays) %}
                     {% if currentStartInDays > maxStartInDays %}
@@ -172,7 +171,7 @@
                     ) }}
 
 					{{ formgroup(
-                        {"label": "Buchbar von:", "description": "Standardwert für neu angelegte Öffnungszeiten; kann dort individuell überschrieben werden. Die tatsächliche Buchbarkeit richtet sich zusätzlich nach dem Buchungshorizont."},
+                        {"label": "Buchbar von:", "description": "Standardwert für neu angelegte Öffnungszeiten; kann dort individuell überschrieben werden. Die tatsächliche Buchbarkeit richtet sich zusätzlich nach dem Buchungshorizont.", "errors": exception.data['/preferences/appointment/startInDaysDefault'].messages},
                         [{
                             "type":"input",
                             "parameter": {
@@ -188,7 +187,7 @@
                     ) }}
 
                     {{ formgroup(
-                        {"label": "Buchbar bis:", "description": "Standardwert für neu angelegte Öffnungszeiten; kann dort individuell überschrieben werden. Die tatsächliche Buchbarkeit richtet sich zusätzlich nach dem Buchungshorizont."},
+                        {"label": "Buchbar bis:", "description": "Standardwert für neu angelegte Öffnungszeiten; kann dort individuell überschrieben werden. Die tatsächliche Buchbarkeit richtet sich zusätzlich nach dem Buchungshorizont.", "errors": exception.data['/preferences/appointment/endInDaysDefault'].messages},
                         [{
                             "type":"input",
                             "parameter": {
@@ -206,7 +205,8 @@
                     {{ formgroup(
                         {
                             "label": "Buchungshorizont (Tage):",
-                            "description": "Begrenzt die Slotberechnung standortweit. Bereits angelegte Öffnungszeiten müssen erneut gespeichert werden, damit ein erhöhter/reduzierter Buchungshorizont für sie gilt. Standardwert: 180 Tage; technische Admins können bis auf 365 Tage erhöhen."
+                            "description": "Begrenzt die Slotberechnung standortweit. Bereits angelegte Öffnungszeiten müssen erneut gespeichert werden, damit ein erhöhter/reduzierter Buchungshorizont für sie gilt. Standardwert: 180 Tage; technische Admins können bis auf 365 Tage erhöhen.",
+                            "errors": exception.data['/preferences/appointment/bookingHorizonDays'].messages
                         },
                         [{
                             "type":"input",
@@ -219,7 +219,7 @@
                                 "max": 365,
                                 "width": 1,
                                 "integer": true,
-                                "readonly": not isTechnicalAdmin
+                                "disabled": not isTechnicalAdmin
                             }
                         }]
                     ) }}

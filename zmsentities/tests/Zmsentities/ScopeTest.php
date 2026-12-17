@@ -25,9 +25,11 @@ class ScopeTest extends EntityCommonTests
 
     public function testBookingHorizonDefaultsTo180Days(): void
     {
+        $scope = new \BO\Zmsentities\Scope();
+        $this->assertArrayNotHasKey('preferences', $scope->getArrayCopy());
         $this->assertSame(
             \BO\Zmsentities\Scope::DEFAULT_BOOKING_HORIZON_DAYS,
-            (new \BO\Zmsentities\Scope())->getBookingHorizonDays()
+            $scope->getBookingHorizonDays()
         );
     }
 
@@ -56,27 +58,6 @@ class ScopeTest extends EntityCommonTests
 
         $this->expectException(\BO\Zmsentities\Exception\SchemaValidation::class);
         $scope->testValid('de_DE', 1);
-    }
-
-    public function testBookableDefaultErrorsIdentifyBothFieldsWhenBothExceedHorizon(): void
-    {
-        $scope = $this->getExample();
-        $scope->preferences['appointment']['bookingHorizonDays'] = 180;
-        $scope->preferences['appointment']['startInDaysDefault'] = 200;
-        $scope->preferences['appointment']['endInDaysDefault'] = 300;
-
-        try {
-            $scope->assertValidBookableDefault();
-            $this->fail('Expected SchemaValidation for defaults above the booking horizon');
-        } catch (\BO\Zmsentities\Exception\SchemaValidation $exception) {
-            $this->assertSame(
-                [
-                    '/preferences/appointment/startInDaysDefault',
-                    '/preferences/appointment/endInDaysDefault',
-                ],
-                array_keys($exception->data)
-            );
-        }
     }
 
     public function testWithCleanedUpFormData()

@@ -13,8 +13,14 @@ class ScopeTest extends Base
     protected $classname = "Scope";
 
     #[\Override]
-    public function testRendering()
+    #[\PHPUnit\Framework\Attributes\TestWith([true])]
+    #[\PHPUnit\Framework\Attributes\TestWith([false])]
+    public function testRendering(bool $isSuperuser = true)
     {
+        $workstation = json_decode($this->readFixture('GET_Workstation_Resolved2.json'), true);
+        $workstation['data']['useraccount']['permissions']['superuser'] = $isSuperuser;
+        $workstation['data']['useraccount']['permissions']['scope'] = $isSuperuser;
+        $workstation['data']['useraccount']['permissions']['restrictedscope'] = true;
         $this->setApiCalls(
             [
                 [
@@ -24,7 +30,7 @@ class ScopeTest extends Base
                         'resolveReferences' => 1,
                         'gql' => \BO\Zmsadmin\Helper\GraphDefaults::getWorkstation()
                     ],
-                    'response' => $this->readFixture("GET_Workstation_Resolved2.json")
+                    'response' => json_encode($workstation)
                 ],
                 [
                     'function' => 'readGetResult',
@@ -81,11 +87,12 @@ class ScopeTest extends Base
         $this->assertSame(
             1,
             preg_match(
-                '/<input\b(?=[^>]*name="preferences\[appointment\]\[bookingHorizonDays\]")'
-                . '(?![^>]*readonly="readonly")[^>]*>/',
-                $body
+                '/<input\b[^>]*name="preferences\[appointment\]\[bookingHorizonDays\]"[^>]*>/',
+                $body,
+                $input
             )
         );
+        $this->assertSame(!$isSuperuser, str_contains($input[0], 'disabled="disabled"'));
         $this->assertStringContainsString('id="scopeBookingHorizonDays"', $body);
         $this->assertStringContainsString('id="scopeStartInDaysDefault"', $body);
         $this->assertStringContainsString('id="scopeEndInDaysDefault"', $body);

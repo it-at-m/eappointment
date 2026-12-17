@@ -41,7 +41,6 @@ class GraphDefaults
     }
     useraccount {
         permissions
-        roles
         id
     }
 }

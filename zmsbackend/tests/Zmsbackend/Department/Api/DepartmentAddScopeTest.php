@@ -26,6 +26,10 @@ class DepartmentAddScopeTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->assertStringContainsString('scope.json', (string)$response->getBody());
         $this->assertStringContainsString('"shortName":"Test Scope"', (string)$response->getBody());
         $this->assertTrue(200 == $response->getStatusCode());
+        $scopeId = json_decode((string) $response->getBody(), true)['data']['id'];
+        $storedHorizon = (new \BO\Zmsbackend\Preferences\Service\Preferences())
+            ->readProperty('scope', $scopeId, 'appointment', 'bookingHorizonDays');
+        $this->assertSame(180, (int) $storedHorizon);
     }
 
     public function testAppointmentAdminCannotSetExtendedBookingHorizonOnNewScope(): void
