@@ -87,6 +87,7 @@ class ScopeTest extends Base
             )
         );
         $this->assertStringContainsString('id="scopeBookingHorizonDays"', $body);
+        $this->assertStringContainsString('id="scopeStartInDaysDefault"', $body);
         $this->assertStringContainsString('id="scopeEndInDaysDefault"', $body);
         $this->assertEquals(200, $response->getStatusCode());
     }
