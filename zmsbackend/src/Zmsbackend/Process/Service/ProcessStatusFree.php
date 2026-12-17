@@ -150,11 +150,16 @@ class ProcessStatusFree extends Process
         [, $dayQuery, $days] = $this->prepareCalendarAndDays($calendar, $now, $slotsRequired);
         $days = array_filter($days, static fn ($day) => $day->format('Y-m-d') >= $today);
         $condition = Repository::buildDaysCondition($days);
+        $rows = $this->fetchAll(
+            sprintf(Repository::QUERY_SELECT_FREE_DATES, $condition),
+            [
+                'slotType' => 'intern',
+                'forceRequiredSlots' => max(1, $slotsRequired),
+            ]
+        );
+
         $availableDates = [];
-        foreach ($this->fetchAll(sprintf(Repository::QUERY_SELECT_FREE_DATES, $condition), [
-            'slotType' => 'intern',
-            'forceRequiredSlots' => max(1, $slotsRequired),
-        ]) as $row) {
+        foreach ($rows as $row) {
             $date = sprintf('%04d-%02d-%02d', $row['year'], $row['month'], $row['day']);
             if ($date !== $today || $row['lastTime'] > $currentTime) {
                 $availableDates[$date] = true;

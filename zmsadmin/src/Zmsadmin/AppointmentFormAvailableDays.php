@@ -24,11 +24,8 @@ class AppointmentFormAvailableDays extends BaseController
 
         $validator = $request->getAttribute('validator');
         $month = $validator->getParameter('month')->isString()->getValue();
-        if (!is_string($month) || !preg_match('/^[0-9]{4}-[0-9]{2}$/D', $month)) {
-            return Render::withJson($response, ['error' => 'Invalid month'], 400);
-        }
-        $firstDay = \DateTimeImmutable::createFromFormat('!Y-m', $month, \App::$now->getTimezone());
-        if (!$firstDay || $firstDay->format('Y-m') !== $month) {
+        $firstDay = $this->parseMonthStart($month);
+        if ($firstDay === null) {
             return Render::withJson($response, ['error' => 'Invalid month'], 400);
         }
 
@@ -72,5 +69,19 @@ class AppointmentFormAvailableDays extends BaseController
         }
 
         return Render::withJson($response, $availability);
+    }
+
+    private function parseMonthStart(mixed $month): ?\DateTimeImmutable
+    {
+        if (!is_string($month) || !preg_match('/^[0-9]{4}-[0-9]{2}$/D', $month)) {
+            return null;
+        }
+
+        $firstDay = \DateTimeImmutable::createFromFormat('!Y-m', $month, \App::$now->getTimezone());
+        if ($firstDay === false || $firstDay->format('Y-m') !== $month) {
+            return null;
+        }
+
+        return $firstDay;
     }
 }
