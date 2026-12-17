@@ -1,5 +1,5 @@
 import moment from 'moment';
-import { getMaxBookableInDays } from '../maxBookableInDays';
+import { getMaxBookableInDays } from '../helpers';
 
 const validate = (data, props) => {
     const currentTime = new Date();
@@ -154,18 +154,14 @@ function validateNullValues(data) {
 function validateBookableDayRange(data) {
     const errorList = [];
 
-    const startInDays = parseInt(
-        data.bookable?.startInDays !== undefined && data.bookable?.startInDays !== null && data.bookable?.startInDays !== '' 
-            ? data.bookable.startInDays 
-            : data.scope?.preferences?.appointment?.startInDaysDefault || 0, 
-        10
-    );
-    const endInDays = parseInt(
-        data.bookable?.endInDays !== undefined && data.bookable?.endInDays !== null && data.bookable?.endInDays !== '' 
-            ? data.bookable.endInDays 
-            : data.scope?.preferences?.appointment?.endInDaysDefault ?? 60,
-        10
-    );
+    const defaults = data.scope?.preferences?.appointment;
+    const maxBookableInDays = getMaxBookableInDays(data.scope);
+    const start = data.bookable?.startInDays;
+    const end = data.bookable?.endInDays;
+    const defaultStart = defaults?.startInDaysDefault ?? 1;
+    const defaultEnd = Math.min(defaults?.endInDaysDefault ?? 60, maxBookableInDays);
+    const startInDays = Number(start === '' ? defaultStart : (start ?? defaultStart));
+    const endInDays = Number(end === '' ? defaultEnd : (end ?? defaultEnd));
 
     if (startInDays > endInDays) {
         errorList.push({
@@ -173,8 +169,6 @@ function validateBookableDayRange(data) {
             message: 'Bitte geben Sie im Feld \'von\' eine kleinere Zahl ein als im Feld \'bis\', wenn Sie bei \'Buchbar\' sind.'
         });
     }
-    const maxBookableInDays = getMaxBookableInDays(data.scope);
-
     if ((data.__modified || !data.id) && (
         (Number.isFinite(startInDays) && startInDays > maxBookableInDays) ||
         (Number.isFinite(endInDays) && endInDays > maxBookableInDays)

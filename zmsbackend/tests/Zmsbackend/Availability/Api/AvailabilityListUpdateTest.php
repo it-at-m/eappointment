@@ -385,9 +385,14 @@ class AvailabilityListUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->assertEquals('Bitte geben Sie im Feld \'von\' eine kleinere Zahl ein als im Feld \'bis\', wenn Sie bei \'Buchbar\' sind.', $messageData['errors'][0]['message']);
     }
 
-    public function testBookableDayRangeAboveScopeHorizonIsRejected(): void
+    #[\PHPUnit\Framework\Attributes\TestWith([181, 400])]
+    #[\PHPUnit\Framework\Attributes\TestWith([null, 200])]
+    public function testBookableEndHonorsHorizon(?int $endInDays, int $expectedStatus): void
     {
         $this->setWorkstation()->getUseraccount()->setPermissions('availability');
+        \BO\Zmsbackend\Connection\Select::getWriteConnection()->perform(
+            'UPDATE standort SET Termine_bis = 240 WHERE StandortID = 141'
+        );
         $response = $this->render([], [
             '__body' => '{
                 "availabilityList": [
@@ -408,7 +413,7 @@ class AvailabilityListUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
                         "startTime": "09:00:00",
                         "endTime": "17:00:00",
                         "slotTimeInMinutes": 60,
-                        "bookable": {"startInDays": 1, "endInDays": 181},
+                        "bookable": {"startInDays": 1, "endInDays": ' . json_encode($endInDays) . '},
                         "workstationCount": {"public": 1, "intern": 1}
                     }
                 ],
@@ -417,11 +422,13 @@ class AvailabilityListUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
         ], []);
 
         $responseData = json_decode((string) $response->getBody(), true);
-        $messageData = json_decode($responseData['meta']['message'], true);
-        $this->assertSame(
-            [400, 'bookableDayRangeMax'],
-            [$response->getStatusCode(), $messageData['errors'][0]['type']]
-        );
+        $this->assertSame($expectedStatus, $response->getStatusCode());
+        if ($expectedStatus === 400) {
+            $messageData = json_decode($responseData['meta']['message'], true);
+            $this->assertSame('bookableDayRangeMax', $messageData['errors'][0]['type']);
+        } else {
+            $this->assertSame(180, (int) $responseData['data'][0]['bookable']['endInDays']);
+        }
     }
 
     public function testTypeValidation()

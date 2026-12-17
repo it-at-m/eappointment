@@ -2,6 +2,8 @@
 
 namespace BO\Zmsbackend\Slot\Service;
 
+use BO\Zmsbackend\Config\Service\Config;
+use BO\Zmsbackend\Helper\CalculateSlots;
 use BO\Zmsdldb\Helper\DateTime;
 use BO\Zmsentities\Slot as Entity;
 use BO\Zmsentities\Collection\SlotList as Collection;
@@ -500,6 +502,16 @@ class Slot extends \BO\Zmsbackend\Base
         }
         $availability['processingNote'][] = 'not outdated';
         return false;
+    }
+
+    public function writeCalculatedSlots(AvailabilityEntity $availability, bool $checkConfigOnSave = false): void
+    {
+        $preference = $checkConfigOnSave ? 'calculateSlotsOnSave' : 'calculateSlotsOnDemand';
+        $config = (new Config())->readEntity();
+        if (in_array(getenv('ZMS_ENV'), explode(',', $config->getPreference('availability', $preference)))) {
+            $this->writeByAvailability($availability, \App::$now);
+            (new CalculateSlots(\App::DEBUG))->writePostProcessingByScope($availability->scope, \App::$now);
+        }
     }
 
     /**

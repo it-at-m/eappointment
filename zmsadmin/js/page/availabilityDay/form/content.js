@@ -4,8 +4,7 @@ import * as Inputs from '../../../lib/inputs'
 import AvailabilityDatePicker from './datepicker'
 const { Label, FormGroup, Controls, Description } = Inputs
 import { range } from '../../../lib/utils'
-import { weekDayList, availabilitySeries, availabilityTypes, getDataValuesFromForm } from '../helpers'
-import { getMaxBookableInDays } from '../maxBookableInDays'
+import { weekDayList, availabilitySeries, availabilityTypes, getDataValuesFromForm, getMaxBookableInDays } from '../helpers'
 import ErrorBar from '../errorBar'
 
 // eslint-disable-next-line complexity
@@ -29,6 +28,8 @@ const FormContent = (props) => {
         );
     const calenderDisabled = data.type && data.slotTimeInMinutes ? false : true;
     const inputDisabled = (hasEndTimePastError && !isNewAvailability) || calenderDisabled;
+    const maxBookableInDays = getMaxBookableInDays(data.scope);
+    const defaultEndInDays = Math.min(data.scope.preferences.appointment.endInDaysDefault ?? 60, maxBookableInDays);
 
     const isUnsafedSpontaneous = data.id == 0;
 
@@ -211,7 +212,7 @@ const FormContent = (props) => {
                                 <Inputs.Text name="open_from"
                                     width="3"
                                     value={data.open_from}
-                                    attributes={{ placeholder: data.scope.preferences.appointment.startInDaysDefault, "id": "AvDayOpenfrom", "aria-describedby": "help_AvDayOpenfromto", "disabled": inputDisabled, max: getMaxBookableInDays(data.scope) }}
+                                    attributes={{ placeholder: data.scope.preferences.appointment.startInDaysDefault ?? 1, "id": "AvDayOpenfrom", "aria-describedby": "help_AvDayOpenfromto", "disabled": inputDisabled }}
                                     {...{ onChange }}
                                 />
                             </Controls>
@@ -220,12 +221,12 @@ const FormContent = (props) => {
                                 <Inputs.Text name="open_to"
                                     width="3"
                                     value={data.open_to}
-                                    attributes={{ placeholder: data.scope.preferences.appointment.endInDaysDefault, "id": "AvDayOpento", "aria-describedby": "help_AvDayOpenfromto", "disabled": inputDisabled, max: getMaxBookableInDays(data.scope) }}
+                                    attributes={{ placeholder: defaultEndInDays, "id": "AvDayOpento", "aria-describedby": "help_AvDayOpenfromto", "disabled": inputDisabled }}
                                     {...{ onChange }}
                                 />
                                 <span aria-hidden="true"> Tage im voraus</span>
                             </Controls>
-                            <Description attributes={{ "id": "help_AvDayOpenfromto" }}>Tage im Voraus, höchstens {getMaxBookableInDays(data.scope)}. Keine Eingabe übernimmt den Standort-Default.</Description>
+                            <Description attributes={{ "id": "help_AvDayOpenfromto" }}>Tage im Voraus, höchstens {maxBookableInDays}. Keine Eingabe übernimmt den Standort-Standardwert innerhalb des Buchungshorizonts.</Description>
                         </FormGroup>
                     </div>
                 </fieldset>
