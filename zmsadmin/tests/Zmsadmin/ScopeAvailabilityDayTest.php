@@ -17,8 +17,6 @@ class ScopeAvailabilityDayTest extends Base
     public function testRendering()
     {
         $startDate = new \DateTimeImmutable('2016-04-01');
-        $scopeResponse = json_decode($this->readFixture("GET_scope_141.json"), true);
-        $scopeResponse['data']['preferences']['appointment']['bookingHorizonDays'] = "200";
 
         $this->setApiCalls(
             [
@@ -36,7 +34,7 @@ class ScopeAvailabilityDayTest extends Base
                     'parameters' => [
                         'resolveReferences' => 3
                     ],
-                    'response' => json_encode($scopeResponse)
+                    'response' => $this->readFixture("GET_scope_141_booking_horizon.json")
                 ],
                 [
                     'function' => 'readGetResult',

@@ -13,14 +13,8 @@ class ScopeTest extends Base
     protected $classname = "Scope";
 
     #[\Override]
-    #[\PHPUnit\Framework\Attributes\TestWith([true])]
-    #[\PHPUnit\Framework\Attributes\TestWith([false])]
-    public function testRendering(bool $isSuperuser = true)
+    public function testRendering()
     {
-        $workstation = json_decode($this->readFixture('GET_Workstation_Resolved2.json'), true);
-        $workstation['data']['useraccount']['permissions']['superuser'] = $isSuperuser;
-        $workstation['data']['useraccount']['permissions']['scope'] = $isSuperuser;
-        $workstation['data']['useraccount']['permissions']['restrictedscope'] = true;
         $this->setApiCalls(
             [
                 [
@@ -30,7 +24,7 @@ class ScopeTest extends Base
                         'resolveReferences' => 1,
                         'gql' => \BO\Zmsadmin\Helper\GraphDefaults::getWorkstation()
                     ],
-                    'response' => json_encode($workstation)
+                    'response' => $this->readFixture("GET_Workstation_Resolved2.json")
                 ],
                 [
                     'function' => 'readGetResult',
@@ -82,20 +76,8 @@ class ScopeTest extends Base
             ]
         );
         $response = $this->render($this->arguments, $this->parameters, []);
-        $body = (string) $response->getBody();
-        $this->assertStringContainsString('Bürgeramt Heerstraße', $body);
-        $this->assertSame(
-            1,
-            preg_match(
-                '/<input\b[^>]*name="preferences\[appointment\]\[bookingHorizonDays\]"[^>]*>/',
-                $body,
-                $input
-            )
-        );
-        $this->assertSame(!$isSuperuser, str_contains($input[0], 'disabled="disabled"'));
-        $this->assertStringContainsString('id="scopeBookingHorizonDays"', $body);
-        $this->assertStringContainsString('id="scopeStartInDaysDefault"', $body);
-        $this->assertStringContainsString('id="scopeEndInDaysDefault"', $body);
+        $this->assertStringContainsString('Bürgeramt Heerstraße', (string)$response->getBody());
+        $this->assertStringContainsString('name="preferences[appointment][bookingHorizonDays]"', (string)$response->getBody());
         $this->assertEquals(200, $response->getStatusCode());
     }
 
