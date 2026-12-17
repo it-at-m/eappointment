@@ -6,23 +6,25 @@ export default function scopeBookingHorizon(root = document) {
         return
     }
 
+    const initialHorizon = Number(horizonInput.value)
     const initialStartMaximum = startInput.getAttribute('max')
-    const initialMaximum = endInput.getAttribute('max')
+    const initialEndMaximum = endInput.getAttribute('max')
 
     horizonInput.addEventListener('input', function () {
         const horizonValue = horizonInput.value
-        if (horizonValue === '') {
+        if (horizonValue === '' || Number(horizonValue) === initialHorizon) {
             startInput.setAttribute('max', initialStartMaximum)
-        } else {
-            const horizon = Number(horizonValue)
-            const startMaximum = Math.min(99, horizon)
-            const currentStart = Number(startInput.value)
-            startInput.setAttribute('max', String(Math.max(startMaximum, currentStart)))
+            endInput.setAttribute('max', initialEndMaximum)
+            return
         }
 
+        const horizon = Number(horizonValue)
+        const startMaximum = Math.min(99, horizon)
+        const currentStart = Number(startInput.value)
+        startInput.setAttribute('max', String(Math.max(startMaximum, currentStart)))
         endInput.setAttribute(
             'max',
-            horizonValue === '' ? initialMaximum : horizonValue
+            horizonValue
         )
     })
 }
