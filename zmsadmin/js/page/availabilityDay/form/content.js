@@ -207,7 +207,7 @@ const FormContent = (props) => {
                         <legend className="label">Buchbar</legend>
                         <FormGroup inline={true}>
                             <Controls>
-                                <Label attributes={{ "htmlFor": "AvDayOpenfrom", "className": "light" }}>von</Label>
+                                <Label attributes={{ "htmlFor": "AvDayOpenfrom", "className": "light" }}>ab</Label>
                                 <Inputs.Text name="open_from"
                                     width="3"
                                     value={data.open_from}
@@ -223,7 +223,7 @@ const FormContent = (props) => {
                                     attributes={{ placeholder: data.scope.preferences.appointment.endInDaysDefault, "id": "AvDayOpento", "aria-describedby": "help_AvDayOpenfromto", "disabled": inputDisabled, max: getMaxBookableInDays(data.scope) }}
                                     {...{ onChange }}
                                 />
-                                <span aria-hidden="true"> Tage im voraus</span>
+                                <span aria-hidden="true"> Tage im Voraus</span>
                             </Controls>
                             <Description attributes={{ "id": "help_AvDayOpenfromto" }}>Tage im Voraus, höchstens {getMaxBookableInDays(data.scope)}. Keine Eingabe übernimmt den Standort-Default.</Description>
                         </FormGroup>

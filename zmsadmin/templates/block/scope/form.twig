@@ -170,42 +170,47 @@
                         }]
                     ) }}
 
-					{{ formgroup(
-                        {"label": "Buchbar von:", "description": "Standardwert für neu angelegte Öffnungszeiten; kann dort individuell überschrieben werden. Die tatsächliche Buchbarkeit richtet sich zusätzlich nach dem Buchungshorizont.", "errors": exception.data['/preferences/appointment/startInDaysDefault'].messages},
-                        [{
-                            "type":"input",
-                            "parameter": {
-                                "name": "preferences[appointment][startInDaysDefault]",
-                                "id": "scopeStartInDaysDefault",
-                                "value": currentStartInDays,
-                                "maxlength": 2,
-                                "max": maxStartInDays,
-                                "width": 1,
-                                "integer": true
-                            }
-                        }]
-                    ) }}
-
-                    {{ formgroup(
-                        {"label": "Buchbar bis:", "description": "Standardwert für neu angelegte Öffnungszeiten; kann dort individuell überschrieben werden. Die tatsächliche Buchbarkeit richtet sich zusätzlich nach dem Buchungshorizont.", "errors": exception.data['/preferences/appointment/endInDaysDefault'].messages},
-                        [{
-                            "type":"input",
-                            "parameter": {
-                                "name": "preferences[appointment][endInDaysDefault]",
-                                "id": "scopeEndInDaysDefault",
-                                "value": currentEndInDays,
-                                "maxlength": 3,
-                                "max": maxEndInDays,
-                                "width": 1,
-                                "integer": true
-                            }
-                        }]
-                    ) }}
+                    <div class="grid">
+                        <div class="grid__item one-fourth">
+                            {{ formgroup(
+                                {"label": "Buchbar ab:", "description": "Tage im Voraus (Standardwert für neue Öffnungszeiten). Der Buchungshorizont kann die Buchbarkeit zusätzlich begrenzen.", "errors": exception.data['/preferences/appointment/startInDaysDefault'].messages},
+                                [{
+                                    "type":"input",
+                                    "parameter": {
+                                        "name": "preferences[appointment][startInDaysDefault]",
+                                        "id": "scopeStartInDaysDefault",
+                                        "value": currentStartInDays,
+                                        "maxlength": 2,
+                                        "max": maxStartInDays,
+                                        "width": 1,
+                                        "integer": true
+                                    }
+                                }]
+                            ) }}
+                        </div>
+                        <div class="grid__item one-fourth">
+                            {{ formgroup(
+                                {"label": "Buchbar bis:", "description": "Tage im Voraus (Standardwert für neue Öffnungszeiten). Der Buchungshorizont kann die Buchbarkeit zusätzlich begrenzen.", "errors": exception.data['/preferences/appointment/endInDaysDefault'].messages},
+                                [{
+                                    "type":"input",
+                                    "parameter": {
+                                        "name": "preferences[appointment][endInDaysDefault]",
+                                        "id": "scopeEndInDaysDefault",
+                                        "value": currentEndInDays,
+                                        "maxlength": 3,
+                                        "max": maxEndInDays,
+                                        "width": 1,
+                                        "integer": true
+                                    }
+                                }]
+                            ) }}
+                        </div>
+                    </div>
 
                     {{ formgroup(
                         {
-                            "label": "Buchungshorizont (Tage):",
-                            "description": "Begrenzt die Slotberechnung standortweit. Bereits angelegte Öffnungszeiten müssen erneut gespeichert werden, damit ein erhöhter/reduzierter Buchungshorizont für sie gilt. Standardwert: 180 Tage; technische Admins können bis auf 365 Tage erhöhen.",
+                            "label": "Buchungshorizont:",
+                            "description": "In Tagen. Begrenzt die Slotberechnung standortweit. Bereits angelegte Öffnungszeiten müssen erneut gespeichert werden, damit ein erhöhter/reduzierter Buchungshorizont für sie gilt.",
                             "errors": exception.data['/preferences/appointment/bookingHorizonDays'].messages
                         },
                         [{

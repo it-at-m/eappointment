@@ -601,7 +601,7 @@ class Scope extends \BO\Zmsbackend\Base
 
         $errors = [];
         $checkDefaults = !$existingScope || $horizonChanged;
-        $defaults = ['startInDaysDefault' => ['von', 1], 'endInDaysDefault' => ['bis', 60]];
+        $defaults = ['startInDaysDefault' => ['ab', 1], 'endInDaysDefault' => ['bis', 60]];
         foreach ($defaults as $key => [$label, $default]) {
             $value = $scope->getPreference('appointment', $key, false, $default);
             $previous = $existingScope?->getPreference('appointment', $key, false, $default);
@@ -620,7 +620,7 @@ class Scope extends \BO\Zmsbackend\Base
             ];
         }
         if ($checkDefaults && $errors) {
-            $exception = new SchemaValidation(sprintf('„Buchbar von/bis“ muss zwischen 0 und %d Tagen liegen.', $horizon));
+            $exception = new SchemaValidation(sprintf('„Buchbar ab/bis“ muss zwischen 0 und %d Tagen liegen.', $horizon));
             $exception->setSchemaName($scope->getEntityName());
             $exception->data = $errors;
             throw $exception;
