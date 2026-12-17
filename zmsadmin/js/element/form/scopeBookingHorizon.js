@@ -20,8 +20,7 @@ export default function scopeBookingHorizon(root = document) {
 
         const horizon = Number(horizonValue)
         const startMaximum = Math.min(99, horizon)
-        const currentStart = Number(startInput.value)
-        startInput.setAttribute('max', String(Math.max(startMaximum, currentStart)))
+        startInput.setAttribute('max', String(startMaximum))
         endInput.setAttribute('max', horizonValue)
     })
 }
