@@ -248,7 +248,7 @@
                     "properties": {
                         "appointment": {
                             "type": "object",
-                            "additionalProperties": true,
+                            "additionalProperties": false,
                             "properties": {
                                 "deallocationDuration": {
                                     "oneOf": [
@@ -365,11 +365,13 @@
                                 "bookingHorizonDays": {
                                     "oneOf": [
                                         {
-                                            "type": "integer"
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 365
                                         },
                                         {
                                             "type": "string",
-                                            "pattern": "^[0-9]+$"
+                                            "pattern": "^([1-9][0-9]?|[12][0-9]{2}|3[0-5][0-9]|36[0-5])$"
                                         }
                                     ],
                                     "description": "Maximum booking horizon for this location in days",
@@ -719,7 +721,7 @@
                 { "type": "integer" },
                 { "type": "string", "pattern": "^[0-9]+$" }
             ],
-            "description": "Current booking horizon configured for the availability's scope"
+            "description": "Scope booking horizon when the availability was saved"
         },
         "slotTimeInMinutes": {
             "type": "number",

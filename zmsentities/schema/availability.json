@@ -187,7 +187,7 @@
         { "type": "integer" },
         { "type": "string", "pattern": "^[0-9]+$" }
       ],
-      "description": "Current booking horizon configured for the availability's scope"
+      "description": "Scope booking horizon when the availability was saved"
     },
     "slotTimeInMinutes": {
       "oneOf": [

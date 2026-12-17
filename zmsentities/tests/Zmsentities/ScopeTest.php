@@ -34,8 +34,9 @@ class ScopeTest extends EntityCommonTests
     public function testBookingHorizonCanBe365Days(): void
     {
         $scope = $this->getExample();
-        $scope->preferences['appointment']['bookingHorizonDays'] = 365;
+        $scope->preferences['appointment']['bookingHorizonDays'] = '365';
 
+        $this->assertTrue($scope->testValid());
         $this->assertSame(365, $scope->getBookingHorizonDays());
     }
 
@@ -45,17 +46,16 @@ class ScopeTest extends EntityCommonTests
         $scope->preferences['appointment']['bookingHorizonDays'] = 0;
 
         $this->expectException(\BO\Zmsentities\Exception\SchemaValidation::class);
-        $scope->assertValidBookingHorizon();
+        $scope->testValid();
     }
 
     public function testBookingHorizonRejectsValuesAbove365(): void
     {
         $scope = $this->getExample();
-        $scope->preferences['appointment']['bookingHorizonDays'] = 366;
+        $scope->preferences['appointment']['bookingHorizonDays'] = '366';
 
-        $scope->testValid('de_DE', 1);
         $this->expectException(\BO\Zmsentities\Exception\SchemaValidation::class);
-        $scope->assertValidBookingHorizon();
+        $scope->testValid('de_DE', 1);
     }
 
     public function testBookableDefaultErrorsIdentifyBothFieldsWhenBothExceedHorizon(): void
