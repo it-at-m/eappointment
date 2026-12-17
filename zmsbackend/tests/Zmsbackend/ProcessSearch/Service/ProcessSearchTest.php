@@ -113,21 +113,21 @@ class ProcessSearchTest extends \BO\Zmsbackend\Tests\Service\Base
         $this->assertGreaterThanOrEqual($processList->count(), $totalCount);
     }
 
-    public function testSearchWithEmptyScopeIdsDeniesAll()
+    public function testSearchWithEmptySelectedScopeIdsDeniesAll()
     {
         $query = new ProcessSearchService();
-        $processList = $query->readSearch(['query' => 'J51362', 'scopeIds' => '']);
+        $processList = $query->readSearch(['query' => 'J51362', 'selectedScopeIds' => []]);
         $this->assertEquals(0, $processList->count());
-        $this->assertEquals(0, $query->readSearchCount(['query' => 'J51362', 'scopeIds' => '']));
+        $this->assertEquals(0, $query->readSearchCount(['query' => 'J51362', 'selectedScopeIds' => []]));
     }
 
     public function testSearchByProviderWithoutTextQuery()
     {
         $query = new ProcessSearchService();
-        $processList = $query->readSearch(['provider' => 'Heerstraße', 'scopeIds' => '141']);
+        $processList = $query->readSearch(['provider' => 'Heerstraße', 'selectedScopeIds' => [141]]);
         $this->assertEntityList("\\BO\\Zmsentities\\Process", $processList);
         $this->assertGreaterThanOrEqual(1, $processList->count());
-        $totalCount = $query->readSearchCount(['provider' => 'Heerstraße', 'scopeIds' => '141']);
+        $totalCount = $query->readSearchCount(['provider' => 'Heerstraße', 'selectedScopeIds' => [141]]);
         $this->assertGreaterThanOrEqual($processList->count(), $totalCount);
     }
 
@@ -509,7 +509,7 @@ class ProcessSearchTest extends \BO\Zmsbackend\Tests\Service\Base
             ],
             [
                 'processId' => 990029,
-                'scopeIds' => '65991',
+                'selectedScopeIds' => [65991],
             ],
             [
                 'processId' => 990029,
@@ -563,7 +563,7 @@ class ProcessSearchTest extends \BO\Zmsbackend\Tests\Service\Base
             ],
             [
                 'processId' => 990029,
-                'scopeIds' => '141',
+                'selectedScopeIds' => [141],
             ],
             [
                 'processId' => 990029,

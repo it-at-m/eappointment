@@ -62,6 +62,30 @@ class ScopeTest extends \BO\Zmsbackend\Tests\Service\Base
         $this->assertEquals(true, $entityList->hasEntity('153')); //Bürgeramt Rathaus Spandau exists
     }
 
+    public function testLightweightScopeListsPreserveProviderFallback(): void
+    {
+        $query = new Query();
+        $query->perform(
+            'UPDATE standort SET InfoDienstleisterID = :providerId WHERE StandortID = :scopeId',
+            ['providerId' => 999999999, 'scopeId' => 141]
+        );
+
+        $scopeLists = [
+            $query->readByDepartmentId(74, 0, true),
+            $query->readByClusterId(109, 0, true),
+        ];
+
+        foreach ($scopeLists as $scopeList) {
+            $scope = $scopeList->getEntity(141);
+
+            $this->assertInstanceOf(Entity::class, $scope);
+            $this->assertSame('', (string) $scope['contact']['name']);
+            $this->assertSame(999999999, (int) $scope['provider']['id']);
+            $this->assertSame('dldb', $scope['provider']['source']);
+            $this->assertArrayNotHasKey('closure', $scope->getArrayCopy());
+        }
+    }
+
     public function testReadList()
     {
         $query = new Query();
