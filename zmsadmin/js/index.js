@@ -54,6 +54,8 @@ import formalerts from 'bo-zms-layout-js/behavior/formalerts-flyin';
 // Import overall-calendar from ./page/overallCalendar
 import './page/overallCalendar/overallCalendar.js';
 
+import initMatomoTracking from './lib/matomo';
+
 // load patternlab JS
 function loadResources() {
     accordion();
@@ -157,52 +159,5 @@ console.log("Welcome to the ZMS admin interface...");
 //bindReact('[data-ticketprinter-config]', TicketPrinterConfigView)
 //bindReact('[data-calldisplay-config]', CallDisplayConfigView)
 
-// Matomo Tracking – Proof of Concept
-function initMatomoTracking() {
-    const config = document.getElementById('matomo-tracking');
-
-    if (!config || !config.dataset.url ||
-        config.dataset.siteId !== '79') {
-        return;
-    }
-
-    const url = config.dataset.url.replace(/\/+$/, '') + '/';
-
-    const paq = window._paq = window._paq || [];
-
-    // Tracker configuration
-    paq.push(['setTrackerUrl', url + 'matomo.php']);
-    paq.push(['setSiteId', config.dataset.siteId]);
-
-    // Privacy settings
-    paq.push(['disableCookies']);
-    paq.push(['setDoNotTrack', true]);
-    paq.push(['disableCampaignParameters']);
-    paq.push(['disableBrowserFeatureDetection']);
-    paq.push(['disablePerformanceTracking']);
-
-    // Sanitized page information
-    paq.push(['setCustomUrl',
-        window.location.origin + '/analytics/admin/' +
-        config.dataset.page
-    ]);
-
-    paq.push(['setReferrerUrl',
-        window.location.origin + '/analytics/admin/'
-    ]);
-
-    paq.push(['setDocumentTitle', config.dataset.title]);
-
-    // Track page view
-    paq.push(['trackPageView']);
-
-    // Load Matomo asynchronously
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = url + 'matomo.js';
-    script.referrerPolicy = 'no-referrer';
-
-    document.head.appendChild(script);
-}
-
+// Matomo Tracking
 initMatomoTracking();
