@@ -773,6 +773,7 @@ class AvailabilityPage extends Component {
             data={this.state.selectedAvailability}
             maxWorkstationCount={this.state.maxWorkstationCount || this.props.maxworkstationcount}
             links={this.props.links}
+            scope={this.props.scope}
             onSelect={onSelect}
             onDelete={onDelete}
             onAbort={this.onRevertUpdates.bind(this)}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import moment from 'moment/min/moment-with-locales';
-import {weekDayList, availabilitySeries, availabilityTypes, repeat, formatTime} from '../helpers'
+import {weekDayList, availabilitySeries, availabilityTypes, repeat, formatTime, openingHourTimeInterval} from '../helpers'
 import { AvailabilityHistoryPanel } from './historyShared'
 moment.locale('de')
 
@@ -12,6 +12,7 @@ const TableBodyLayout = (props) => {
         onAbort,
         availabilityList,
         data,
+        scope,
         historyUrl,
         canViewAvailabilityHistory,
         historyRefreshKey
@@ -42,7 +43,7 @@ const TableBodyLayout = (props) => {
                         <th>Bis</th>
                         <th>Uhrzeit</th>
                         <th>Typ</th>
-                        <th>Zeitschlitz</th>
+                        <th>Terminabstand</th>
                         <th>Arbeitsplätze</th>
                         <th>Buchung</th>
                         <th>Anmerkung</th>
@@ -59,7 +60,8 @@ const TableBodyLayout = (props) => {
                         historyUrl,
                         historyRefreshKey,
                         openHistoryId,
-                        setOpenHistoryId
+                        setOpenHistoryId,
+                        scope
                     )}
                 </tbody>
             </table>
@@ -99,7 +101,8 @@ const renderTable = (
     historyUrl,
     historyRefreshKey,
     openHistoryId,
-    setOpenHistoryId
+    setOpenHistoryId,
+    scope
 ) => {
     if (availabilityList.length > 0) {
         return availabilityList.map((availability, key) => {
@@ -238,7 +241,7 @@ const renderTable = (
                             {availabilityType && availabilityType.name ? availabilityType.name : ""}
                         </td>
                         <td>
-                            {availability.slotTimeInMinutes}min
+                            {openingHourTimeInterval(scope || availability.scope, availability.slotTimeInMinutes)}min
                         </td>
                         <td>
                             {availability.workstationCount.intern}/{availability.workstationCount.public}
@@ -277,6 +280,7 @@ const renderTable = (
 TableBodyLayout.propTypes = {
     availabilityList: PropTypes.array,
     data: PropTypes.object,
+    scope: PropTypes.object,
     onSelect: PropTypes.func.isRequired,
     onDelete: PropTypes.func.isRequired,
     onAbort: PropTypes.func.isRequired,
