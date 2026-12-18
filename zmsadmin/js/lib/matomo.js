@@ -1,6 +1,6 @@
 let trackingInitialized = false;
 
-export default function initMatomoTracking() {
+function consumeSuccessEvent() {
     const currentUrl = new URL(window.location.href);
     const successEvent = currentUrl.searchParams.get('matomoEvent');
 
@@ -9,6 +9,11 @@ export default function initMatomoTracking() {
         window.history.replaceState(window.history.state, '', currentUrl.href);
     }
 
+    return successEvent;
+}
+
+export default function initMatomoTracking() {
+    const successEvent = consumeSuccessEvent();
     const config = document.getElementById('matomo-tracking');
 
     if (!config) {
