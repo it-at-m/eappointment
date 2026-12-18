@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Writes a Compose override for the host architecture, then pulls that pinned image
-# if it is missing. Compose finds the digest locally. Ubuntu's Compose v1 otherwise
-# pulls through Podman's API, drops the tag, and downloads the image again.
+# Writes a Dev Container Compose override for the host architecture, then pulls
+# that pinned image if it is missing. The generated filename is not auto-loaded
+# by plain Compose, so a leftover override cannot shadow later digest pins.
+# Compose finds the digest locally. Ubuntu's Compose v1 otherwise pulls through
+# Podman's API, drops the tag, and downloads the image again.
 # Usage: .devcontainer/scripts/sync-php-base-tag.sh <path-to-.env>
 # Invoked from Dev Containers (initializeCommand).
 set -euo pipefail
@@ -14,7 +16,8 @@ fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 COMPOSE_FILE="${ROOT}/docker-compose.yaml"
 ARM_COMPOSE_FILE="${ROOT}/docker-compose.arm64.yaml"
-OVERRIDE_FILE="${ROOT}/docker-compose.override.yaml"
+OVERRIDE_FILE="${ROOT}/docker-compose.devcontainer.yaml"
+LEGACY_OVERRIDE_FILE="${ROOT}/docker-compose.override.yaml"
 
 image_from_compose() {
   local file="$1"
@@ -41,6 +44,8 @@ case "$(uname -m)" in
     IMAGE="$(image_from_compose "${COMPOSE_FILE}" "amd64")"
     ;;
 esac
+
+rm -f "${LEGACY_OVERRIDE_FILE}"
 
 cat > "${OVERRIDE_FILE}" <<EOF
 services:

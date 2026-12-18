@@ -221,11 +221,16 @@ updates:
       - dependency-name: "mariadb"
       - dependency-name: "phpmyadmin"
       - dependency-name: "postgres"
-      - dependency-name: "ghcr.io/it-at-m/captchaservice/backend"
-      - dependency-name: "ghcr.io/it-at-m/refarch/refarch-gateway"
-      - dependency-name: "quay.io/keycloak/keycloak"
+      - dependency-name: "it-at-m/captchaservice/backend"
+      - dependency-name: "it-at-m/refarch/refarch-gateway"
+      - dependency-name: "keycloak/keycloak"
       - dependency-name: "klg71/keycloakmigration"
       - dependency-name: "eclipse-temurin"
+      - dependency-name: "it-at-m/eappointment/zmsbase"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
 
   ##################################################
   # Maven (planned)

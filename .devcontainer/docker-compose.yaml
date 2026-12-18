@@ -1,7 +1,7 @@
 services:
   # zmsbase local images are digest-pinned per architecture.
   # initializeCommand runs .devcontainer/scripts/sync-php-base-tag.sh, which writes
-  # docker-compose.override.yaml for the host architecture and pulls that image.
+  # docker-compose.devcontainer.yaml for the host architecture and pulls that image.
   # Default is the amd64 pin for plain `docker compose` and zmsautomation.
   web:
     container_name: zms-web
