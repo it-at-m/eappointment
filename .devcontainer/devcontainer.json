@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.base.schema.json",
   "name": "zms-devcontainer",
-  "dockerComposeFile": ["docker-compose.yaml", "docker-compose.override.yaml"],
+  "dockerComposeFile": ["docker-compose.yaml", "docker-compose.devcontainer.yaml"],
   "service": "web",
   "workspaceFolder": "/var/www/html",
   "shutdownAction": "stopCompose",
