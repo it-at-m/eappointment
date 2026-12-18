@@ -17,8 +17,10 @@ Based on [`.github/workflows/zmsbase-build-images.yaml`](https://github.com/it-a
 
 The role split is:
 
-- Local images (`8.4-local-*`) are intended for local development and `zmsautomation`. Devcontainer defaults to `8.4-local-*` via `ZMS_PHP_BASE_TAG`. `8.6-local-*` is available for trying PHP 8.6.
-- Non-local images (`8.4-base`, `8.4-dev`) are intended for production/runtime-aligned environments. Module images and CI use `8.4-base` and `8.4-dev`. `8.6-base` and `8.6-dev` are built alongside them and are not wired into module images yet.
+- `8.4-base` is the production runtime. Published module images copy the built application onto this image. It contains PHP-FPM, the required PHP extensions, and the runtime packages those images need.
+- `8.4-dev` starts from `8.4-base` and adds the extra tools used to build and test: Composer, Node.js, Python, Xdebug, and the `de_DE.UTF-8` locale. Module image builds use it as the compile stage for `make live`. CI uses it for unit tests, code quality, database diagrams, and `zmsclient` tests. It stays out of production images.
+- Local images (`8.4-local-*`) are intended for local development and `zmsautomation`. Devcontainer pins `8.4-local-amd64` and `8.4-local-arm64` by digest. `8.6-local-*` is available for trying PHP 8.6.
+- `8.6-base` and `8.6-dev` follow the same split and are built alongside the 8.4 images. They are not wired into module images or CI yet.
 
 This dual-architecture local setup supports development on macOS Apple Silicon and other non-amd64 environments while still providing linux/amd64 compatibility.
 
@@ -29,7 +31,7 @@ The `php_v8_4_local` and `php_v8_6_local` jobs build single-architecture tags in
 - `linux/amd64` on `ubuntu-latest` -> `8.4-local-amd64` and `8.6-local-amd64`
 - `linux/arm64` on `ubuntu-24.04-arm` -> `8.4-local-arm64` and `8.6-local-arm64`
 
-Devcontainer sets `ZMS_PHP_BASE_TAG` and pulls that image via [`.devcontainer/scripts/sync-php-base-tag.sh`](https://github.com/it-at-m/eappointment/blob/main/.devcontainer/scripts/sync-php-base-tag.sh) before Compose starts.
+Devcontainer selects the matching digest-pinned local image via [`.devcontainer/scripts/sync-php-base-tag.sh`](https://github.com/it-at-m/eappointment/blob/main/.devcontainer/scripts/sync-php-base-tag.sh) before Compose starts.
 
 ## Build and publish workflow behavior
 
@@ -43,6 +45,8 @@ It runs on:
 Each image job logs in to GHCR, builds image targets, validates PHP startup (`php-fpm -t` or `php -v`), and pushes resulting tags to:
 
 - `ghcr.io/it-at-m/eappointment/zmsbase`
+
+After a successful PHP 8.4 build, the workflow opens a pull request against the same branch it ran on. The pull request updates the pinned `8.4-dev`, `8.4-base`, `8.4-local-amd64`, and `8.4-local-arm64` digests in module Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml`, and the local Compose files. CI jobs read the `8.4-dev` pin from that Dockerfile. GitHub Actions opens that pull request as `github-actions[bot]`. A PHP 8.6-only build skips this step, because module images, CI, and the local stack still pin 8.4.
 
 That GHCR publish is the public half of the [CI/CD flow](../operations/ci-cd.md) (Quay mirror, GitLab Helm, OpenShift).
 
