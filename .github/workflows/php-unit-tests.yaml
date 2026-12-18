@@ -18,10 +18,28 @@ permissions:
   actions: write
 
 jobs:
+  zmsbase-image:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.pin.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read pinned zmsbase CI image
+        id: pin
+        run: |
+          set -euo pipefail
+          image="$(bash .github/scripts/read-zmsbase-ci-image.sh)"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+
   module-test:
+    needs: zmsbase-image
     runs-on: ubuntu-latest
     container:
-      image: "ghcr.io/it-at-m/eappointment/zmsbase:${{ matrix.php_version }}-dev@sha256:94a793ffaca719b94ba61d94f62074bb6b4d37ec9773e64133a5d404c920f475"
+      # Pin lives in .github/zmsbase-ci.Dockerfile so Renovate can refresh it
+      # and the digest pull request can update it with GITHUB_TOKEN.
+      image: ${{ needs.zmsbase-image.outputs.image }}
     env:
       XDEBUG_MODE: coverage
       PHP_INI_SCAN_DIR: "/usr/local/etc/php/conf.d:/tmp/php/conf.d"
@@ -111,9 +129,10 @@ jobs:
             php_version: "8.4"
 
   zmsbackend-test:
+    needs: zmsbase-image
     runs-on: ubuntu-latest
     container:
-      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:94a793ffaca719b94ba61d94f62074bb6b4d37ec9773e64133a5d404c920f475"
+      image: ${{ needs.zmsbase-image.outputs.image }}
     services:
       mariadb:
         image: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
