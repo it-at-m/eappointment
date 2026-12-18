@@ -1,22 +1,38 @@
 #!/usr/bin/env bash
-# Rewrite pinned zmsbase 8.4-dev and 8.4-base digests after a successful image build.
+# Rewrite pinned zmsbase PHP_VERSION-dev and PHP_VERSION-base digests after a successful image build.
 # Usage: update-zmsbase-digests.sh <dev-digest> <base-digest>
+#        update-zmsbase-digests.sh --php-version
 # Digests must be sha256:<64 hex chars>.
+# Change PHP_VERSION here when the pinned PHP line changes.
 set -euo pipefail
+
+PHP_VERSION="8.4"
+
+if [[ "${1:-}" == "--php-version" ]]; then
+  printf '%s\n' "${PHP_VERSION}"
+  exit 0
+fi
 
 DEV_DIGEST="${1:-}"
 BASE_DIGEST="${2:-}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
 digest_re='^sha256:[0-9a-f]{64}$'
+php_version_re='^[0-9]+\.[0-9]+$'
+if [[ ! "${PHP_VERSION}" =~ ${php_version_re} ]]; then
+  echo "Invalid PHP_VERSION: ${PHP_VERSION}" >&2
+  exit 1
+fi
 if [[ ! "${DEV_DIGEST}" =~ ${digest_re} ]]; then
-  echo "Invalid 8.4-dev digest: ${DEV_DIGEST}" >&2
+  echo "Invalid ${PHP_VERSION}-dev digest: ${DEV_DIGEST}" >&2
   exit 1
 fi
 if [[ ! "${BASE_DIGEST}" =~ ${digest_re} ]]; then
-  echo "Invalid 8.4-base digest: ${BASE_DIGEST}" >&2
+  echo "Invalid ${PHP_VERSION}-base digest: ${BASE_DIGEST}" >&2
   exit 1
 fi
+
+php_version_pattern="${PHP_VERSION//./\\.}"
 
 replace_in_file() {
   local file="$1"
@@ -64,10 +80,10 @@ done
 
 for file in "${DEV_IMAGE_FILES[@]}"; do
   replace_in_file "${file}" \
-    'ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:[0-9a-f]{64}' \
-    "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@${DEV_DIGEST}"
+    "ghcr.io/it-at-m/eappointment/zmsbase:${php_version_pattern}-dev@sha256:[0-9a-f]{64}" \
+    "ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-dev@${DEV_DIGEST}"
 done
 
 echo "Updated zmsbase digests:"
-echo "  8.4-dev  ${DEV_DIGEST}"
-echo "  8.4-base ${BASE_DIGEST}"
+echo "  ${PHP_VERSION}-dev  ${DEV_DIGEST}"
+echo "  ${PHP_VERSION}-base ${BASE_DIGEST}"
