@@ -39,8 +39,8 @@ Workflow: [🐳 Build ZMS base images](https://github.com/it-at-m/eappointment/b
 
 Er läuft bei:
 
-- wöchentlichem Zeitplan auf `main` (Montags `0 3 * * 1` UTC ≈ 05:00 Europe/Berlin im Sommer; geplante Workflows laufen nur auf dem Default-Branch)
-- manuellem `workflow_dispatch` auf jedem Branch (nach Änderungen an `zmsbase/` auf einem Feature-Branch, bevor CI neue Images braucht). Die Eingabe `php_version` baut `all`, `8.4` oder `8.6`; der Wochenplan baut immer alle Linien.
+- täglichem Zeitplan um `0 3 * * *` UTC ≈ 05:00 Europe/Berlin im Sommer. GitHub startet geplante Workflows auf dem Default-Branch `next`; der Morgenlauf checkt `main` aus und öffnet den Pull Request gegen `main`.
+- manuellem `workflow_dispatch` auf jedem Branch (nach Änderungen an `zmsbase/` auf einem Feature-Branch, bevor CI neue Images braucht). Die Eingabe `php_version` baut `all`, `8.4` oder `8.6`; der Tagesplan baut immer alle Linien.
 
 Der Workflow vergleicht zuerst jeden Digest-Pin in den `zmsbase`-Dockerfiles mit dem Digest, den das Tag aktuell auf Docker Hub oder GHCR hat. Ist ein Pin veraltet, schreibt er den neuen Digest in die Arbeitskopie und baut aus diesen Dateien. Die committeten Dockerfiles bleiben unverändert, bis der Pull Request unten gemerged ist.
 
