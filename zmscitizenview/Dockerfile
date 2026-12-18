@@ -1,5 +1,5 @@
 # For documentation see https://github.com/sclorg/nginx-container
-FROM registry.access.redhat.com/ubi9/nginx-124:9.9-1797463137@sha256:b17e7fb5b3decc1907a3126af42f581420a681df8625429ed2994641316d74c7
+FROM registry.access.redhat.com/ubi9/nginx-124:9.9-1797510618@sha256:eee907d1f9b03f6c90f43fdf6279c088408bce57d775e551922dfb0d3dc019ac
 
 # Copy built web application
 COPY dist .
