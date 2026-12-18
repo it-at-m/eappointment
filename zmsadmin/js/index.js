@@ -54,6 +54,8 @@ import formalerts from 'bo-zms-layout-js/behavior/formalerts-flyin';
 // Import overall-calendar from ./page/overallCalendar
 import './page/overallCalendar/overallCalendar.js';
 
+import initMatomoTracking from './lib/matomo';
+
 // load patternlab JS
 function loadResources() {
     accordion();
@@ -156,3 +158,6 @@ console.log("Welcome to the ZMS admin interface...");
 //bindReact('[data-department-daysoff]', DepartmentDaysOffView)
 //bindReact('[data-ticketprinter-config]', TicketPrinterConfigView)
 //bindReact('[data-calldisplay-config]', CallDisplayConfigView)
+
+// Matomo Tracking
+initMatomoTracking();
