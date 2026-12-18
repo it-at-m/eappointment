@@ -44,7 +44,7 @@ Each image job logs in to GHCR, builds image targets, validates PHP startup (`ph
 
 - `ghcr.io/it-at-m/eappointment/zmsbase`
 
-After a successful PHP 8.4 build, the workflow opens a pull request against the same branch it ran on. The pull request updates the pinned `8.4-dev`, `8.4-base`, `8.4-local-amd64`, and `8.4-local-arm64` digests in module Dockerfiles, CI jobs, `zmsclient/docker-compose.yml`, and the local Compose files. GitHub Actions opens that pull request as `github-actions[bot]`. A PHP 8.6-only build skips this step, because module images, CI, and the local stack still pin 8.4.
+After a successful PHP 8.4 build, the workflow opens a pull request against the same branch it ran on. The pull request updates the pinned `8.4-dev`, `8.4-base`, `8.4-local-amd64`, and `8.4-local-arm64` digests in module Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml`, and the local Compose files. CI jobs read the `8.4-dev` pin from that Dockerfile. GitHub Actions opens that pull request as `github-actions[bot]`. A PHP 8.6-only build skips this step, because module images, CI, and the local stack still pin 8.4.
 
 That GHCR publish is the public half of the [CI/CD flow](../operations/ci-cd.md) (Quay mirror, GitLab Helm, OpenShift).
 

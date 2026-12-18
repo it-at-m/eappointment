@@ -97,19 +97,11 @@ jobs:
         id: digests
         run: |
           set -euo pipefail
-          digest_of() {
-            local ref="$1"
-            local digest
-            digest="$(docker buildx imagetools inspect "${ref}" --format '{{.Manifest.Digest}}')"
-            if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-              echo "Could not read digest for ${ref}: ${digest}" >&2
-              exit 1
-            fi
-            printf '%s\n' "${digest}"
-          }
+          base_digest="$(bash "${GITHUB_WORKSPACE}/.github/scripts/zmsbase-local-digest.sh" "${IMAGE}:${VERSION}-base")"
+          dev_digest="$(bash "${GITHUB_WORKSPACE}/.github/scripts/zmsbase-local-digest.sh" "${IMAGE}:${VERSION}-dev")"
           {
-            echo "base=$(digest_of "${IMAGE}:${VERSION}-base")"
-            echo "dev=$(digest_of "${IMAGE}:${VERSION}-dev")"
+            echo "base=${base_digest}"
+            echo "dev=${dev_digest}"
             echo "php_version=${VERSION}"
           } >> "$GITHUB_OUTPUT"
 
@@ -158,6 +150,20 @@ jobs:
           retry_wait_seconds: 30
           timeout_minutes: 10
           command: docker push "${{ env.IMAGE }}:${{ env.IMAGE_TAG }}"
+
+      - name: Record pushed image digest
+        run: |
+          set -euo pipefail
+          digest="$(bash "${GITHUB_WORKSPACE}/.github/scripts/zmsbase-local-digest.sh" "${IMAGE}:${IMAGE_TAG}")"
+          mkdir -p "${RUNNER_TEMP}/zmsbase-local-digest"
+          printf '%s\n' "${digest}" > "${RUNNER_TEMP}/zmsbase-local-digest/${{ matrix.tag_suffix }}"
+
+      - name: Upload pushed image digest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zmsbase-local-digest-${{ matrix.tag_suffix }}
+          path: ${{ runner.temp }}/zmsbase-local-digest/${{ matrix.tag_suffix }}
+          retention-days: 1
 
       - name: Validate PHP setup
         run: |
@@ -295,7 +301,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      packages: read
       actions: write
     concurrency:
       group: zmsbase-digests-${{ github.ref }}
@@ -317,7 +322,8 @@ jobs:
         run: |
           set -euo pipefail
           safe="$(printf '%s' "${GITHUB_REF_NAME}" | sed 's/[^A-Za-z0-9._-]/-/g')"
-          echo "name=chore/zmsbase-digests-${safe}" >> "$GITHUB_OUTPUT"
+          hash="$(printf '%s' "${GITHUB_REF_NAME}" | sha256sum | cut -c1-8)"
+          echo "name=chore/zmsbase-digests-${safe}-${hash}" >> "$GITHUB_OUTPUT"
 
       - name: Read pinned PHP version
         id: php
@@ -335,28 +341,35 @@ jobs:
           fi
           echo "version=${php_version}" >> "$GITHUB_OUTPUT"
 
+      - name: Download amd64 local image digest
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zmsbase-local-digest-amd64
+          path: ${{ runner.temp }}/zmsbase-local-digest
+
+      - name: Download arm64 local image digest
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zmsbase-local-digest-arm64
+          path: ${{ runner.temp }}/zmsbase-local-digest
+
       - name: Record published local image digests
         id: local
-        env:
-          GHCR_TOKEN: ${{ github.token }}
-          PHP_VERSION: ${{ steps.php.outputs.version }}
         run: |
           set -euo pipefail
-          echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
-          digest_of() {
-            local ref="$1"
-            local digest
-            digest="$(docker buildx imagetools inspect "${ref}" --format '{{.Manifest.Digest}}')"
-            if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-              echo "Could not read digest for ${ref}: ${digest}" >&2
-              exit 1
-            fi
-            printf '%s\n' "${digest}"
-          }
-          image="ghcr.io/it-at-m/eappointment/zmsbase"
+          amd64_digest="$(tr -d '[:space:]' < "${RUNNER_TEMP}/zmsbase-local-digest/amd64")"
+          arm64_digest="$(tr -d '[:space:]' < "${RUNNER_TEMP}/zmsbase-local-digest/arm64")"
+          if [[ ! "${amd64_digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Invalid local amd64 digest: ${amd64_digest}" >&2
+            exit 1
+          fi
+          if [[ ! "${arm64_digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Invalid local arm64 digest: ${arm64_digest}" >&2
+            exit 1
+          fi
           {
-            echo "amd64=$(digest_of "${image}:${PHP_VERSION}-local-amd64")"
-            echo "arm64=$(digest_of "${image}:${PHP_VERSION}-local-arm64")"
+            echo "amd64=${amd64_digest}"
+            echo "arm64=${arm64_digest}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Update pinned zmsbase digests
@@ -419,9 +432,7 @@ jobs:
             zmsstatistic/Dockerfile
             zmsticketprinter/Dockerfile
             zmsclient/docker-compose.yml
-            .github/workflows/php-unit-tests.yaml
-            .github/workflows/php-code-quality.yaml
-            .github/workflows/generate-database-er-model.yaml
+            .github/zmsbase-ci.Dockerfile
             .devcontainer/docker-compose.yaml
             .devcontainer/docker-compose.arm64.yaml
 
