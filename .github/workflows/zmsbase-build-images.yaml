@@ -1,10 +1,11 @@
 name: 🐳 Build ZMS base images
 
 on:
-  # Scheduled workflows run on the default branch (main) only.
+  # Scheduled workflows run on the default branch (next) only.
+  # The morning schedule checks out main and opens its pull request against main.
   schedule:
-    # GitHub Actions cron uses UTC. 03:00 UTC Monday ≈ 05:00 Europe/Berlin (CEST) / 04:00 (CET).
-    - cron: "0 3 * * 1"
+    # GitHub Actions cron uses UTC. 03:00 UTC ≈ 05:00 Europe/Berlin (CEST) / 04:00 (CET).
+    - cron: "0 3 * * *"
   workflow_dispatch:
     inputs:
       php_version:
@@ -31,15 +32,27 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.refresh.outputs.changed }}
+      source_ref: ${{ steps.source.outputs.ref }}
+      source_sha: ${{ steps.source.outputs.sha }}
     defaults:
       run:
         working-directory: .
         shell: bash
+    env:
+      SOURCE_REF: ${{ github.event_name == 'schedule' && 'main' || github.ref_name }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.SOURCE_REF }}
           persist-credentials: false
+
+      - name: Record source commit
+        id: source
+        run: |
+          set -euo pipefail
+          echo "ref=${SOURCE_REF}" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Refresh zmsbase Dockerfile pins
         id: refresh
@@ -91,6 +104,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
           persist-credentials: false
 
       - name: Download refreshed upstream Dockerfile pins
@@ -185,6 +199,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
           persist-credentials: false
 
       - name: Download refreshed upstream Dockerfile pins
@@ -252,6 +267,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
           persist-credentials: false
 
       - name: Download refreshed upstream Dockerfile pins
@@ -337,6 +353,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
           persist-credentials: false
 
       - name: Download refreshed upstream Dockerfile pins
@@ -377,7 +394,8 @@ jobs:
           command: docker push "${{ env.IMAGE }}:${{ env.IMAGE_TAG }}"
 
   # After upstream Dockerfile pins are refreshed and the requested images are
-  # published, open one pull request against the branch this workflow ran on.
+  # published, open one pull request against the branch that was built.
+  # The morning schedule builds main, so that pull request targets main.
   # github-actions[bot] opens the pull request, matching
   # prune-unused-dependencies.yaml. A GITHUB_TOKEN push does not start other
   # workflows, so this job dispatches Combined PHP Build on the PR branch.
@@ -405,7 +423,7 @@ jobs:
       pull-requests: write
       actions: write
     concurrency:
-      group: zmsbase-digests-${{ github.ref }}
+      group: zmsbase-digests-${{ needs.refresh-upstream-pins.outputs.source_ref }}
       cancel-in-progress: false
     defaults:
       run:
@@ -415,27 +433,30 @@ jobs:
       - name: Checkout the branch that was built
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
           fetch-depth: 0
           persist-credentials: true
 
       - name: Verify branch still points at the built commit
         env:
-          BUILT_SHA: ${{ github.sha }}
+          BUILT_SHA: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
+          SOURCE_REF: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
         run: |
           set -euo pipefail
           if [[ "$(git rev-parse HEAD)" != "${BUILT_SHA}" ]]; then
-            echo "Branch ${GITHUB_REF_NAME} moved after the build; rerun the build." >&2
+            echo "Branch ${SOURCE_REF} moved after the build; rerun the build." >&2
             exit 1
           fi
 
       - name: Choose pull request branch
         id: branch
+        env:
+          SOURCE_REF: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
         run: |
           set -euo pipefail
-          safe="$(printf '%s' "${GITHUB_REF_NAME}" | sed 's/[^A-Za-z0-9._-]/-/g')"
+          safe="$(printf '%s' "${SOURCE_REF}" | sed 's/[^A-Za-z0-9._-]/-/g')"
           safe="${safe:0:100}"
-          hash="$(printf '%s' "${GITHUB_REF_NAME}" | sha256sum | cut -c1-8)"
+          hash="$(printf '%s' "${SOURCE_REF}" | sha256sum | cut -c1-8)"
           echo "name=chore/zmsbase-digests-${safe}-${hash}" >> "$GITHUB_OUTPUT"
 
       - name: Download refreshed upstream Dockerfile pins
@@ -531,6 +552,7 @@ jobs:
           PHP_VERSION: ${{ steps.php.outputs.version }}
           PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
           UPSTREAM_CHANGED: ${{ needs.refresh-upstream-pins.outputs.changed }}
+          SOURCE_REF: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
         run: |
           set -euo pipefail
           {
@@ -544,7 +566,7 @@ jobs:
               echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-amd64\` to \`${LOCAL_AMD64_DIGEST}\`"
               echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-arm64\` to \`${LOCAL_ARM64_DIGEST}\`"
             fi
-            echo "- Built from \`${GITHUB_REF_NAME}\` in [this workflow run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+            echo "- Built from \`${SOURCE_REF}\` in [this workflow run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
             echo
             echo "The images in this run were built from the refreshed \`zmsbase\` Dockerfiles. Module Dockerfiles, CI jobs, \`zmsclient/docker-compose.yml\`, and the local Compose files use the published 8.4 digests."
           } > "${RUNNER_TEMP}/zmsbase-digest-pr.md"
@@ -554,7 +576,7 @@ jobs:
         if: steps.update.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
-          base: ${{ github.ref_name }}
+          base: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
           branch: ${{ steps.branch.outputs.name }}
           commit-message: "chore(ZMS): update zmsbase image digests"
           title: "chore(ZMS): update zmsbase image digests"
