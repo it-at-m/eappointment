@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       # Literal tag so Renovate can refresh the digest. A matrix expression in the image name is skipped.
-      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:78424c5d5c9c39ba06595ead3d0496250d749f310701f134b606e8b2d405d1d1"
+      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:94a793ffaca719b94ba61d94f62074bb6b4d37ec9773e64133a5d404c920f475"
     env:
       XDEBUG_MODE: coverage
       PHP_INI_SCAN_DIR: "/usr/local/etc/php/conf.d:/tmp/php/conf.d"
@@ -104,7 +104,7 @@ jobs:
   zmsbackend-test:
     runs-on: ubuntu-latest
     container:
-      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:78424c5d5c9c39ba06595ead3d0496250d749f310701f134b606e8b2d405d1d1"
+      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:94a793ffaca719b94ba61d94f62074bb6b4d37ec9773e64133a5d404c920f475"
     services:
       mariadb:
         image: mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71

@@ -6,7 +6,7 @@ ARG PHP_VERSION="8.4-fpm-trixie"
 FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer-image
 
 # php version to actually build
-FROM php:8.4-fpm-trixie@sha256:9effa469f2d193586a062b3f070244d0758e4739c5c60eb60493f0fbe1461eb9 AS base
+FROM php:8.4-fpm-trixie@sha256:27eb3418fc98dffca9f7d542b43a18e981742d10c99e3942d700d05be3aeaa84 AS base
 
 # bash as default shell should exit on non-zero exit-codes in piped commands
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
