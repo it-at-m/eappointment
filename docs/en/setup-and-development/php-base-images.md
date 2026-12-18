@@ -42,11 +42,13 @@ It runs on:
 - weekly schedule on `main` (Mondays `0 3 * * 1` UTC ≈ 05:00 Europe/Berlin in summer; GitHub runs scheduled workflows on the default branch only)
 - manual `workflow_dispatch` on any branch (use after changing `zmsbase/` on a feature branch before CI needs new images). The `php_version` input builds `all`, `8.4`, or `8.6`; the weekly schedule always builds every line.
 
+The workflow first compares each digest pin in the `zmsbase` Dockerfiles with the digest that tag currently has on Docker Hub or GHCR. If a pin is stale, it rewrites that digest in the working copy and builds from those files. The committed Dockerfiles stay unchanged until the pull request below is merged.
+
 Each image job logs in to GHCR, builds image targets, validates PHP startup (`php-fpm -t` or `php -v`), and pushes resulting tags to:
 
 - `ghcr.io/it-at-m/eappointment/zmsbase`
 
-After a successful PHP 8.4 build, the workflow opens a pull request against the same branch it ran on. The pull request updates the pinned `8.4-dev`, `8.4-base`, `8.4-local-amd64`, and `8.4-local-arm64` digests in module Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml`, and the local Compose files. CI jobs read the `8.4-dev` pin from that Dockerfile. GitHub Actions opens that pull request as `github-actions[bot]`. A PHP 8.6-only build skips this step, because module images, CI, and the local stack still pin 8.4.
+After a successful PHP 8.4 build, or after an upstream pin refresh, the workflow opens one pull request against the same branch it ran on. The pull request updates any refreshed `zmsbase` Dockerfile pins and, after a PHP 8.4 build, the pinned `8.4-dev`, `8.4-base`, `8.4-local-amd64`, and `8.4-local-arm64` digests in module Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml`, and the local Compose files. CI jobs read the `8.4-dev` pin from that Dockerfile. GitHub Actions opens that pull request as `github-actions[bot]`. A PHP 8.6-only build still opens the pull request when upstream Dockerfile pins changed.
 
 That GHCR publish is the public half of the [CI/CD flow](../operations/ci-cd.md) (Quay mirror, GitLab Helm, OpenShift).
 
