@@ -202,3 +202,16 @@
         color: #999;
     }
 }
+
+#appointment-datepicker .react-datepicker__day.appointment-day-unavailable {
+    background-color: #f2f2f2;
+    color: #595959;
+
+    &:hover {
+        background-color: #e4e4e4;
+    }
+
+    &:is(.react-datepicker__day--selected, .react-datepicker__day--keyboard-selected, :focus-visible) {
+        box-shadow: inset 0 0 0 2px currentColor;
+    }
+}

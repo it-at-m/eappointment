@@ -3508,6 +3508,12 @@
 )
     ->setName("ProcessFree");
 
+\App::$slim->post(
+    '/process/status/free/days/',
+    \BO\Zmsbackend\Process\Api\ProcessFreeDays::class
+)
+    ->setName("ProcessFreeDays");
+
 /**
  *  @swagger
  *  "/process/status/free/unique/":
