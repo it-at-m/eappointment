@@ -13,7 +13,7 @@ FROM node:22-trixie@sha256:d09116e794549cf944cff440eefab7edd3bc111ee53ecc9cca27d
 FROM ghcr.io/php/pie:bin@sha256:884a8acc7c2ead5091d93aa584d2af7f339ece214071c0abc80e0dae29093747 AS pie
 
 # PHP 8.6.0 (19 November 2026). 8.6-apache-trixie tracks the latest 8.6 patch.
-FROM php:8.6-apache-trixie@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff
+FROM php:8.6-apache-trixie@sha256:80f410839506c2233659b991cf9554c3c71154e0335279590f9f29b4080f6df6
 
 # Set by docker buildx --platform=... (linux/amd64 | linux/arm64)
 ARG TARGETARCH
