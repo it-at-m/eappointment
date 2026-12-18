@@ -204,7 +204,7 @@ services:
 
   # 0.2.131 JAR is Java 24; upstream image still ships a 23 JRE.
   init-keycloak-jar:
-    image: klg71/keycloakmigration:0.3.2@sha256:e672d8456fd772b3e9d0b5083fd33a7b8befadbc140dab9d777752004f94b17f
+    image: klg71/keycloakmigration:0.3.3@sha256:30f518fe3cce17f9081512356216af9a0d5e648d84b65404cc93e139c39b5fe3
     # Image is amd64-only. Apple Silicon (arm64) still works: Podman emulates this
     # one-shot `cp`. Java itself runs natively on Temurin below.
     platform: linux/amd64
