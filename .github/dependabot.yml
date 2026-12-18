@@ -209,6 +209,24 @@ updates:
           - "version-update:semver-minor"
           - "version-update:semver-patch"
 
+  - package-ecosystem: "docker-compose"
+    directory: "/.devcontainer"
+    schedule:
+      interval: "daily"
+      time: "04:00"
+      timezone: "Europe/Berlin"
+    target-branch: "next"
+    ignore:
+      - dependency-name: "node"
+      - dependency-name: "mariadb"
+      - dependency-name: "phpmyadmin"
+      - dependency-name: "postgres"
+      - dependency-name: "ghcr.io/it-at-m/captchaservice/backend"
+      - dependency-name: "ghcr.io/it-at-m/refarch/refarch-gateway"
+      - dependency-name: "quay.io/keycloak/keycloak"
+      - dependency-name: "klg71/keycloakmigration"
+      - dependency-name: "eclipse-temurin"
+
   ##################################################
   # Maven (planned)
   ##################################################

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Rewrite pinned zmsbase PHP_VERSION-dev and PHP_VERSION-base digests after a successful image build.
-# Usage: update-zmsbase-digests.sh <dev-digest> <base-digest>
+# Rewrite pinned zmsbase PHP_VERSION-dev, PHP_VERSION-base, and local digests after a successful image build.
+# Usage: update-zmsbase-digests.sh <dev-digest> <base-digest> <local-amd64-digest> <local-arm64-digest>
 #        update-zmsbase-digests.sh --php-version
 # Digests must be sha256:<64 hex chars>.
 # Change PHP_VERSION here when the pinned PHP line changes.
@@ -15,6 +15,8 @@ fi
 
 DEV_DIGEST="${1:-}"
 BASE_DIGEST="${2:-}"
+LOCAL_AMD64_DIGEST="${3:-}"
+LOCAL_ARM64_DIGEST="${4:-}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
 digest_re='^sha256:[0-9a-f]{64}$'
@@ -29,6 +31,14 @@ if [[ ! "${DEV_DIGEST}" =~ ${digest_re} ]]; then
 fi
 if [[ ! "${BASE_DIGEST}" =~ ${digest_re} ]]; then
   echo "Invalid ${PHP_VERSION}-base digest: ${BASE_DIGEST}" >&2
+  exit 1
+fi
+if [[ ! "${LOCAL_AMD64_DIGEST}" =~ ${digest_re} ]]; then
+  echo "Invalid ${PHP_VERSION}-local-amd64 digest: ${LOCAL_AMD64_DIGEST}" >&2
+  exit 1
+fi
+if [[ ! "${LOCAL_ARM64_DIGEST}" =~ ${digest_re} ]]; then
+  echo "Invalid ${PHP_VERSION}-local-arm64 digest: ${LOCAL_ARM64_DIGEST}" >&2
   exit 1
 fi
 
@@ -69,6 +79,15 @@ DEV_IMAGE_FILES=(
   .github/workflows/generate-database-er-model.yaml
 )
 
+LOCAL_AMD64_FILES=(
+  .devcontainer/docker-compose.yaml
+)
+
+LOCAL_ARM64_FILES=(
+  .devcontainer/docker-compose.yaml
+  .devcontainer/docker-compose.arm64.yaml
+)
+
 for file in "${ARG_FILES[@]}"; do
   replace_in_file "${file}" \
     'ZMSBASE_DEV_DIGEST=sha256:[0-9a-f]{64}' \
@@ -84,6 +103,20 @@ for file in "${DEV_IMAGE_FILES[@]}"; do
     "ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-dev@${DEV_DIGEST}"
 done
 
+for file in "${LOCAL_AMD64_FILES[@]}"; do
+  replace_in_file "${file}" \
+    "ghcr.io/it-at-m/eappointment/zmsbase:${php_version_pattern}-local-amd64@sha256:[0-9a-f]{64}" \
+    "ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-amd64@${LOCAL_AMD64_DIGEST}"
+done
+
+for file in "${LOCAL_ARM64_FILES[@]}"; do
+  replace_in_file "${file}" \
+    "ghcr.io/it-at-m/eappointment/zmsbase:${php_version_pattern}-local-arm64@sha256:[0-9a-f]{64}" \
+    "ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-arm64@${LOCAL_ARM64_DIGEST}"
+done
+
 echo "Updated zmsbase digests:"
 echo "  ${PHP_VERSION}-dev  ${DEV_DIGEST}"
 echo "  ${PHP_VERSION}-base ${BASE_DIGEST}"
+echo "  ${PHP_VERSION}-local-amd64  ${LOCAL_AMD64_DIGEST}"
+echo "  ${PHP_VERSION}-local-arm64  ${LOCAL_ARM64_DIGEST}"

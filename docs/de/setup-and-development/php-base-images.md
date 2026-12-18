@@ -17,7 +17,7 @@ Basierend auf [`.github/workflows/zmsbase-build-images.yaml`](https://github.com
 
 Die Rollenaufteilung:
 
-- Lokale Images (`8.4-local-*`) sind für lokale Entwicklung und `zmsautomation` gedacht. Devcontainer nutzt standardmäßig `8.4-local-*` über `ZMS_PHP_BASE_TAG`. `8.6-local-*` steht zum Ausprobieren von PHP 8.6 bereit.
+- Lokale Images (`8.4-local-*`) sind für lokale Entwicklung und `zmsautomation` gedacht. Devcontainer pinnt `8.4-local-amd64` und `8.4-local-arm64` per Digest. `8.6-local-*` steht zum Ausprobieren von PHP 8.6 bereit.
 - Nicht-lokale Images (`8.4-base`, `8.4-dev`) sind für produktionsnahe/laufzeitorientierte Umgebungen gedacht. Modul-Images und CI nutzen `8.4-base` und `8.4-dev`. `8.6-base` und `8.6-dev` werden parallel gebaut und sind noch nicht in die Modul-Images eingebunden.
 
 Diese duale lokale Architektur unterstützt die Entwicklung auf macOS Apple Silicon und anderen Nicht-amd64-Umgebungen und bietet zugleich linux/amd64-Kompatibilität.
@@ -29,7 +29,7 @@ Die Jobs `php_v8_4_local` und `php_v8_6_local` bauen Single-Architecture-Tags in
 - `linux/amd64` auf `ubuntu-latest` → `8.4-local-amd64` und `8.6-local-amd64`
 - `linux/arm64` auf `ubuntu-24.04-arm` → `8.4-local-arm64` und `8.6-local-arm64`
 
-Devcontainer setzt `ZMS_PHP_BASE_TAG` und zieht dieses Image über [`.devcontainer/scripts/sync-php-base-tag.sh`](https://github.com/it-at-m/eappointment/blob/main/.devcontainer/scripts/sync-php-base-tag.sh), bevor Compose startet.
+Devcontainer wählt das passende digest-gepinnte lokale Image über [`.devcontainer/scripts/sync-php-base-tag.sh`](https://github.com/it-at-m/eappointment/blob/main/.devcontainer/scripts/sync-php-base-tag.sh), bevor Compose startet.
 
 ## Verhalten des Build- und Veröffentlichungs-Workflows
 
@@ -44,7 +44,7 @@ Jeder Image-Job meldet sich bei GHCR an, baut die Image-Targets, validiert den P
 
 - `ghcr.io/it-at-m/eappointment/zmsbase`
 
-Nach einem erfolgreichen PHP-8.4-Build öffnet der Workflow einen Pull Request gegen denselben Branch, auf dem er gelaufen ist. Der Pull Request aktualisiert die gepinnten `8.4-dev`- und `8.4-base`-Digests in Modul-Dockerfiles, CI-Jobs und `zmsclient/docker-compose.yml`. GitHub Actions öffnet diesen Pull Request als `github-actions[bot]`. Ein reiner PHP-8.6-Build überspringt diesen Schritt, weil Modul-Images und CI weiterhin 8.4 pinnen.
+Nach einem erfolgreichen PHP-8.4-Build öffnet der Workflow einen Pull Request gegen denselben Branch, auf dem er gelaufen ist. Der Pull Request aktualisiert die gepinnten `8.4-dev`-, `8.4-base`-, `8.4-local-amd64`- und `8.4-local-arm64`-Digests in Modul-Dockerfiles, CI-Jobs, `zmsclient/docker-compose.yml` und den lokalen Compose-Dateien. GitHub Actions öffnet diesen Pull Request als `github-actions[bot]`. Ein reiner PHP-8.6-Build überspringt diesen Schritt, weil Modul-Images, CI und der lokale Stack weiterhin 8.4 pinnen.
 
 Dieser GHCR-Publish ist die öffentliche Hälfte des [CI/CD-Ablaufs](../operations/ci-cd.md) (Quay-Spiegel, GitLab-Helm, OpenShift).
 
