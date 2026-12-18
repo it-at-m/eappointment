@@ -317,11 +317,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
+      - name: Verify branch still points at the built commit
+        env:
+          BUILT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-parse HEAD)" != "${BUILT_SHA}" ]]; then
+            echo "Branch ${GITHUB_REF_NAME} moved after the build; rerun the build." >&2
+            exit 1
+          fi
+
       - name: Choose pull request branch
         id: branch
         run: |
           set -euo pipefail
           safe="$(printf '%s' "${GITHUB_REF_NAME}" | sed 's/[^A-Za-z0-9._-]/-/g')"
+          safe="${safe:0:100}"
           hash="$(printf '%s' "${GITHUB_REF_NAME}" | sha256sum | cut -c1-8)"
           echo "name=chore/zmsbase-digests-${safe}-${hash}" >> "$GITHUB_OUTPUT"
 
