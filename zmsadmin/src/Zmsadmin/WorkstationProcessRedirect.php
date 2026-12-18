@@ -66,8 +66,10 @@ class WorkstationProcessRedirect extends BaseController
 
             return Render::redirect(
                 $workstation->getVariantName(),
-                array(),
-                array()
+                [],
+                getenv('ZMS_MATOMO_ENABLED') === 'true'
+                    ? ['matomoEvent' => 'redirect_appointment']
+                    : []
             );
         }
 

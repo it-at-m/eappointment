@@ -1,4 +1,14 @@
+let trackingInitialized = false;
+
 export default function initMatomoTracking() {
+    const currentUrl = new URL(window.location.href);
+    const successEvent = currentUrl.searchParams.get('matomoEvent');
+
+    if (successEvent !== null) {
+        currentUrl.searchParams.delete('matomoEvent');
+        window.history.replaceState(window.history.state, '', currentUrl.href);
+    }
+
     const config = document.getElementById('matomo-tracking');
 
     if (!config) {
@@ -52,4 +62,22 @@ export default function initMatomoTracking() {
     script.referrerPolicy = 'no-referrer';
 
     document.head.appendChild(script);
+    trackingInitialized = true;
+
+    if (successEvent === 'redirect_appointment' &&
+        ['workstation', 'counter'].includes(page)) {
+        trackEvent('Sachbearbeiterplatz', 'redirect_appointment');
+    }
+}
+
+export function trackEvent(category, action) {
+    if (!trackingInitialized) {
+        return;
+    }
+
+    try {
+        window._paq.push(['trackEvent', category, action]);
+    } catch {
+        console.warn('Matomo event tracking failed');
+    }
 }
