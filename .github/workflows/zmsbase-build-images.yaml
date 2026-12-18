@@ -281,20 +281,21 @@ jobs:
           timeout_minutes: 10
           command: docker push "${{ env.IMAGE }}:${{ env.IMAGE_TAG }}"
 
-  # After the pinned PHP base and dev images are published, pin the new digests
-  # on the same branch this workflow ran on. github-actions[bot] opens the pull
-  # request, matching prune-unused-dependencies.yaml. A GITHUB_TOKEN push does
-  # not start other workflows, so this job dispatches Combined PHP Build on the
-  # PR branch. The pinned PHP line comes from PHP_VERSION in
+  # After the pinned PHP base, dev, and local images are published, pin the new
+  # digests on the same branch this workflow ran on. github-actions[bot] opens
+  # the pull request, matching prune-unused-dependencies.yaml. A GITHUB_TOKEN
+  # push does not start other workflows, so this job dispatches Combined PHP
+  # Build on the PR branch. The pinned PHP line comes from PHP_VERSION in
   # .github/scripts/update-zmsbase-digests.sh.
   update-digests:
     name: Open digest pull request
-    needs: [php_v8_4]
-    if: needs.php_v8_4.result == 'success'
+    needs: [php_v8_4, php_v8_4_local]
+    if: needs.php_v8_4.result == 'success' && needs.php_v8_4_local.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
+      packages: read
       actions: write
     concurrency:
       group: zmsbase-digests-${{ github.ref }}
@@ -334,15 +335,41 @@ jobs:
           fi
           echo "version=${php_version}" >> "$GITHUB_OUTPUT"
 
+      - name: Record published local image digests
+        id: local
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          PHP_VERSION: ${{ steps.php.outputs.version }}
+        run: |
+          set -euo pipefail
+          echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+          digest_of() {
+            local ref="$1"
+            local digest
+            digest="$(docker buildx imagetools inspect "${ref}" --format '{{.Manifest.Digest}}')"
+            if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "Could not read digest for ${ref}: ${digest}" >&2
+              exit 1
+            fi
+            printf '%s\n' "${digest}"
+          }
+          image="ghcr.io/it-at-m/eappointment/zmsbase"
+          {
+            echo "amd64=$(digest_of "${image}:${PHP_VERSION}-local-amd64")"
+            echo "arm64=$(digest_of "${image}:${PHP_VERSION}-local-arm64")"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Update pinned zmsbase digests
         id: update
         env:
           DEV_DIGEST: ${{ needs.php_v8_4.outputs.dev_digest }}
           BASE_DIGEST: ${{ needs.php_v8_4.outputs.base_digest }}
+          LOCAL_AMD64_DIGEST: ${{ steps.local.outputs.amd64 }}
+          LOCAL_ARM64_DIGEST: ${{ steps.local.outputs.arm64 }}
           PHP_VERSION: ${{ steps.php.outputs.version }}
         run: |
           set -euo pipefail
-          bash .github/scripts/update-zmsbase-digests.sh "${DEV_DIGEST}" "${BASE_DIGEST}"
+          bash .github/scripts/update-zmsbase-digests.sh "${DEV_DIGEST}" "${BASE_DIGEST}" "${LOCAL_AMD64_DIGEST}" "${LOCAL_ARM64_DIGEST}"
           if git diff --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Pinned digests already match the published ${PHP_VERSION} images."
@@ -356,6 +383,8 @@ jobs:
         env:
           DEV_DIGEST: ${{ needs.php_v8_4.outputs.dev_digest }}
           BASE_DIGEST: ${{ needs.php_v8_4.outputs.base_digest }}
+          LOCAL_AMD64_DIGEST: ${{ steps.local.outputs.amd64 }}
+          LOCAL_ARM64_DIGEST: ${{ steps.local.outputs.arm64 }}
           PHP_VERSION: ${{ steps.php.outputs.version }}
         run: |
           set -euo pipefail
@@ -363,9 +392,11 @@ jobs:
             echo "## Summary"
             echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-dev\` to \`${DEV_DIGEST}\`"
             echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-base\` to \`${BASE_DIGEST}\`"
+            echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-amd64\` to \`${LOCAL_AMD64_DIGEST}\`"
+            echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-arm64\` to \`${LOCAL_ARM64_DIGEST}\`"
             echo "- Built from \`${GITHUB_REF_NAME}\` in [this workflow run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
             echo
-            echo "Module Dockerfiles, CI jobs, and \`zmsclient/docker-compose.yml\` use these digests."
+            echo "Module Dockerfiles, CI jobs, \`zmsclient/docker-compose.yml\`, and the local Compose files use these digests."
           } > "${RUNNER_TEMP}/zmsbase-digest-pr.md"
 
       - name: Open pull request
@@ -391,6 +422,8 @@ jobs:
             .github/workflows/php-unit-tests.yaml
             .github/workflows/php-code-quality.yaml
             .github/workflows/generate-database-er-model.yaml
+            .devcontainer/docker-compose.yaml
+            .devcontainer/docker-compose.arm64.yaml
 
       - name: Start CI on the digest branch
         if: steps.digest-pr.outputs.pull-request-number != ''
