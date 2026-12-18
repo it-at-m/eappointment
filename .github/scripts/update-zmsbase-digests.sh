@@ -74,9 +74,7 @@ ARG_FILES=(
 
 DEV_IMAGE_FILES=(
   zmsclient/docker-compose.yml
-  .github/workflows/php-unit-tests.yaml
-  .github/workflows/php-code-quality.yaml
-  .github/workflows/generate-database-er-model.yaml
+  .github/zmsbase-ci.Dockerfile
 )
 
 LOCAL_AMD64_FILES=(
