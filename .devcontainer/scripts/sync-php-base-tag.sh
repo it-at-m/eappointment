@@ -42,7 +42,7 @@ migrate_legacy_override() {
     return 0
   fi
   if [ -e "${LEGACY_OVERRIDE_BACKUP}" ]; then
-    LEGACY_OVERRIDE_BACKUP="${LEGACY_OVERRIDE_FILE}.bak.$$"
+    LEGACY_OVERRIDE_BACKUP="$(mktemp "${LEGACY_OVERRIDE_FILE}.bak.XXXXXX")"
   fi
   mv "${LEGACY_OVERRIDE_FILE}" "${LEGACY_OVERRIDE_BACKUP}"
   echo "Moved existing ${LEGACY_OVERRIDE_FILE} to ${LEGACY_OVERRIDE_BACKUP} so it no longer shadows digest pins." >&2
