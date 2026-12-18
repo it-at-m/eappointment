@@ -17,8 +17,10 @@ Based on [`.github/workflows/zmsbase-build-images.yaml`](https://github.com/it-a
 
 The role split is:
 
+- `8.4-base` is the production runtime. Published module images copy the built application onto this image. It contains PHP-FPM, the required PHP extensions, and the runtime packages those images need.
+- `8.4-dev` starts from `8.4-base` and adds the extra tools used to build and test: Composer, Node.js, Python, Xdebug, and the `de_DE.UTF-8` locale. Module image builds use it as the compile stage for `make live`. CI uses it for unit tests, code quality, database diagrams, and `zmsclient` tests. It stays out of production images.
 - Local images (`8.4-local-*`) are intended for local development and `zmsautomation`. Devcontainer pins `8.4-local-amd64` and `8.4-local-arm64` by digest. `8.6-local-*` is available for trying PHP 8.6.
-- Non-local images (`8.4-base`, `8.4-dev`) are intended for production/runtime-aligned environments. Module images and CI use `8.4-base` and `8.4-dev`. `8.6-base` and `8.6-dev` are built alongside them and are not wired into module images yet.
+- `8.6-base` and `8.6-dev` follow the same split and are built alongside the 8.4 images. They are not wired into module images or CI yet.
 
 This dual-architecture local setup supports development on macOS Apple Silicon and other non-amd64 environments while still providing linux/amd64 compatibility.
 
