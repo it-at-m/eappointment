@@ -42,11 +42,13 @@ Er läuft bei:
 - wöchentlichem Zeitplan auf `main` (Montags `0 3 * * 1` UTC ≈ 05:00 Europe/Berlin im Sommer; geplante Workflows laufen nur auf dem Default-Branch)
 - manuellem `workflow_dispatch` auf jedem Branch (nach Änderungen an `zmsbase/` auf einem Feature-Branch, bevor CI neue Images braucht). Die Eingabe `php_version` baut `all`, `8.4` oder `8.6`; der Wochenplan baut immer alle Linien.
 
+Der Workflow vergleicht zuerst jeden Digest-Pin in den `zmsbase`-Dockerfiles mit dem Digest, den das Tag aktuell auf Docker Hub oder GHCR hat. Ist ein Pin veraltet, schreibt er den neuen Digest in die Arbeitskopie und baut aus diesen Dateien. Die committeten Dockerfiles bleiben unverändert, bis der Pull Request unten gemerged ist.
+
 Jeder Image-Job meldet sich bei GHCR an, baut die Image-Targets, validiert den PHP-Start (`php-fpm -t` oder `php -v`) und pusht die resultierenden Tags nach:
 
 - `ghcr.io/it-at-m/eappointment/zmsbase`
 
-Nach einem erfolgreichen PHP-8.4-Build öffnet der Workflow einen Pull Request gegen denselben Branch, auf dem er gelaufen ist. Der Pull Request aktualisiert die gepinnten `8.4-dev`-, `8.4-base`-, `8.4-local-amd64`- und `8.4-local-arm64`-Digests in Modul-Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml` und den lokalen Compose-Dateien. CI-Jobs lesen den `8.4-dev`-Pin aus diesem Dockerfile. GitHub Actions öffnet diesen Pull Request als `github-actions[bot]`. Ein reiner PHP-8.6-Build überspringt diesen Schritt, weil Modul-Images, CI und der lokale Stack weiterhin 8.4 pinnen.
+Nach einem erfolgreichen PHP-8.4-Build oder nach einer Aktualisierung der Upstream-Pins öffnet der Workflow einen Pull Request gegen denselben Branch, auf dem er gelaufen ist. Der Pull Request aktualisiert geänderte `zmsbase`-Dockerfile-Pins und nach einem PHP-8.4-Build die gepinnten `8.4-dev`-, `8.4-base`-, `8.4-local-amd64`- und `8.4-local-arm64`-Digests in Modul-Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml` und den lokalen Compose-Dateien. CI-Jobs lesen den `8.4-dev`-Pin aus diesem Dockerfile. GitHub Actions öffnet diesen Pull Request als `github-actions[bot]`. Ein reiner PHP-8.6-Build öffnet den Pull Request weiterhin, wenn sich Upstream-Dockerfile-Pins geändert haben.
 
 Dieser GHCR-Publish ist die öffentliche Hälfte des [CI/CD-Ablaufs](../operations/ci-cd.md) (Quay-Spiegel, GitLab-Helm, OpenShift).
 

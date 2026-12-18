@@ -14,7 +14,7 @@ PHP Docker base images for the [eappointment](https://github.com/it-at-m/eappoin
 
 ## Build and publish
 
-CI workflow: [`.github/workflows/zmsbase-build-images.yaml`](../.github/workflows/zmsbase-build-images.yaml) (🐳 Build ZMS base images).
+CI workflow: [`.github/workflows/zmsbase-build-images.yaml`](../.github/workflows/zmsbase-build-images.yaml) (🐳 Build ZMS base images). The workflow refreshes stale Dockerfile digest pins, builds from those files, and opens one pull request with the pin and image digest updates.
 
 Registry: `ghcr.io/it-at-m/eappointment/zmsbase`
 
