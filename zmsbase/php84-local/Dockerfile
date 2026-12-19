@@ -231,11 +231,11 @@ RUN curl -fsSL -o /tmp/maven.tar.gz \
 RUN set -eux; \
   base="https://repo1.maven.org/maven2/org/flywaydb/flyway-commandline/${FLYWAY_VERSION}"; \
   if [ "${TARGETARCH}" = "amd64" ]; then \
-    curl -fsSL -o /tmp/flyway.tar.gz "${base}/flyway-commandline-${FLYWAY_VERSION}-linux-x64.tar.gz"; \
-    curl -fsSL -o /tmp/flyway.tar.gz.sha1 "${base}/flyway-commandline-${FLYWAY_VERSION}-linux-x64.tar.gz.sha1"; \
+    curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --retry-max-time 120 -o /tmp/flyway.tar.gz "${base}/flyway-commandline-${FLYWAY_VERSION}-linux-x64.tar.gz"; \
+    curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --retry-max-time 120 -o /tmp/flyway.tar.gz.sha1 "${base}/flyway-commandline-${FLYWAY_VERSION}-linux-x64.tar.gz.sha1"; \
   else \
-    curl -fsSL -o /tmp/flyway.tar.gz "${base}/flyway-commandline-${FLYWAY_VERSION}.tar.gz"; \
-    curl -fsSL -o /tmp/flyway.tar.gz.sha1 "${base}/flyway-commandline-${FLYWAY_VERSION}.tar.gz.sha1"; \
+    curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --retry-max-time 120 -o /tmp/flyway.tar.gz "${base}/flyway-commandline-${FLYWAY_VERSION}.tar.gz"; \
+    curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --retry-max-time 120 -o /tmp/flyway.tar.gz.sha1 "${base}/flyway-commandline-${FLYWAY_VERSION}.tar.gz.sha1"; \
   fi; \
   echo "$(cat /tmp/flyway.tar.gz.sha1)  /tmp/flyway.tar.gz" | sha1sum -c -; \
   tar -xzf /tmp/flyway.tar.gz -C /opt; \
