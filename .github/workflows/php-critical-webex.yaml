@@ -54,7 +54,7 @@ jobs:
               | (.bulletins | map(
                   "**" + .title + "**\n\n" + .summary + "\n\nPublished: `" + .published + "`\n\n[php.net bulletin](" + .url + ")"
                 ) | join("\n\n"))
-              | "**Critical PHP bulletin on " + $date + " (UTC)**\n\n" + .
+              | "⚠️ **Critical PHP bulletin on " + $date + " (UTC)**\n\n" + .
             ' "${RUNNER_TEMP}/php-critical-bulletins.json"
           )"
 
