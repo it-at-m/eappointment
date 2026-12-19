@@ -56,23 +56,45 @@ jobs:
           ALWAYS_ON_NEW_BRANCH: "true"
         run: bash .github/scripts/decide-push-ci-run.sh
 
-  call-php-code-quality:
+  zmsbase-image:
+    name: Read zmsbase CI image
     needs: should-run
     if: needs.should-run.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.pin.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read pinned zmsbase CI image
+        id: pin
+        run: |
+          set -euo pipefail
+          image="$(bash .github/scripts/read-zmsbase-ci-image.sh)"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+
+  call-php-code-quality:
+    needs: [should-run, zmsbase-image]
+    if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/php-code-quality.yaml
+    with:
+      zmsbase_image: ${{ needs.zmsbase-image.outputs.image }}
 
   call-js-eslint:
-    needs: should-run
+    needs: [should-run, zmsbase-image]
     if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/js-eslint.yaml
 
   call-php-unit-tests:
-    needs: should-run
+    needs: [should-run, zmsbase-image]
     if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/php-unit-tests.yaml
+    with:
+      zmsbase_image: ${{ needs.zmsbase-image.outputs.image }}
 
   call-zmscitizenview-coverage:
-    needs: should-run
+    needs: [should-run, zmsbase-image]
     if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/zmscitizenview-coverage.yaml
 
@@ -117,19 +139,21 @@ jobs:
           retention-days: 7
 
   call-build-api-docs:
-    needs: should-run
+    needs: [should-run, zmsbase-image]
     if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/build-api-docs.yaml
 
   generate-schema-diagrams:
-    needs: should-run
+    needs: [should-run, zmsbase-image]
     if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/generate-api-class-diagrams-from-zmsentities-schema.yaml
 
   generate-database-schema:
-    needs: should-run
+    needs: [should-run, zmsbase-image]
     if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/generate-database-er-model.yaml
+    with:
+      zmsbase_image: ${{ needs.zmsbase-image.outputs.image }}
 
   deploy-to-pages:
     needs:

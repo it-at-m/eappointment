@@ -2,6 +2,11 @@ name: 🛢️ Generate Database Schema Diagrams
 
 on:
   workflow_call:
+    inputs:
+      zmsbase_image:
+        description: "Digest-pinned zmsbase CI image"
+        required: true
+        type: string
     outputs:
       diagrams_artifact:
         description: 'Name of the generated database diagrams artifact'
@@ -12,26 +17,10 @@ permissions:
   actions: write
 
 jobs:
-  zmsbase-image:
-    runs-on: ubuntu-latest
-    outputs:
-      image: ${{ steps.pin.outputs.image }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Read pinned zmsbase CI image
-        id: pin
-        run: |
-          set -euo pipefail
-          image="$(bash .github/scripts/read-zmsbase-ci-image.sh)"
-          echo "image=${image}" >> "$GITHUB_OUTPUT"
-
   generate:
-    needs: zmsbase-image
     runs-on: ubuntu-latest
     container:
-      image: ${{ needs.zmsbase-image.outputs.image }}
+      image: ${{ inputs.zmsbase_image }}
     services:
       mariadb:
         image: mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
