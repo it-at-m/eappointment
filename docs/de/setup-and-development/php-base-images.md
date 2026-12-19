@@ -22,6 +22,8 @@ Die Rollenaufteilung:
 - Lokale Images (`8.4-local-*`) sind für lokale Entwicklung und `zmsautomation` gedacht. Devcontainer pinnt `8.4-local-amd64` und `8.4-local-arm64` per Digest. `8.6-local-*` steht zum Ausprobieren von PHP 8.6 bereit.
 - `8.6-base` und `8.6-dev` folgen derselben Aufteilung und werden parallel zu den 8.4-Images gebaut. Sie sind noch nicht in Modul-Images oder CI eingebunden.
 
+Modul-Dockerfiles und das [Containerfile](https://github.com/it-at-m/eappointment/blob/main/.resources/Containerfile) pinnen diese beiden Images mit Digest-Argumenten. `ZMSBASE_DEV_DIGEST` pinnt `8.4-dev` für die Compile-Stufe, die `make live` ausführt. `ZMSBASE_BASE_DIGEST` pinnt `8.4-base` für das veröffentlichte Produktions-Image. Der Build kopiert das kompilierte Modul auf `8.4-base`, daher bleibt `ZMSBASE_DEV_DIGEST` im Build und wird nicht zur Produktionslaufzeit.
+
 Diese duale lokale Architektur unterstützt die Entwicklung auf macOS Apple Silicon und anderen Nicht-amd64-Umgebungen und bietet zugleich linux/amd64-Kompatibilität.
 
 ## Lokale Architekturunterstützung

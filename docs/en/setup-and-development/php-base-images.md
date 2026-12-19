@@ -22,6 +22,8 @@ The role split is:
 - Local images (`8.4-local-*`) are intended for local development and `zmsautomation`. Devcontainer pins `8.4-local-amd64` and `8.4-local-arm64` by digest. `8.6-local-*` is available for trying PHP 8.6.
 - `8.6-base` and `8.6-dev` follow the same split and are built alongside the 8.4 images. They are not wired into module images or CI yet.
 
+Module Dockerfiles and [`.resources/Containerfile`](https://github.com/it-at-m/eappointment/blob/main/.resources/Containerfile) pin those two images with digest arguments. `ZMSBASE_DEV_DIGEST` pins `8.4-dev` for the compile stage that runs `make live`. `ZMSBASE_BASE_DIGEST` pins `8.4-base` for the published production image. The build copies the compiled module onto `8.4-base`, so `ZMSBASE_DEV_DIGEST` stays in the build and does not become the production runtime.
+
 This dual-architecture local setup supports development on macOS Apple Silicon and other non-amd64 environments while still providing linux/amd64 compatibility.
 
 ## Local architecture support
