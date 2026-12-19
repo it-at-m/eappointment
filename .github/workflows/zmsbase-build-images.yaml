@@ -4,8 +4,8 @@ on:
   # Scheduled workflows run on the default branch (next) only.
   # The morning schedule checks out main and opens its pull request against main.
   schedule:
-    # GitHub Actions cron uses UTC. 03:00 UTC ≈ 05:00 Europe/Berlin (CEST) / 04:00 (CET).
-    - cron: "0 3 * * *"
+    # GitHub Actions cron uses UTC. 04:00 UTC ≈ 06:00 Europe/Berlin (CEST) / 05:00 (CET).
+    - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       php_version:
