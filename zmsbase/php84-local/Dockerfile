@@ -7,10 +7,10 @@ ARG PHP_VERSION=8.4-apache-trixie
 FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer-image
 
 # Node/npm/npx (official multi-arch image; NodeSource apt can miss npm on some Debian/arch combos)
-FROM node:22-trixie@sha256:d09116e794549cf944cff440eefab7edd3bc111ee53ecc9cca27dafdc22ad534 AS node-tools
+FROM node:22-trixie@sha256:8c4498b52295b9da90f3608e31335c4b1a352886594a3a7fd66d5119b35b7704 AS node-tools
 
 # Main dev image
-FROM php:8.4-apache-trixie@sha256:41988e1944808e9f58da7b3d4d06e4ed16509cf7dfa959a66f69f912c2a79257
+FROM php:8.4-apache-trixie@sha256:9df9c883ce99a020dad9a68479c3f8fd8dac2f2224c5e1d0d19f6534ff76f2ef
 
 # Set by docker buildx --platform=... (linux/amd64 | linux/arm64)
 ARG TARGETARCH
