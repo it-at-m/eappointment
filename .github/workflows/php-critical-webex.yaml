@@ -1,12 +1,12 @@
 # Daily check of php.net for a critical bulletin published today (UTC).
 # Scheduled workflows run on the default branch (next) only.
-# Upcoming critical notices are often published after 16:00 UTC, so this
-# runs at 23:00 UTC and ignores bulletins from any other date.
+# GitHub Actions cron uses UTC. This runs at 05:00 UTC and ignores
+# bulletins from any other date.
 name: 📣 PHP critical bulletin to Webex
 
 on:
   schedule:
-    - cron: "0 23 * * *"
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
