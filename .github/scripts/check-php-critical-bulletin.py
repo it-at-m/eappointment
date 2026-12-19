@@ -85,7 +85,7 @@ def is_critical(title: str, body: str) -> bool:
         return True
     if re.search(r"critical vulnerabilit", body, re.I):
         return True
-    if re.search(r"Released!$", title) and re.search(r"security release", body, re.I):
+    if re.search(r"Released!?$", title) and re.search(r"security release", body, re.I):
         return True
     return False
 

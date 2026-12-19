@@ -1,12 +1,12 @@
 # Daily check of php.net for a critical bulletin published today (UTC).
 # Scheduled workflows run on the default branch (next) only.
-# PHP security releases are usually published around 14:00 UTC, so this
-# runs at 16:00 UTC and ignores bulletins from any other date.
+# Upcoming critical notices are often published after 16:00 UTC, so this
+# runs at 23:00 UTC and ignores bulletins from any other date.
 name: 📣 PHP critical bulletin to Webex
 
 on:
   schedule:
-    - cron: "0 16 * * *"
+    - cron: "0 23 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
