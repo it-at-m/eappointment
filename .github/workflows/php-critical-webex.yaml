@@ -1,0 +1,70 @@
+# Daily check of php.net for a critical bulletin published today (UTC).
+# Scheduled workflows run on the default branch (next) only.
+# PHP security releases are usually published around 14:00 UTC, so this
+# runs at 16:00 UTC and ignores bulletins from any other date.
+name: 📣 PHP critical bulletin to Webex
+
+on:
+  schedule:
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print today's critical php.net bulletins without sending Webex"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read today's critical php.net bulletins
+        id: bulletins
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/check-php-critical-bulletin.py | tee "${RUNNER_TEMP}/php-critical-bulletins.json"
+          count="$(jq '.bulletins | length' "${RUNNER_TEMP}/php-critical-bulletins.json")"
+          echo "count=${count}" >> "$GITHUB_OUTPUT"
+          echo "Found ${count} critical php.net bulletin(s) for today (UTC)."
+
+      - name: Notify Webex
+        if: steps.bulletins.outputs.count != '0' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        env:
+          WEBEX_BOT_TOKEN: ${{ secrets.WEBEX_BOT_TOKEN }}
+          WEBEX_ROOM_ID: ${{ secrets.WEBEX_ROOM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WEBEX_BOT_TOKEN}" ] || [ -z "${WEBEX_ROOM_ID}" ]; then
+            echo "WEBEX_BOT_TOKEN and WEBEX_ROOM_ID are required to send the bulletin." >&2
+            exit 1
+          fi
+
+          markdown="$(
+            jq -r '
+              .date as $date
+              | (.bulletins | map(
+                  "**" + .title + "**\n\n" + .summary + "\n\nPublished: `" + .published + "`\n\n[php.net bulletin](" + .url + ")"
+                ) | join("\n\n"))
+              | "**Critical PHP bulletin on " + $date + " (UTC)**\n\n" + .
+            ' "${RUNNER_TEMP}/php-critical-bulletins.json"
+          )"
+
+          jq -n \
+            --arg roomId "$WEBEX_ROOM_ID" \
+            --arg markdown "$markdown" \
+            '{roomId: $roomId, markdown: $markdown}' \
+            | curl -fsS -o /dev/null -X POST \
+              -H "Authorization: Bearer ${WEBEX_BOT_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d @- \
+              "https://webexapis.com/v1/messages"
+          echo "Webex notification sent for $(jq -r '.date' "${RUNNER_TEMP}/php-critical-bulletins.json")."
