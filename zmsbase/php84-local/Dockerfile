@@ -4,13 +4,13 @@ ARG NODE_MAJOR=22
 ARG PHP_VERSION=8.4-apache-trixie
 
 # Composer stage
-FROM composer:2@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50 AS composer-image
+FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer-image
 
 # Node/npm/npx (official multi-arch image; NodeSource apt can miss npm on some Debian/arch combos)
 FROM node:22-trixie@sha256:d09116e794549cf944cff440eefab7edd3bc111ee53ecc9cca27dafdc22ad534 AS node-tools
 
 # Main dev image
-FROM php:8.4-apache-trixie@sha256:bf54b40767b081d5059510d023d3cb9dbe4628e2b3eaa2d6497399488ee72c40
+FROM php:8.4-apache-trixie@sha256:41988e1944808e9f58da7b3d4d06e4ed16509cf7dfa959a66f69f912c2a79257
 
 # Set by docker buildx --platform=... (linux/amd64 | linux/arm64)
 ARG TARGETARCH
