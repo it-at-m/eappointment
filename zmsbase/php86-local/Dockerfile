@@ -4,16 +4,16 @@ ARG NODE_MAJOR=22
 ARG PHP_VERSION=8.6-apache-trixie
 
 # Composer stage
-FROM composer:2@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50 AS composer-image
+FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer-image
 
 # Node/npm/npx (official multi-arch image; NodeSource apt can miss npm on some Debian/arch combos)
 FROM node:22-trixie@sha256:d09116e794549cf944cff440eefab7edd3bc111ee53ecc9cca27dafdc22ad534 AS node-tools
 
 # PIE replaces pecl, which the official PHP 8.6 images no longer ship.
-FROM ghcr.io/php/pie:bin@sha256:47b2ba8f1a889b861be6341a6ed9616486b179bdc9a0f2fce48e458d93ade749 AS pie
+FROM ghcr.io/php/pie:bin@sha256:884a8acc7c2ead5091d93aa584d2af7f339ece214071c0abc80e0dae29093747 AS pie
 
 # PHP 8.6.0 (19 November 2026). 8.6-apache-trixie tracks the latest 8.6 patch.
-FROM php:8.6-apache-trixie@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff
+FROM php:8.6-apache-trixie@sha256:a0fb3e58b757c83e10508b9041d11706e398a19192f2d3c6b629e06eaa708c4b
 
 # Set by docker buildx --platform=... (linux/amd64 | linux/arm64)
 ARG TARGETARCH
