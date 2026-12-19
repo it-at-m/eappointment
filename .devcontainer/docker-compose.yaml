@@ -20,7 +20,7 @@ services:
     networks:
       - default
 
-  # Not started. Holds the arm64 digest so Renovate and Dependabot can refresh it.
+  # Not started. Holds the arm64 digest so the digest pull request can update it.
   zmsbase-local-arm64:
     profiles: ["zmsbase-digest-pin"]
     image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-arm64@sha256:bc98cecdc590f95f2013d58ee2f804563b1fffb43c083fc42be517117b90358e

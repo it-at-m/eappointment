@@ -37,8 +37,8 @@ jobs:
     needs: zmsbase-image
     runs-on: ubuntu-latest
     container:
-      # Pin lives in .github/zmsbase-ci.Dockerfile so Renovate can refresh it
-      # and the digest pull request can update it with GITHUB_TOKEN.
+      # Pin lives in .github/zmsbase-ci.Dockerfile so the digest pull request
+      # can update it with GITHUB_TOKEN.
       image: ${{ needs.zmsbase-image.outputs.image }}
     env:
       XDEBUG_MODE: coverage

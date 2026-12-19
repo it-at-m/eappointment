@@ -58,38 +58,52 @@
       ]
     },
     {
-      "description": "Stay on the PHP 8.4 base image tags. Refresh the digest only.",
+      "description": "Stay on the PHP 8.4 base image tags. The image build workflow refreshes the digest.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["php"],
       "matchFileNames": ["zmsbase/php84/**", "zmsbase/php84-local/**"],
       "allowedVersions": "/^8\\.4-(fpm|apache)-trixie$/"
     },
     {
-      "description": "Stay on the PHP 8.6 base image tags. Refresh the digest only.",
+      "description": "Stay on the PHP 8.6 base image tags. The image build workflow refreshes the digest.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["php"],
       "matchFileNames": ["zmsbase/php86/**", "zmsbase/php86-local/**"],
       "allowedVersions": "/^8\\.6-(fpm|apache)-trixie$/"
     },
     {
-      "description": "Stay on the Node 22 Trixie tag in the PHP base image. Refresh the digest only.",
+      "description": "Stay on the Node 22 Trixie tag in the PHP base image. The image build workflow refreshes the digest.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["node"],
       "matchFileNames": ["zmsbase/**"],
       "allowedVersions": "/^22-trixie$/"
     },
     {
-      "description": "Stay on the Composer 2 tag in the PHP base image. Refresh the digest only.",
+      "description": "Stay on the Composer 2 tag in the PHP base image. The image build workflow refreshes the digest.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["composer"],
       "matchFileNames": ["zmsbase/**"],
       "allowedVersions": "/^2$/"
     },
     {
-      "description": "Module images and CI stay on zmsbase 8.4 until PHP 8.6 is wired through. Refresh the digest only.",
+      "description": "Stay on zmsbase 8.4 tags until PHP 8.6 is wired through.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/it-at-m/eappointment/zmsbase"],
       "allowedVersions": "/^8\\.4-/"
+    },
+    {
+      "description": "The zmsbase image build workflow refreshes digest pins in the zmsbase Dockerfiles.",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["zmsbase/**"],
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
+    },
+    {
+      "description": "The zmsbase image build workflow refreshes published zmsbase digest pins.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/it-at-m/eappointment/zmsbase"],
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
     }
   ]
 }
