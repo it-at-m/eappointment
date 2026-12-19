@@ -23,7 +23,7 @@ services:
   # Not started. Holds the arm64 digest so Renovate and Dependabot can refresh it.
   zmsbase-local-arm64:
     profiles: ["zmsbase-digest-pin"]
-    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-arm64@sha256:bc98cecdc590f95f2013d58ee2f804563b1fffb43c083fc42be517117b90358e
+    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-arm64@sha256:4e3e73ecbc967e52c6e51a1f758f4ea8d73d4913d68707b1e86e1b567d4e8045
 
   mail-viewer:
     image: node:26.15.1@sha256:f7efbd697621b9f37c18767f5e02f116b2301818fb967b56ee7c049fa5d64be4
