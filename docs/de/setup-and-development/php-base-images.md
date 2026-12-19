@@ -50,6 +50,8 @@ Jeder Image-Job meldet sich bei GHCR an, baut die Image-Targets, validiert den P
 
 Nach einem erfolgreichen PHP-8.4-Build oder nach einer Aktualisierung der Upstream-Pins öffnet der Workflow einen Pull Request gegen denselben Branch, auf dem er gelaufen ist. Der Pull Request aktualisiert geänderte `zmsbase`-Dockerfile-Pins und nach einem PHP-8.4-Build die gepinnten `8.4-dev`-, `8.4-base`-, `8.4-local-amd64`- und `8.4-local-arm64`-Digests in Modul-Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml` und den lokalen Compose-Dateien. CI-Jobs lesen den `8.4-dev`-Pin aus diesem Dockerfile. GitHub Actions öffnet diesen Pull Request als `github-actions[bot]`. Ein reiner PHP-8.6-Build öffnet den Pull Request weiterhin, wenn sich Upstream-Dockerfile-Pins geändert haben.
 
+Renovate und Dependabot überlassen diese Digest-Pins diesem Workflow. Renovate hält weiterhin die aktuellen PHP-, Node-, Composer- und zmsbase-8.4-Tags.
+
 Dieser GHCR-Publish ist die öffentliche Hälfte des [CI/CD-Ablaufs](../operations/ci-cd.md) (Quay-Spiegel, GitLab-Helm, OpenShift).
 
 ## Modul-Abhängigkeitskontext
