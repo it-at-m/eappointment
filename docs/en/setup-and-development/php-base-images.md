@@ -48,7 +48,7 @@ Each image job logs in to GHCR, builds image targets, validates PHP startup (`ph
 
 - `ghcr.io/it-at-m/eappointment/zmsbase`
 
-After a successful PHP 8.4 build, or after an upstream pin refresh, the workflow opens one pull request against the same branch it ran on. The pull request updates any refreshed `zmsbase` Dockerfile pins and, after a PHP 8.4 build, the pinned `8.4-dev`, `8.4-base`, `8.4-local-amd64`, and `8.4-local-arm64` digests in module Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml`, and the local Compose files. CI jobs read the `8.4-dev` pin from that Dockerfile. GitHub Actions opens that pull request as `github-actions[bot]`. A PHP 8.6-only build still opens the pull request when upstream Dockerfile pins changed.
+After a successful PHP 8.4 build, or after a successful PHP 8.6-only build that still has pin changes, the workflow opens one pull request against the same branch it ran on. The pull request updates refreshed `zmsbase` Dockerfile pins only for PHP lines whose remote and local builds both succeeded, and, after a PHP 8.4 build, the pinned `8.4-dev`, `8.4-base`, `8.4-local-amd64`, and `8.4-local-arm64` digests in module Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml`, and the local Compose files. CI jobs read the `8.4-dev` pin from that Dockerfile. GitHub Actions opens that pull request as `github-actions[bot]`. A pin refresh alone does not open the pull request if the PHP 8.4 build fails. An 8.6-only run opens it only when both 8.6 builds succeed and a pin or digest change remains after unbuilt lines are left unchanged.
 
 Renovate and Dependabot leave these digest pins to that workflow. Renovate still keeps the current PHP, Node, Composer, and zmsbase 8.4 tags.
 

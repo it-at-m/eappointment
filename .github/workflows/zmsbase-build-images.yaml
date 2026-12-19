@@ -484,26 +484,43 @@ jobs:
             git checkout -- zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile
           fi
 
-      - name: Keep pending 8.4 digest updates from the open pull request
-        if: needs.php_v8_4.result != 'success'
+      - name: Keep pending digest pull request changes for files this run did not rebuild
         env:
           BRANCH: ${{ steps.branch.outputs.name }}
+          PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
+          PHP_V8_4_LOCAL_RESULT: ${{ needs.php_v8_4_local.result }}
+          PHP_V8_6_RESULT: ${{ needs.php_v8_6.result }}
+          PHP_V8_6_LOCAL_RESULT: ${{ needs.php_v8_6_local.result }}
         run: |
           set -euo pipefail
-          if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null; then
-            git fetch origin "${BRANCH}"
-            git checkout "origin/${BRANCH}" -- \
-              .resources/Containerfile \
-              zmsadmin/Dockerfile \
-              zmsbackend/Dockerfile \
-              zmscalldisplay/Dockerfile \
-              zmsmessaging/Dockerfile \
-              zmsstatistic/Dockerfile \
-              zmsticketprinter/Dockerfile \
-              zmsclient/docker-compose.yml \
-              .github/zmsbase-ci.Dockerfile \
-              .devcontainer/docker-compose.yaml \
+          if ! git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null; then
+            exit 0
+          fi
+          git fetch origin "${BRANCH}"
+          files=()
+          if [[ "${PHP_V8_4_RESULT}" != "success" || "${PHP_V8_4_LOCAL_RESULT}" != "success" ]]; then
+            files+=(zmsbase/php84/Dockerfile zmsbase/php84-local/Dockerfile)
+          fi
+          if [[ "${PHP_V8_6_RESULT}" != "success" || "${PHP_V8_6_LOCAL_RESULT}" != "success" ]]; then
+            files+=(zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile)
+          fi
+          if [[ "${PHP_V8_4_RESULT}" != "success" ]]; then
+            files+=(
+              .resources/Containerfile
+              zmsadmin/Dockerfile
+              zmsbackend/Dockerfile
+              zmscalldisplay/Dockerfile
+              zmsmessaging/Dockerfile
+              zmsstatistic/Dockerfile
+              zmsticketprinter/Dockerfile
+              zmsclient/docker-compose.yml
+              .github/zmsbase-ci.Dockerfile
+              .devcontainer/docker-compose.yaml
               .devcontainer/docker-compose.arm64.yaml
+            )
+          fi
+          if [[ "${#files[@]}" -gt 0 ]]; then
+            bash .github/scripts/restore-zmsbase-pending-digests.sh "${BRANCH}" "${files[@]}"
           fi
 
       - name: Read pinned PHP version
