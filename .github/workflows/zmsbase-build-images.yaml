@@ -469,6 +469,43 @@ jobs:
         working-directory: .
         run: tar -xf "${RUNNER_TEMP}/zmsbase-upstream-dockerfiles/zmsbase-upstream-dockerfiles.tar" -C "${GITHUB_WORKSPACE}"
 
+      - name: Keep Dockerfile pin updates only for PHP lines that built
+        env:
+          PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
+          PHP_V8_4_LOCAL_RESULT: ${{ needs.php_v8_4_local.result }}
+          PHP_V8_6_RESULT: ${{ needs.php_v8_6.result }}
+          PHP_V8_6_LOCAL_RESULT: ${{ needs.php_v8_6_local.result }}
+        run: |
+          set -euo pipefail
+          if [[ "${PHP_V8_4_RESULT}" != "success" || "${PHP_V8_4_LOCAL_RESULT}" != "success" ]]; then
+            git checkout -- zmsbase/php84/Dockerfile zmsbase/php84-local/Dockerfile
+          fi
+          if [[ "${PHP_V8_6_RESULT}" != "success" || "${PHP_V8_6_LOCAL_RESULT}" != "success" ]]; then
+            git checkout -- zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile
+          fi
+
+      - name: Keep pending 8.4 digest updates from the open pull request
+        if: needs.php_v8_4.result != 'success'
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null; then
+            git fetch origin "${BRANCH}"
+            git checkout "origin/${BRANCH}" -- \
+              .resources/Containerfile \
+              zmsadmin/Dockerfile \
+              zmsbackend/Dockerfile \
+              zmscalldisplay/Dockerfile \
+              zmsmessaging/Dockerfile \
+              zmsstatistic/Dockerfile \
+              zmsticketprinter/Dockerfile \
+              zmsclient/docker-compose.yml \
+              .github/zmsbase-ci.Dockerfile \
+              .devcontainer/docker-compose.yaml \
+              .devcontainer/docker-compose.arm64.yaml
+          fi
+
       - name: Read pinned PHP version
         id: php
         if: needs.php_v8_4.result == 'success'
