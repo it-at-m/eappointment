@@ -14,7 +14,7 @@ PHP Docker base images for the [eappointment](https://github.com/it-at-m/eappoin
 
 ## Build and publish
 
-CI workflow: [`.github/workflows/zmsbase-build-images.yaml`](../.github/workflows/zmsbase-build-images.yaml) (🐳 Build ZMS base images). The workflow refreshes stale Dockerfile digest pins, builds from those files, and opens one pull request with the pin and image digest updates. It includes Dockerfile pin updates only for PHP lines whose remote and local builds both succeeded. A pin refresh alone does not open that pull request if the PHP 8.4 build fails.
+CI workflow: [`.github/workflows/zmsbase-build-images.yaml`](../.github/workflows/zmsbase-build-images.yaml) (🐳 Build ZMS base images). Images are built only from `main`. The workflow refreshes stale Dockerfile digest pins, builds from those files, and opens one pull request against `main` with the pin and image digest updates. It includes Dockerfile pin updates only for PHP lines whose remote and local builds both succeeded. A pin refresh alone does not open that pull request if the PHP 8.4 build fails.
 
 Registry: `ghcr.io/it-at-m/eappointment/zmsbase`
 
