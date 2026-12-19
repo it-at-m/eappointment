@@ -9,7 +9,7 @@ FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c
 FROM ghcr.io/php/pie:bin@sha256:884a8acc7c2ead5091d93aa584d2af7f339ece214071c0abc80e0dae29093747 AS pie
 
 # PHP 8.6.0 (19 November 2026). 8.6-fpm-trixie tracks the latest 8.6 patch.
-FROM php:8.6-fpm-trixie@sha256:70a29c9fc41c59ed3d87407ab784bc06680cd387272d54e3f56094209ff39c59 AS base
+FROM php:8.6-fpm-trixie@sha256:3543a3a6e8da3e6ca1dd333b8333be7f9ae468a6948faefa1f851a5aaf76eda6 AS base
 
 # bash as default shell should exit on non-zero exit-codes in piped commands
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
