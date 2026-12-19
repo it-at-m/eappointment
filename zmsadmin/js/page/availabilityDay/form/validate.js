@@ -1,4 +1,5 @@
 import moment from 'moment';
+import { getMaxBookableInDays } from '../maxBookableInDays';
 
 const validate = (data, props) => {
     const currentTime = new Date();
@@ -154,15 +155,15 @@ function validateBookableDayRange(data) {
     const errorList = [];
 
     const startInDays = parseInt(
-        data.bookable?.startInDays !== undefined && data.bookable?.startInDays !== null && data.bookable?.startInDays !== '' 
-            ? data.bookable.startInDays 
-            : data.scope?.preferences?.appointment?.startInDaysDefault || 0, 
+        data.bookable?.startInDays !== undefined && data.bookable?.startInDays !== null && data.bookable?.startInDays !== ''
+            ? data.bookable.startInDays
+            : data.scope?.preferences?.appointment?.startInDaysDefault || 0,
         10
     );
     const endInDays = parseInt(
-        data.bookable?.endInDays !== undefined && data.bookable?.endInDays !== null && data.bookable?.endInDays !== '' 
-            ? data.bookable.endInDays 
-            : data.scope?.preferences?.appointment?.endInDaysDefault || 60, 
+        data.bookable?.endInDays !== undefined && data.bookable?.endInDays !== null && data.bookable?.endInDays !== ''
+            ? data.bookable.endInDays
+            : data.scope?.preferences?.appointment?.endInDaysDefault ?? 60,
         10
     );
 
@@ -170,6 +171,17 @@ function validateBookableDayRange(data) {
         errorList.push({
             type: 'bookableDayRange',
             message: 'Bitte geben Sie im Feld \'von\' eine kleinere Zahl ein als im Feld \'bis\', wenn Sie bei \'Buchbar\' sind.'
+        });
+    }
+    const maxBookableInDays = getMaxBookableInDays(data.scope);
+
+    if ((data.__modified || !data.id) && (
+        (Number.isFinite(startInDays) && startInDays > maxBookableInDays) ||
+        (Number.isFinite(endInDays) && endInDays > maxBookableInDays)
+    )) {
+        errorList.push({
+            type: 'bookableDayRangeMax',
+            message: `Bitte geben Sie bei 'Buchbar bis' höchstens ${maxBookableInDays} Tage im Voraus ein.`
         });
     }
 

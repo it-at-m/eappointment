@@ -37,6 +37,7 @@ class SlotList extends \BO\Zmsbackend\Query\Base
 
             -- collect settings for the availability to calculate missing slots
             o.OeffnungszeitID AS availability__id,
+            o.booking_horizon_days AS availability__bookingHorizonDays,
             o.multiple_slots_allowed AS availability__multipleSlotsAllowed,
             o.every_x_weeks AS availability__repeat__afterWeeks,
             o.every_other_week AS availability__repeat__weekOfMonth,
@@ -61,7 +62,10 @@ class SlotList extends \BO\Zmsbackend\Query\Base
 
             -- availability overwrites scope settings if greater zero
             IF(o.open_from_days, o.open_from_days, s.Termine_ab) AS availability__bookable__startInDays,
-            IF(o.open_until_days, o.open_until_days, s.Termine_bis) AS availability__bookable__endInDays
+            LEAST(
+                IF(o.open_until_days, o.open_until_days, s.Termine_bis),
+                o.booking_horizon_days
+            ) AS availability__bookable__endInDays
         FROM
             standort s
             LEFT JOIN oeffnungszeit o ON o.scope_id = s.StandortID

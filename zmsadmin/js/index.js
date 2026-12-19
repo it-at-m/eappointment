@@ -38,6 +38,7 @@ import maxChars from './element/form/maxChars'
 import validateClusterScopes from './element/form/validateClusterScopes'
 import scopeMultiselect from './element/form/scopeMultiselect'
 import appointmentsPerMailLimit from './element/form/appointmentsPerMailLimit'
+import scopeBookingHorizon from './element/form/scopeBookingHorizon'
 import DialogHandler from './lib/dialogHandler'
 
 // Import JS from patternlab
@@ -133,6 +134,7 @@ $('form').each(function () {
     preventFormResubmit(this);
     focusFirstErrorElement(this);
     appointmentsPerMailLimit(this);
+    scopeBookingHorizon(this);
 })
 
 $('textarea.maxchars').each(function () {

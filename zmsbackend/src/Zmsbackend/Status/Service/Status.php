@@ -66,7 +66,7 @@ class Status extends \BO\Zmsbackend\Base
     }
 
     /**
-     * Slots from today through the next 180 days where appointments exceed the opening's
+     * Slots from today through the maximum booking horizon where appointments exceed the opening's
      * current Arbeitsplätze. The database only reads that date range plus the openings.
      * The time grid is compared here, as on the availability day view, so a cancelled
      * slot row still counts. Overlapping openings at the same time add up.
@@ -78,7 +78,9 @@ class Status extends \BO\Zmsbackend\Base
     protected function readOverbookedSlotsByDepartment(\DateTimeImmutable $now): array
     {
         $fromDay = $now->format('Y-m-d');
-        $untilDay = $now->modify('+180 days')->format('Y-m-d');
+        $untilDay = $now->modify(
+            '+' . (\BO\Zmsentities\Scope::MAX_BOOKING_HORIZON_DAYS + 1) . ' days'
+        )->format('Y-m-d');
         $counts = $this->countOverbookedSlots(
             $this->readOverbookingAppointments($fromDay, $untilDay),
             $this->readOverbookingOpenings($fromDay, $untilDay),

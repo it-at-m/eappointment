@@ -26,6 +26,52 @@ class DepartmentAddScopeTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->assertStringContainsString('scope.json', (string)$response->getBody());
         $this->assertStringContainsString('"shortName":"Test Scope"', (string)$response->getBody());
         $this->assertTrue(200 == $response->getStatusCode());
+        $scopeId = json_decode((string) $response->getBody(), true)['data']['id'];
+        $storedHorizon = (new \BO\Zmsbackend\Preferences\Service\Preferences())
+            ->readProperty('scope', $scopeId, 'appointment', 'bookingHorizonDays');
+        $this->assertSame(180, (int) $storedHorizon);
+    }
+
+    public function testAppointmentAdminCannotSetExtendedBookingHorizonOnNewScope(): void
+    {
+        $this->setWorkstation()->getUseraccount()->setPermissions('scope', 'department')
+            ->addDepartment(['id' => 72]);
+        $this->expectException(\BO\Zmsentities\Exception\UserAccountMissingRights::class);
+        $this->render(['id' => 72], [
+            '__body' => json_encode([
+                'shortName' => 'Extended Scope',
+                'provider' => [
+                    'id' => 122217,
+                    'displayName' => 'Bürgeramt Heerstraße',
+                    'source' => 'dldb',
+                ],
+                'preferences' => [
+                    'appointment' => ['bookingHorizonDays' => 365],
+                ],
+            ]),
+        ], []);
+    }
+
+    public function testTechnicalAdminCanSetExtendedBookingHorizonOnNewScope(): void
+    {
+        $this->setWorkstation()->getUseraccount()->setPermissions('scope', 'department', 'superuser')
+            ->addDepartment(['id' => 72]);
+        $response = $this->render(['id' => 72], [
+            '__body' => json_encode([
+                'shortName' => 'Extended Scope',
+                'provider' => [
+                    'id' => 122217,
+                    'displayName' => 'Bürgeramt Heerstraße',
+                    'source' => 'dldb',
+                ],
+                'preferences' => [
+                    'appointment' => ['bookingHorizonDays' => 365],
+                ],
+            ]),
+        ], []);
+        $responseData = json_decode((string) $response->getBody(), true);
+
+        $this->assertSame(365, (int) $responseData['data']['preferences']['appointment']['bookingHorizonDays']);
     }
 
     public function testUnvalidScope()

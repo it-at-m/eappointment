@@ -301,6 +301,7 @@ import {
 } from "@/types/ProvideInjectTypes";
 import { toCalloutType } from "@/utils/callout";
 import { captchaTokenExpiryMs } from "@/utils/captchaTokenExpiry";
+import { MAX_BOOKABLE_IN_DAYS } from "@/utils/Constants";
 import {
   createErrorStates,
   getApiErrorTranslation,
@@ -518,11 +519,8 @@ const toDayKey = (value: Date | string): string => {
 };
 
 const TODAY = new Date();
-const MAXDATE = new Date(
-  TODAY.getFullYear(),
-  TODAY.getMonth() + 6,
-  TODAY.getDate()
-);
+const MAXDATE = new Date(TODAY);
+MAXDATE.setDate(TODAY.getDate() + MAX_BOOKABLE_IN_DAYS);
 
 const normalizeCalendarOffices = (
   offices: Array<{ officeId: number | string; appointments?: number[] }>
@@ -883,7 +881,7 @@ const allowedDates = (date: Date) => {
       date.getMonth() < MAXDATE.getMonth()) ||
     (date.getFullYear() === MAXDATE.getFullYear() &&
       date.getMonth() === MAXDATE.getMonth() &&
-      date.getDate() < MAXDATE.getDate());
+      date.getDate() <= MAXDATE.getDate());
 
   if (!beforeMaxDate) return false;
 

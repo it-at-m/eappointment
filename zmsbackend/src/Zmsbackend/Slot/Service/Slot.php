@@ -2,6 +2,8 @@
 
 namespace BO\Zmsbackend\Slot\Service;
 
+use BO\Zmsbackend\Config\Service\Config;
+use BO\Zmsbackend\Helper\CalculateSlots;
 use BO\Zmsdldb\Helper\DateTime;
 use BO\Zmsentities\Slot as Entity;
 use BO\Zmsentities\Collection\SlotList as Collection;
@@ -23,7 +25,10 @@ class Slot extends \BO\Zmsbackend\Base
      */
     const int MAX_SLOTS = 96;
 
-    const int MAX_DAYS_OF_SLOT_CALCULATION = 180;
+    /**
+     * Exclusive safety boundary: the maximum supported horizon is 365 days.
+     */
+    const int MAX_DAYS_OF_SLOT_CALCULATION = ScopeEntity::MAX_BOOKING_HORIZON_DAYS + 1;
 
     /**
      * @return \BO\Zmsentities\Collection\SlotList
@@ -497,6 +502,16 @@ class Slot extends \BO\Zmsbackend\Base
         }
         $availability['processingNote'][] = 'not outdated';
         return false;
+    }
+
+    public function writeCalculatedSlots(AvailabilityEntity $availability, bool $checkConfigOnSave = false): void
+    {
+        $preference = $checkConfigOnSave ? 'calculateSlotsOnSave' : 'calculateSlotsOnDemand';
+        $config = (new Config())->readEntity();
+        if (in_array(getenv('ZMS_ENV'), explode(',', $config->getPreference('availability', $preference)))) {
+            $this->writeByAvailability($availability, \App::$now);
+            (new CalculateSlots(\App::DEBUG))->writePostProcessingByScope($availability->scope, \App::$now);
+        }
     }
 
     /**

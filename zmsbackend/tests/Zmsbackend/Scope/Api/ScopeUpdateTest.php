@@ -19,6 +19,88 @@ class ScopeUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->assertTrue(200 == $response->getStatusCode());
     }
 
+    public function testAppointmentAdminCannotChangeBookingHorizon(): void
+    {
+        $department = new \BO\Zmsentities\Department();
+        $department->scopes[] = new \BO\Zmsentities\Scope(['id' => 141]);
+        $useraccount = $this->setWorkstation()->getUserAccount();
+        $useraccount->setPermissions('scope')->addDepartment($department);
+        $useraccount->roles = ['appointment_admin'];
+
+        $body = json_decode($this->readFixture('GetScope_lessData.json'), true);
+        $body['preferences']['appointment']['bookingHorizonDays'] = 365;
+
+        $this->expectException(\BO\Zmsentities\Exception\UserAccountMissingRights::class);
+        $this->render(['id' => 141], ['__body' => json_encode($body)], []);
+    }
+
+    public function testTechnicalAdminCanChangeBookingHorizon(): void
+    {
+        $useraccount = $this->setWorkstation()->getUserAccount();
+        $useraccount->setPermissions('superuser');
+
+        $body = json_decode($this->readFixture('GetScope_lessData.json'), true);
+        $body['preferences']['appointment']['bookingHorizonDays'] = 365;
+
+        $response = $this->render(['id' => 141], ['__body' => json_encode($body)], []);
+        $responseData = json_decode((string) $response->getBody(), true);
+
+        $this->assertSame(
+            [200, 365],
+            [
+                $response->getStatusCode(),
+                (int) $responseData['data']['preferences']['appointment']['bookingHorizonDays']
+            ]
+        );
+    }
+
+    public function testAppointmentAdminCanChangeBookableDefaultWithoutChangingHorizon(): void
+    {
+        $preferences = new \BO\Zmsbackend\Preferences\Service\Preferences();
+        $preferences->replaceProperty('scope', 141, 'appointment', 'bookingHorizonDays', 365);
+        $department = new \BO\Zmsentities\Department();
+        $department->scopes[] = new \BO\Zmsentities\Scope(['id' => 141]);
+        $this->setWorkstation()->getUserAccount()->setPermissions('restrictedscope')->addDepartment($department);
+
+        $response = $this->render(['id' => 141], [
+            '__body' => '{"preferences":{"appointment":{"endInDaysDefault":240}}}',
+        ], []);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertEquals(365, $preferences->readProperty('scope', 141, 'appointment', 'bookingHorizonDays'));
+    }
+
+    public function testSavingStaleScopePreferencesDoesNotReplaceBookingHorizon(): void
+    {
+        $scopeService = new \BO\Zmsbackend\Scope\Service\Scope();
+        $staleScope = $scopeService->readEntity(141, 0, true);
+        $preferences = new \BO\Zmsbackend\Preferences\Service\Preferences();
+        $preferences->replaceProperty('scope', 141, 'appointment', 'bookingHorizonDays', 365);
+
+        $scopeService->replacePreferences($staleScope);
+
+        $this->assertEquals(365, $preferences->readProperty('scope', 141, 'appointment', 'bookingHorizonDays'));
+    }
+
+    public function testBookableDefaultErrorsIdentifyBothFieldsWhenBothExceedHorizon(): void
+    {
+        $department = new \BO\Zmsentities\Department();
+        $department->scopes[] = new \BO\Zmsentities\Scope(['id' => 141]);
+        $this->setWorkstation()->getUserAccount()->setPermissions('scope')->addDepartment($department);
+
+        try {
+            $this->render(['id' => 141], [
+                '__body' => '{"preferences":{"appointment":{"startInDaysDefault":200,"endInDaysDefault":300}}}',
+            ], []);
+            $this->fail('Expected SchemaValidation for defaults above the booking horizon');
+        } catch (\BO\Zmsentities\Exception\SchemaValidation $exception) {
+            $this->assertSame(
+                ['/preferences/appointment/startInDaysDefault', '/preferences/appointment/endInDaysDefault'],
+                array_keys($exception->data)
+            );
+        }
+    }
+
     public function testEmpty()
     {
         $this->setWorkstation();
@@ -29,7 +111,7 @@ class ScopeUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
     public function testUnvalidInput()
     {
         // unvalid email
-        $this->setWorkstation();
+        $this->setWorkstation()->getUseraccount()->setPermissions('superuser');
         $this->expectException('\BO\Zmsentities\Exception\SchemaValidation');
         $this->expectExceptionCode(400);
         $this->render(['id' => 141], [
@@ -70,7 +152,7 @@ class ScopeUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
 
     public function testUnvalidAppointmentsPerMailOne()
     {
-        $this->setWorkstation();
+        $this->setWorkstation()->getUseraccount()->setPermissions('superuser');
         $this->expectException('\BO\Zmsentities\Exception\SchemaValidation');
         $this->expectExceptionCode(400);
         $body = json_decode($this->readFixture('GetScope_lessData.json'), true);

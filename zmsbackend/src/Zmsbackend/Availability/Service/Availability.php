@@ -2,6 +2,12 @@
 
 namespace BO\Zmsbackend\Availability\Service;
 
+use App;
+use BO\Zmsbackend\Availability\Exception\AvailabilityListUpdateFailed;
+use BO\Zmsbackend\Exception\BadRequest;
+use BO\Zmsbackend\Scope\Exception\ScopeNotFound;
+use BO\Zmsbackend\Scope\Service\Scope;
+use BO\Zmsbackend\Slot\Service\Slot;
 use BO\Zmsentities\Availability as Entity;
 use BO\Zmsentities\Collection\AvailabilityList as Collection;
 
@@ -268,6 +274,160 @@ class Availability extends \BO\Zmsbackend\Base implements \BO\Zmsbackend\Interfa
         $query->addValues($values);
         $this->writeItem($query);
         return $this->readEntity($entityId, $resolveReferences);
+    }
+
+    /**
+     * @return array{Collection, array}
+     */
+    public function updateList(array $input, \DateTimeImmutable $selectedDate, int $resolveReferences): array
+    {
+        $scopeId = $this->readCommonScopeId($input);
+        $scope = (new Scope())->readEntity($scopeId, 1, true);
+        if (!$scope) {
+            throw new ScopeNotFound();
+        }
+        $existing = $this->readAvailabilityListByScope($scope, 1);
+        $availabilities = new Collection();
+        $errors = [];
+        foreach ($input as $data) {
+            $availability = new Entity($data);
+            $availability->testValid();
+            $availability->scope = clone $scope;
+            $availability->bookingHorizonDays = $scope->getBookingHorizonDays();
+            $validationErrors = $this->validateBookableAvailability($availability, $existing, $selectedDate);
+            if ($validationErrors) {
+                $errors = array_merge($errors, $validationErrors);
+            } else {
+                $existing->addEntity($availability);
+            }
+            $availabilities->addEntity($availability);
+        }
+
+        $updated = new Collection();
+        if ($errors) {
+            App::$log->warning('AvailabilityListUpdateFailed: Validation failed', [
+                'ids' => array_filter(array_map(
+                    static fn (Entity $availability) => $availability->id,
+                    $availabilities->getArrayCopy()
+                )),
+                'scope_id' => $scopeId,
+                'errors' => $errors,
+            ]);
+            return [$updated, $errors];
+        }
+
+        $this->getWriter();
+        $history = new AvailabilityHistory();
+        $slot = new Slot();
+        foreach ($availabilities as $availability) {
+            $saved = $this->saveAvailability($availability, $resolveReferences, $history);
+            // Slot calculation needs the authoritative scope even for a response with resolveReferences=0.
+            $slot->writeCalculatedSlots($saved->withProperty('scope', $scope), true);
+            $updated->addEntity($saved);
+        }
+
+        return [$updated, []];
+    }
+
+    private function readCommonScopeId(array $availabilities): int
+    {
+        $scopeId = null;
+        foreach ($availabilities as $index => $availability) {
+            $currentScopeId = $availability['scope']['id'] ?? null;
+            if (!$currentScopeId) {
+                App::$log->warning('Missing scope id in availability', ['index' => $index]);
+                throw new BadRequest('Missing scope id in availability list');
+            }
+            if ($scopeId !== null && $currentScopeId !== $scopeId) {
+                App::$log->warning('Inconsistent scopes in availability list', [
+                    'first_scope' => $scopeId,
+                    'different_scope' => $currentScopeId,
+                    'index' => $index,
+                ]);
+                throw new BadRequest('All availabilities must belong to the same scope');
+            }
+            $scopeId = $currentScopeId;
+        }
+        return (int) $scopeId;
+    }
+
+    private function validateBookableAvailability(
+        Entity $availability,
+        Collection $existing,
+        \DateTimeImmutable $selectedDate
+    ): array {
+        $scope = $availability->scope;
+        $horizon = $scope->getBookingHorizonDays();
+        $start = filter_var(
+            $availability->bookable['startInDays'] ?? $scope->getPreference('appointment', 'startInDaysDefault', false, 1),
+            FILTER_VALIDATE_INT
+        );
+        $end = filter_var(
+            $availability->bookable['endInDays'] ?? $scope->getPreference('appointment', 'endInDaysDefault', false, 60),
+            FILTER_VALIDATE_INT
+        );
+        if ($start === false || $end === false) {
+            return [[
+                'type' => 'bookableDayRangeInteger',
+                'message' => 'Die Werte bei „Buchbar“ müssen ganze Zahlen sein.'
+            ]];
+        }
+        if ($availability->bookable['endInDays'] === null) {
+            $end = min($end, $horizon);
+        }
+
+        // Resolve blank form fields on save, as for other new openings.
+        $availability->bookable['startInDays'] = $start;
+        $availability->bookable['endInDays'] = $end;
+        return $existing->validateTimeRangesAndRules(
+            $availability->getStartDateTime(),
+            $availability->getEndDateTime(),
+            $selectedDate,
+            $availability->kind ?? 'default',
+            $start,
+            $end,
+            $availability->weekday,
+            $horizon
+        );
+    }
+
+    private function saveAvailability(Entity $availability, int $resolveReferences, AvailabilityHistory $history): Entity
+    {
+        $isUpdate = $availability->hasId();
+        if ($isUpdate) {
+            $existing = $this->readEntity($availability->id);
+            if (!$existing->hasId()) {
+                throw new AvailabilityListUpdateFailed();
+            }
+            $availability->version = $existing->version + 1;
+
+            $openingHours = $this->readEntityDoubleTypes($existing->id);
+            if ($openingHours) {
+                $openingHours->workstationCount['intern'] = 0;
+                $openingHours->workstationCount['public'] = 0;
+                $openingHours->description = '';
+                $openingHours->type = 'openinghours';
+                $this->writeEntity($openingHours);
+            }
+            $saved = $this->updateEntity($availability->id, $availability, $resolveReferences);
+            $history->writeUpdated($saved);
+        } else {
+            $saved = $this->writeEntity($availability, $resolveReferences);
+            $history->writeCreated($saved);
+        }
+
+        App::$log->info($isUpdate ? 'Updated availability' : 'Created new availability', [
+            'id' => $saved->id,
+            'scope_id' => $availability->scope['id'],
+            'version' => $saved->version,
+            'startDate' => $availability->startDate,
+            'endDate' => $availability->endDate,
+            'startTime' => $availability->startTime,
+            'endTime' => $availability->endTime,
+            'type' => $availability->type,
+            'operation' => $isUpdate ? 'update' : 'create',
+        ]);
+        return $saved;
     }
 
     /**
