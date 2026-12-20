@@ -40,27 +40,28 @@ export function shouldShowBuildInfo(
 
 export function formatBuildInfoLabel(
   commit: string | undefined,
-  ref: string | undefined
+  ref: string | undefined,
+  nodeVersion?: string | undefined
 ): string | null {
-  const sha = (commit ?? "").trim();
-  const name = (ref ?? "").trim();
-  if (!sha && !name) {
-    return null;
+  const parts = [commit, ref]
+    .map((part) => (part ?? "").trim())
+    .filter(Boolean);
+  const node = (nodeVersion ?? "").trim();
+  if (node) {
+    parts.push(`node ${node}`);
   }
-  if (sha && name) {
-    return `${sha} · ${name}`;
-  }
-  return sha || name;
+  return parts.length ? parts.join(" · ") : null;
 }
 
 export function resolveBuildInfoLabel(
   commit: string | undefined,
   ref: string | undefined,
   viteNodeEnv: string | undefined,
-  zmsEnv: string | undefined
+  zmsEnv: string | undefined,
+  nodeVersion?: string | undefined
 ): string | null {
   if (!shouldShowBuildInfo(viteNodeEnv, zmsEnv)) {
     return null;
   }
-  return formatBuildInfoLabel(commit, ref);
+  return formatBuildInfoLabel(commit, ref, nodeVersion);
 }
