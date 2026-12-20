@@ -2,15 +2,14 @@ name: 🐳 Build ZMS base images
 
 on:
   # Scheduled workflows run on the default branch (next) only.
-  # Images are built only from main. The morning schedule checks out main
-  # and opens its pull request against main. Manual runs must use main.
+  # The morning schedule checks out main and opens its pull request against main.
   schedule:
     # GitHub Actions cron uses UTC. 04:00 UTC ≈ 06:00 Europe/Berlin (CEST) / 05:00 (CET).
     - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       php_version:
-        description: PHP line to build. Schedule always builds every line. Manual runs only from main.
+        description: PHP line to build. Schedule always builds every line.
         required: true
         default: all
         type: choice
@@ -40,14 +39,8 @@ jobs:
         working-directory: .
         shell: bash
     env:
-      SOURCE_REF: main
+      SOURCE_REF: ${{ github.event_name == 'schedule' && 'main' || github.ref_name }}
     steps:
-      - name: Manual runs only from main
-        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
-        run: |
-          echo "::error::Build ZMS base images can only be run manually from main."
-          exit 1
-
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -401,7 +394,7 @@ jobs:
           command: docker push "${{ env.IMAGE }}:${{ env.IMAGE_TAG }}"
 
   # After upstream Dockerfile pins are refreshed and the requested images are
-  # published, open one pull request against main. Images are built only from main.
+  # published, open one pull request against the branch that was built.
   # github-actions[bot] opens the pull request, matching
   # prune-unused-dependencies.yaml. A GITHUB_TOKEN push does not start other
   # workflows, so this job dispatches Combined PHP Build on the PR branch.
@@ -436,7 +429,7 @@ jobs:
         working-directory: .
         shell: bash
     steps:
-      - name: Checkout main
+      - name: Checkout the branch that was built
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.refresh-upstream-pins.outputs.source_ref }}

@@ -40,7 +40,7 @@ Workflow: [🐳 Build ZMS base images](https://github.com/it-at-m/eappointment/b
 Er läuft bei:
 
 - täglichem Zeitplan um `0 4 * * *` UTC ≈ 06:00 Europe/Berlin im Sommer. GitHub startet geplante Workflows auf dem Default-Branch `next`; der Morgenlauf checkt `main` aus und öffnet den Pull Request gegen `main`.
-- manuellem `workflow_dispatch` nur von `main`. Die Eingabe `php_version` baut `all`, `8.4` oder `8.6`; der Tagesplan baut immer alle Linien. Images werden nur von `main` gebaut.
+- manuellem `workflow_dispatch` auf jedem Branch (nach Änderungen an `zmsbase/` auf einem Feature-Branch, bevor CI neue Images braucht). Die Eingabe `php_version` baut `all`, `8.4` oder `8.6`; der Tagesplan baut immer alle Linien.
 
 Der Workflow vergleicht zuerst jeden Digest-Pin in den `zmsbase`-Dockerfiles mit dem Digest, den das Tag aktuell auf Docker Hub oder GHCR hat. Ist ein Pin veraltet, schreibt er den neuen Digest in die Arbeitskopie und baut aus diesen Dateien. Die committeten Dockerfiles bleiben unverändert, bis der Pull Request unten gemerged ist.
 
@@ -48,7 +48,7 @@ Jeder Image-Job meldet sich bei GHCR an, baut die Image-Targets, validiert den P
 
 - `ghcr.io/it-at-m/eappointment/zmsbase`
 
-Nach einem erfolgreichen PHP-8.4-Build oder nach einem erfolgreichen reinen PHP-8.6-Build, bei dem noch Pin-Änderungen übrig sind, öffnet der Workflow einen Pull Request gegen `main`. Der Pull Request aktualisiert geänderte `zmsbase`-Dockerfile-Pins nur für PHP-Linien, deren Remote- und Local-Builds beide erfolgreich waren, und nach einem PHP-8.4-Build die gepinnten `8.4-dev`-, `8.4-base`-, `8.4-local-amd64`- und `8.4-local-arm64`-Digests in Modul-Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml` und den lokalen Compose-Dateien. CI-Jobs lesen den `8.4-dev`-Pin aus diesem Dockerfile. GitHub Actions öffnet diesen Pull Request als `github-actions[bot]`. Eine Pin-Aktualisierung allein öffnet den Pull Request nicht, wenn der PHP-8.4-Build fehlschlägt. Ein reiner 8.6-Lauf öffnet ihn nur, wenn beide 8.6-Builds erfolgreich sind und nach dem unveränderten Belassen nicht gebauter Linien noch eine Pin- oder Digest-Änderung übrig ist.
+Nach einem erfolgreichen PHP-8.4-Build oder nach einem erfolgreichen reinen PHP-8.6-Build, bei dem noch Pin-Änderungen übrig sind, öffnet der Workflow einen Pull Request gegen denselben Branch, auf dem er gelaufen ist. Der Pull Request aktualisiert geänderte `zmsbase`-Dockerfile-Pins nur für PHP-Linien, deren Remote- und Local-Builds beide erfolgreich waren, und nach einem PHP-8.4-Build die gepinnten `8.4-dev`-, `8.4-base`-, `8.4-local-amd64`- und `8.4-local-arm64`-Digests in Modul-Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml` und den lokalen Compose-Dateien. CI-Jobs lesen den `8.4-dev`-Pin aus diesem Dockerfile. GitHub Actions öffnet diesen Pull Request als `github-actions[bot]`. Eine Pin-Aktualisierung allein öffnet den Pull Request nicht, wenn der PHP-8.4-Build fehlschlägt. Ein reiner 8.6-Lauf öffnet ihn nur, wenn beide 8.6-Builds erfolgreich sind und nach dem unveränderten Belassen nicht gebauter Linien noch eine Pin- oder Digest-Änderung übrig ist.
 
 Renovate und Dependabot überlassen diese Digest-Pins diesem Workflow. Renovate hält weiterhin die aktuellen PHP-, Node-, Composer- und zmsbase-8.4-Tags.
 
