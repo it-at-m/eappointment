@@ -59,12 +59,11 @@ jobs:
           - app-path: zmscitizenview
     steps:
       - uses: it-at-m/lhm_actions/action-templates/actions/action-checkout@5ff833ac4a8f5c952050a8f341a0a1a248e42801 # v1.9.0
-      # package.json keeps the stable pin for main/tags; other refs build against the newer of npm beta and latest.
-      - name: Set up Node.js (patternlab channel)
-        if: ${{ !(github.ref == 'refs/heads/main' || github.ref_type == 'tag') }}
+      - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26.15.1"
+      # package.json keeps the stable pin for main/tags; other refs build against the newer of npm beta and latest.
       - name: Select muc-patternlab-vue channel
         if: ${{ !(github.ref == 'refs/heads/main' || github.ref_type == 'tag') }}
         run: bash .github/scripts/zmscitizenview-select-patternlab.sh "${{ matrix.app-path }}"
