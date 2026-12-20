@@ -1,16 +1,16 @@
 # Global build args
 ARG COMPOSER_VERSION=2
-ARG NODE_MAJOR=22
+ARG NODE_MAJOR=26
 ARG PHP_VERSION=8.4-apache-trixie
 
 # Composer stage
 FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer-image
 
 # Node/npm/npx (official multi-arch image; NodeSource apt can miss npm on some Debian/arch combos)
-FROM node:22-trixie@sha256:8c4498b52295b9da90f3608e31335c4b1a352886594a3a7fd66d5119b35b7704 AS node-tools
+FROM node:26-trixie@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS node-tools
 
 # Main dev image
-FROM php:8.4-apache-trixie@sha256:9df9c883ce99a020dad9a68479c3f8fd8dac2f2224c5e1d0d19f6534ff76f2ef
+FROM php:8.4-apache-trixie@sha256:5c37701d2452fe28f55eb1587a973642fa087044266ea2a39d3ac29fe44fcc1d
 
 # Set by docker buildx --platform=... (linux/amd64 | linux/arm64)
 ARG TARGETARCH

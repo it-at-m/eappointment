@@ -1,12 +1,12 @@
 ARG COMPOSER_VERSION="2"
-ARG NODE_MAJOR="22"
+ARG NODE_MAJOR="26"
 ARG PHP_VERSION="8.4-fpm-trixie"
 
 # composer version to make available in built image
 FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer-image
 
 # php version to actually build
-FROM php:8.4-fpm-trixie@sha256:4033c90ce924bf879348d7695899590c011c71a437996da30508816f1cfa561c AS base
+FROM php:8.4-fpm-trixie@sha256:cac1a98c3857bd820ae1d73d09a12e959dfa33fb4c6c1333cf8b2229a52ee25f AS base
 
 # bash as default shell should exit on non-zero exit-codes in piped commands
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
