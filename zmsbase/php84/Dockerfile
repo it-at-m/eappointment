@@ -1,5 +1,5 @@
 ARG COMPOSER_VERSION="2"
-ARG NODE_MAJOR="22"
+ARG NODE_MAJOR="26"
 ARG PHP_VERSION="8.4-fpm-trixie"
 
 # composer version to make available in built image

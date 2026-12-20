@@ -1,13 +1,13 @@
 # Global build args
 ARG COMPOSER_VERSION=2
-ARG NODE_MAJOR=22
+ARG NODE_MAJOR=26
 ARG PHP_VERSION=8.6-apache-trixie
 
 # Composer stage
 FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer-image
 
 # Node/npm/npx (official multi-arch image; NodeSource apt can miss npm on some Debian/arch combos)
-FROM node:22-trixie@sha256:8c4498b52295b9da90f3608e31335c4b1a352886594a3a7fd66d5119b35b7704 AS node-tools
+FROM node:26-trixie@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS node-tools
 
 # PIE replaces pecl, which the official PHP 8.6 images no longer ship.
 FROM ghcr.io/php/pie:bin@sha256:884a8acc7c2ead5091d93aa584d2af7f339ece214071c0abc80e0dae29093747 AS pie

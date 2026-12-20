@@ -26,7 +26,7 @@ services:
     image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-arm64@sha256:cbe1c6cab3fefc7999c7a7f1b9084b3229987730a34b14b65b71aeea068079c4
 
   mail-viewer:
-    image: node:26.15.0@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
+    image: node:26.15.1@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21
     container_name: zms-mail-viewer
     working_dir: /workspace/.devcontainer/mail-viewer
     volumes:
@@ -50,7 +50,7 @@ services:
     restart: unless-stopped
 
   citizenview:
-    image: node:26.15.0@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
+    image: node:26.15.1@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21
     container_name: zms-citizenview
     working_dir: /workspace/zmscitizenview
     volumes:

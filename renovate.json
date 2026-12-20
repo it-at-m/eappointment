@@ -55,11 +55,11 @@
       "allowedVersions": "/^8\\.6-(fpm|apache)-trixie$/"
     },
     {
-      "description": "Stay on the Node 22 Trixie tag in the PHP base image. The image build workflow refreshes the digest.",
+      "description": "Stay on the Node 26 Trixie tag in the PHP base image. The image build workflow refreshes the digest.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["node"],
       "matchFileNames": ["zmsbase/**"],
-      "allowedVersions": "/^22-trixie$/"
+      "allowedVersions": "/^26-trixie$/"
     },
     {
       "description": "Stay on the Composer 2 tag in the PHP base image. The image build workflow refreshes the digest.",
