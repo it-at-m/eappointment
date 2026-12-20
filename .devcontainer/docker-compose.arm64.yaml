@@ -1,3 +1,3 @@
 services:
   web:
-    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-arm64@sha256:cbe1c6cab3fefc7999c7a7f1b9084b3229987730a34b14b65b71aeea068079c4
+    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-arm64@sha256:5d207a607f05fe6d49c88e8227baa4d66142d347e7771e1e2b743c88a6f796ed

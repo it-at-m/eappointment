@@ -64,7 +64,7 @@ jobs:
         if: ${{ !(github.ref == 'refs/heads/main' || github.ref_type == 'tag') }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: "26"
+          node-version: "26.15.1"
       - name: Select muc-patternlab-vue channel
         if: ${{ !(github.ref == 'refs/heads/main' || github.ref_type == 'tag') }}
         run: bash .github/scripts/zmscitizenview-select-patternlab.sh "${{ matrix.app-path }}"

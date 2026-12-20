@@ -40,12 +40,19 @@ async function readZmsEnv(): Promise<string | undefined> {
 onMounted(async () => {
   const commit = import.meta.env.VITE_GIT_COMMIT;
   const gitRef = import.meta.env.VITE_GIT_REF;
+  const nodeVersion = import.meta.env.VITE_NODE_VERSION;
   const viteNodeEnv = import.meta.env.VITE_NODE_ENV;
 
   const zmsEnv = isProductionBuild(viteNodeEnv)
     ? await readZmsEnv()
     : undefined;
-  label.value = resolveBuildInfoLabel(commit, gitRef, viteNodeEnv, zmsEnv);
+  label.value = resolveBuildInfoLabel(
+    commit,
+    gitRef,
+    viteNodeEnv,
+    zmsEnv,
+    nodeVersion
+  );
 });
 </script>
 

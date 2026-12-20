@@ -55,7 +55,29 @@ class Status extends BaseController
                 'workstation' => $workstation,
                 'isSuperuser' => $isSuperuser,
                 'phpVersion' => $isSuperuser ? PHP_VERSION : null,
+                'nodeVersion' => $isSuperuser ? $this->readNodeVersion() : null,
             )
         );
+    }
+
+    private function readNodeVersion(): string
+    {
+        $stamp = dirname(__DIR__, 2) . '/NODE_VERSION';
+        if (is_readable($stamp)) {
+            $version = trim((string) file_get_contents($stamp));
+            if (preg_match('/^v\d+\.\d+\.\d+/', $version) === 1) {
+                return $version;
+            }
+        }
+
+        $output = [];
+        $exitCode = 1;
+        exec('node --version 2>/dev/null', $output, $exitCode);
+        $runtimeVersion = trim((string) ($output[0] ?? ''));
+        if ($exitCode === 0 && preg_match('/^v\d+\.\d+\.\d+/', $runtimeVersion) === 1) {
+            return $runtimeVersion;
+        }
+
+        return 'unbekannt';
     }
 }
