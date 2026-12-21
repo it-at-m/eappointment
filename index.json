@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2026-12-21T07:46:33.436Z",
+  "publishedAt": "2026-12-21T08:17:21.340Z",
   "branches": [
     {
       "name": "next",
@@ -268,8 +268,8 @@
     {
       "name": "feature-zmskvr-1756-terminabstand-wording",
       "slug": "feature-zmskvr-1756-terminabstand-wording",
-      "runId": "48280527312",
-      "runStartedAt": "2026-12-09T10:22:57Z"
+      "runId": "50752640845",
+      "runStartedAt": "2026-12-21T07:36:14Z"
     },
     {
       "name": "feature-zmskvr-1784-facelift-muenchen-de",
