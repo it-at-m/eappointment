@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "febddfcab73a080c04ffb053d13b0508",
+    "content-hash": "3f362eebfcb06ebc11e7227640bd4412",
     "packages": [
         {
             "name": "aronduby/dump",
@@ -201,7 +201,7 @@
             "dist": {
                 "type": "path",
                 "url": "../mellon",
-                "reference": "a61f5bb30a539485fc9968dd19e5da9ea8b1e792"
+                "reference": "76c74e374fac445f0a0489b060a0277e5ebf98c0"
             },
             "require": {
                 "ext-json": ">=0",
@@ -214,7 +214,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.42.0"
+                "vimeo/psalm": "7.45.2"
             },
             "type": "library",
             "autoload": {
@@ -251,7 +251,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsclient",
-                "reference": "ff8c287c4ee9a41de1e179661ab5b87fd5a97baf"
+                "reference": "af6ca98b8aad1f8f6591b899084aa1c6021f3d11"
             },
             "require": {
                 "aronduby/dump": "^0.9",
@@ -276,7 +276,7 @@
                 "phpunit/phpunit": "^13",
                 "roave/security-advisories": "dev-latest",
                 "squizlabs/php_codesniffer": "*",
-                "vimeo/psalm": "7.42.0"
+                "vimeo/psalm": "7.45.2"
             },
             "type": "library",
             "autoload": {
@@ -311,7 +311,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsentities",
-                "reference": "f5dfa1da3a0f282d8894c0251eb4b63222e8f17b"
+                "reference": "74c0621e04421c7e3c88fa2fae5c1d91e6fb21b4"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -336,7 +336,7 @@
                 "symfony/config": "^8.0",
                 "symfony/console": "^8.0",
                 "symfony/dependency-injection": "^8.0",
-                "vimeo/psalm": "7.42.0"
+                "vimeo/psalm": "7.45.2"
             },
             "type": "library",
             "autoload": {
@@ -371,7 +371,7 @@
             "dist": {
                 "type": "path",
                 "url": "../zmsslim",
-                "reference": "68e4635fd52fe9df6f7db742fbd7ae64ff87ea5a"
+                "reference": "6f2b9b27956d05c7d7817205e3ba2ee3349e9b0b"
             },
             "require": {
                 "eappointment/mellon": "@dev",
@@ -404,7 +404,7 @@
                 "symfony/config": "^8.0",
                 "symfony/console": "^8.0",
                 "symfony/dependency-injection": "^8.0",
-                "vimeo/psalm": "7.42.0"
+                "vimeo/psalm": "7.45.2"
             },
             "type": "library",
             "autoload": {
@@ -4635,7 +4635,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T09:20:57+00:00"
+            "time": "2026-11-23T09:20:57+00:00",
+            "published-time": "2026-11-25T09:30:38+00:00"
         },
         {
             "name": "symfony/options-resolver",
@@ -5669,16 +5670,16 @@
         },
         {
             "name": "twig/intl-extra",
-            "version": "v3.31.0",
+            "version": "v3.32.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/intl-extra.git",
-                "reference": "dd065c6d2ae1b63c5b88ebd2c23b98e1cd6a201a"
+                "reference": "a89c97f89676265df74a1a2ed83acac942a8af24"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/intl-extra/zipball/dd065c6d2ae1b63c5b88ebd2c23b98e1cd6a201a",
-                "reference": "dd065c6d2ae1b63c5b88ebd2c23b98e1cd6a201a",
+                "url": "https://api.github.com/repos/twigphp/intl-extra/zipball/a89c97f89676265df74a1a2ed83acac942a8af24",
+                "reference": "a89c97f89676265df74a1a2ed83acac942a8af24",
                 "shasum": ""
             },
             "require": {
@@ -5717,7 +5718,7 @@
                 "twig"
             ],
             "support": {
-                "source": "https://github.com/twigphp/intl-extra/tree/v3.31.0"
+                "source": "https://github.com/twigphp/intl-extra/tree/v3.32.0"
             },
             "funding": [
                 {
@@ -5729,20 +5730,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T16:18:07+00:00"
+            "time": "2026-12-19T18:42:50+00:00",
+            "published-time": "2026-12-19T18:44:06+00:00"
         },
         {
             "name": "twig/twig",
-            "version": "v3.31.1",
+            "version": "v3.32.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/Twig.git",
-                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132"
+                "reference": "2b7fbfe19db684d368a8543aa6c36cca915a1c65"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/Twig/zipball/6f6ec372231b53d1d564567a78beb8844cafa132",
-                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132",
+                "url": "https://api.github.com/repos/twigphp/Twig/zipball/2b7fbfe19db684d368a8543aa6c36cca915a1c65",
+                "reference": "2b7fbfe19db684d368a8543aa6c36cca915a1c65",
                 "shasum": ""
             },
             "require": {
@@ -5797,7 +5799,7 @@
             ],
             "support": {
                 "issues": "https://github.com/twigphp/Twig/issues",
-                "source": "https://github.com/twigphp/Twig/tree/v3.31.1"
+                "source": "https://github.com/twigphp/Twig/tree/v3.32.0"
             },
             "funding": [
                 {
@@ -5809,7 +5811,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T12:48:40+00:00"
+            "time": "2026-12-19T18:43:43+00:00",
+            "published-time": "2026-12-19T18:43:57+00:00"
         }
     ],
     "packages-dev": [
@@ -9019,16 +9022,16 @@
         },
         {
             "name": "psalm/psalm-plugin-api",
-            "version": "0.5.6",
+            "version": "0.5.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/psalm/psalm-plugin-api.git",
-                "reference": "4d07d1f7336761254357a78917c5e06473bd46bc"
+                "reference": "d32ef6280a3aec63710e11e3bd19611349aff32a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/psalm/psalm-plugin-api/zipball/4d07d1f7336761254357a78917c5e06473bd46bc",
-                "reference": "4d07d1f7336761254357a78917c5e06473bd46bc",
+                "url": "https://api.github.com/repos/psalm/psalm-plugin-api/zipball/d32ef6280a3aec63710e11e3bd19611349aff32a",
+                "reference": "d32ef6280a3aec63710e11e3bd19611349aff32a",
                 "shasum": ""
             },
             "conflict": {
@@ -9048,10 +9051,10 @@
             "description": "Stable, semantically versioned API for Psalm plugins",
             "support": {
                 "issues": "https://github.com/psalm/psalm-plugin-api/issues",
-                "source": "https://github.com/psalm/psalm-plugin-api/tree/0.5.6"
+                "source": "https://github.com/psalm/psalm-plugin-api/tree/0.5.8"
             },
-            "time": "2026-12-09T13:41:54+00:00",
-            "published-time": "2026-12-09T13:42:06+00:00"
+            "time": "2026-12-18T19:16:23+00:00",
+            "published-time": "2026-12-18T19:16:27+00:00"
         },
         {
             "name": "revolt/event-loop",
@@ -11354,16 +11357,16 @@
         },
         {
             "name": "vimeo/psalm",
-            "version": "7.42.0",
+            "version": "7.45.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vimeo/psalm.git",
-                "reference": "deecc8e86e48a33d1e9f6ac199041085344def1d"
+                "reference": "50371b8af98feded6fade1a1be5d6f9e7f89db8c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vimeo/psalm/zipball/deecc8e86e48a33d1e9f6ac199041085344def1d",
-                "reference": "deecc8e86e48a33d1e9f6ac199041085344def1d",
+                "url": "https://api.github.com/repos/vimeo/psalm/zipball/50371b8af98feded6fade1a1be5d6f9e7f89db8c",
+                "reference": "50371b8af98feded6fade1a1be5d6f9e7f89db8c",
                 "shasum": ""
             },
             "require": {
@@ -11394,7 +11397,7 @@
                 "psalm/plugin-mockery": "^1.3.2",
                 "psalm/plugin-phpunit": "^1.3.6",
                 "psalm/plugin-symfony": "^5.14",
-                "psalm/psalm-plugin-api": "0.5.6",
+                "psalm/psalm-plugin-api": "0.5.8",
                 "sebastian/diff": "^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0 || ^9.0",
                 "spatie/array-to-xml": "^2.17.0 || ^3.0",
                 "symfony/console": "^6.4 || ^7.0 || ^8.0",
@@ -11486,8 +11489,8 @@
                 "issues": "https://github.com/vimeo/psalm/issues",
                 "source": "https://github.com/vimeo/psalm"
             },
-            "time": "2026-12-16T10:36:24+00:00",
-            "published-time": "2026-12-16T10:36:55+00:00"
+            "time": "2026-12-20T00:47:42+00:00",
+            "published-time": "2026-12-20T01:26:45+00:00"
         },
         {
             "name": "webmozart/assert",

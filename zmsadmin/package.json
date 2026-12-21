@@ -17,7 +17,7 @@
     "jswatch": "parcel watch js/index.js --log-level verbose --no-hmr --target js",
     "reactwatch": "parcel watch js/reactcomponents.js --log-level verbose --no-hmr --target js",
     "watch": "npm run jswatch & npm run csswatch &",
-    "build": "npm run js && npm run css && npm run reactjs"
+    "build": "node --version > NODE_VERSION && npm run js && npm run css && npm run reactjs"
   },
   "alias": {
     "react-to-print": "react-to-print/dist/react-to-print.js"
@@ -62,9 +62,9 @@
   "// overrides.minimatch": "Force ^11.0.1 for CVE-2026-118764 (DoS via crafted glob pattern expansion). No 10.x backport.",
   "overrides": {
     "css-what": "^8.1.0",
-    "dompurify": "^3.5.1",
-    "brace-expansion": "5.1.5",
+    "dompurify": "^3.5.2",
+    "brace-expansion": "5.1.6",
     "js-yaml@4": "4.3.2",
-    "minimatch": "^11.0.13"
+    "minimatch": "^11.0.19"
   }
 }

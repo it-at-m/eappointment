@@ -73,6 +73,9 @@ describe("formatBuildInfoLabel", () => {
   it("joins commit and branch or tag", () => {
     expect(formatBuildInfoLabel("a1b2c3d", "next")).toBe("a1b2c3d · next");
     expect(formatBuildInfoLabel("a1b2c3d", "v1.2.3")).toBe("a1b2c3d · v1.2.3");
+    expect(formatBuildInfoLabel("a1b2c3d", "next", "v26.15.1")).toBe(
+      "a1b2c3d · next · node v26.15.1"
+    );
   });
 
   it("returns a single part when the other is missing", () => {
@@ -88,6 +91,15 @@ describe("resolveBuildInfoLabel", () => {
     expect(resolveBuildInfoLabel("a1b2c3d", "next", "production", "test")).toBe(
       "a1b2c3d · next"
     );
+    expect(
+      resolveBuildInfoLabel(
+        "a1b2c3d",
+        "next",
+        "production",
+        "test",
+        "v26.15.1"
+      )
+    ).toBe("a1b2c3d · next · node v26.15.1");
   });
 
   it("hides the label for a production Vite build with ZMS_ENV=prod", () => {
