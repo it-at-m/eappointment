@@ -1033,7 +1033,17 @@ public void saveLocationChanges() {
         List<String> historyHeaders = headerLabels(table);
         List<String> openingHourHeaders = headerLabels(DRIVER.findElement(
                 By.cssSelector("table.table--base:not(.availability-history-table)")));
+        // ZMSKVR-1756: the table shows the calculated Terminabstand, the history keeps the stored Zeitschlitz.
+        Assert.assertTrue(openingHourHeaders.contains("Terminabstand"),
+                "The opening-hours table is missing Terminabstand.");
+        Assert.assertFalse(openingHourHeaders.contains("Zeitschlitz"),
+                "The opening-hours table still shows Zeitschlitz.");
+        Assert.assertFalse(historyHeaders.contains("Terminabstand"),
+                "The change history shows Terminabstand instead of Zeitschlitz.");
         for (String header : openingHourHeaders) {
+            if ("Terminabstand".equals(header)) {
+                continue;
+            }
             Assert.assertTrue(historyHeaders.contains(header),
                     "The change history is missing the opening-hours column \"" + header + "\".");
         }
