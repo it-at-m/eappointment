@@ -8,6 +8,7 @@ const CACHE_DURATION = 30_000;
 class AppointmentDatepicker extends React.Component {
     months = new Map();
     state = { activeMonthKey: null };
+    visibleMonthDate = null;    
 
     componentWillUnmount() {
         for (const month of this.months.values()) {
@@ -15,10 +16,21 @@ class AppointmentDatepicker extends React.Component {
         }
     }
 
+    refreshVisibleMonth = () => {
+        if (this.visibleMonthDate !== null) {
+            this.loadMonth(this.visibleMonthDate);
+        }
+    };
+
+    clearVisibleMonth = () => {
+        this.visibleMonthDate = null;
+    };
+
     loadMonth = (date) => {
         if (!moment(date).isValid()) {
             return;
         }
+        this.visibleMonthDate = date;
 
         const { includeUrl, selectedScope, selectedProcess, getSlotsRequired } = this.props;
         const slotsRequired = getSlotsRequired();
@@ -76,6 +88,7 @@ class AppointmentDatepicker extends React.Component {
                 value={this.props.value}
                 onChange={this.props.onChange}
                 onOpen={this.loadMonth}
+                onClose={this.clearVisibleMonth}
                 onMonthChange={this.loadMonth}
                 dayClassName={this.dayClassName}
             />

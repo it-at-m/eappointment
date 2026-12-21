@@ -12,6 +12,7 @@ import moment from 'moment'
 const datepickerRoots = new WeakMap();
 
 class View extends RequestView {
+    datepickerRef = React.createRef();
 
     constructor(element, options) {
         super(element, options);
@@ -130,6 +131,7 @@ class View extends RequestView {
         return (
             calendarElement.render(
                 <AppointmentDatepicker
+                    ref={this.datepickerRef}
                     key={`${this.selectedDate}:${this.selectedScope}:${this.selectedProcess}`}
                     value={new Date(this.selectedDate).getTime() / 1000}
                     onChange={onChangeDate}
@@ -268,6 +270,7 @@ class View extends RequestView {
         //if (event.originalEvent !== undefined) {
         this.slotsRequired = $(event.currentTarget).val();
         //}
+        this.datepickerRef.current?.refreshVisibleMonth();
         this.loadFreeProcessList().loadList().then(() => {
             this.bindEvents();
             this.$main.find('select#process_time').trigger('change');

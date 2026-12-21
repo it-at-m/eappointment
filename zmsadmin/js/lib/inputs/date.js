@@ -28,6 +28,18 @@ class Datepicker extends React.Component {
         document.addEventListener("keydown", this.escHandler, false);
     }
 
+    componentDidUpdate(_previousProps, previousState) {
+        if (previousState.datePickerIsOpen === this.state.datePickerIsOpen) {
+            return;
+        }
+
+        if (this.state.datePickerIsOpen) {
+            this.props.onOpen?.(this.state.startDate);
+        } else {
+            this.props.onClose?.();
+        }
+    }
+
     componentWillUnmount() {
         document.removeEventListener("keydown", this.escHandler, false);
     }
@@ -76,7 +88,6 @@ class Datepicker extends React.Component {
             datePickerIsOpen: true,
         });
         this.datepicker.input.focus();
-        this.props.onOpen?.(this.state.startDate);
     }
 
     closeDatePicker() {
