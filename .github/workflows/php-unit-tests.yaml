@@ -2,6 +2,11 @@ name: 🧪 unit tests
 
 on:
   workflow_call:
+    inputs:
+      zmsbase_image:
+        description: "Digest-pinned zmsbase CI image"
+        required: true
+        type: string
     outputs:
       module-test-result:
         description: "Module test result"
@@ -21,7 +26,9 @@ jobs:
   module-test:
     runs-on: ubuntu-latest
     container:
-      image: "ghcr.io/it-at-m/eappointment/zmsbase:${{ matrix.php_version }}-dev@sha256:6d9046ff3c9baba80fcc5862bca3c27fe31dabdc03b8ccf950607f4e73798b05"
+      # Pin lives in .github/zmsbase-ci.Dockerfile so the digest pull request
+      # can update it with GITHUB_TOKEN.
+      image: ${{ inputs.zmsbase_image }}
     env:
       XDEBUG_MODE: coverage
       PHP_INI_SCAN_DIR: "/usr/local/etc/php/conf.d:/tmp/php/conf.d"
@@ -90,33 +97,23 @@ jobs:
       matrix:
         include:
           - module: mellon
-            php_version: "8.4"      
           - module: zmsadmin
-            php_version: "8.4"
           - module: zmscalldisplay
-            php_version: "8.4"
           - module: zmscitizenapi
-            php_version: "8.4"
           - module: zmsdldb
-            php_version: "8.4"
           - module: zmsentities
-            php_version: "8.4"
           - module: zmsmessaging
-            php_version: "8.4"
           - module: zmsslim
-            php_version: "8.4"
           - module: zmsstatistic
-            php_version: "8.4"
           - module: zmsticketprinter
-            php_version: "8.4"
 
   zmsbackend-test:
     runs-on: ubuntu-latest
     container:
-      image: "ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:a9b16f4d8a7dd64df001fa62bdf298d83c912a4170d60e8207a3c00729f52f18"
+      image: ${{ inputs.zmsbase_image }}
     services:
       mariadb:
-        image: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+        image: mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
         env:
           MYSQL_ROOT_PASSWORD: zmsbackend
           MYSQL_DATABASE: zmsbo
@@ -193,7 +190,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: "8.4"
           extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql

@@ -16,6 +16,10 @@ zmsautomation/lib
 # =============== local env =================
 .devcontainer/.env
 .devcontainer/php/xdebug.ini
+.devcontainer/docker-compose.override.yaml
+.devcontainer/docker-compose.override.yaml.bak
+.devcontainer/docker-compose.override.yaml.bak.*
+.devcontainer/docker-compose.devcontainer.yaml
 
 # =============== Local =================
 /local/

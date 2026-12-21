@@ -17,7 +17,10 @@
         }
     },
     "require-dev": {
-        "vimeo/psalm": "7.33.0",
+        "vimeo/psalm": "7.46.0",
+        "symfony/config": "^8.0",
+        "symfony/console": "^8.0",
+        "symfony/dependency-injection": "^8.0",
         "phpmd/phpmd": "@stable",
         "squizlabs/php_codesniffer": "*",
         "phpunit/phpunit": "^13",

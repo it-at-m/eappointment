@@ -1,10 +1,11 @@
 name: 🐳 Build ZMS base images
 
 on:
-  # Scheduled workflows run on the default branch (main) only.
+  # Scheduled workflows run on the default branch (next) only.
+  # The morning schedule checks out main and opens its pull request against main.
   schedule:
-    # GitHub Actions cron uses UTC. 03:00 UTC Monday ≈ 05:00 Europe/Berlin (CEST) / 04:00 (CET).
-    - cron: "0 3 * * 1"
+    # GitHub Actions cron uses UTC. 04:00 UTC ≈ 06:00 Europe/Berlin (CEST) / 05:00 (CET).
+    - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       php_version:
@@ -26,9 +27,71 @@ defaults:
     working-directory: zmsbase
 
 jobs:
-  php_v8_4:
-    if: github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4'
+  refresh-upstream-pins:
+    name: Refresh upstream Dockerfile pins
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.refresh.outputs.changed }}
+      source_ref: ${{ steps.source.outputs.ref }}
+      source_sha: ${{ steps.source.outputs.sha }}
+    defaults:
+      run:
+        working-directory: .
+        shell: bash
+    env:
+      SOURCE_REF: ${{ github.event_name == 'schedule' && 'main' || github.ref_name }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          persist-credentials: false
+
+      - name: Record source commit
+        id: source
+        run: |
+          set -euo pipefail
+          echo "ref=${SOURCE_REF}" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Refresh zmsbase Dockerfile pins
+        id: refresh
+        run: |
+          set -euo pipefail
+          bash .github/scripts/refresh-zmsbase-upstream-pins.sh | tee "${RUNNER_TEMP}/refresh-zmsbase-upstream-pins.log"
+          changed="$(awk -F= '/^changed=/{value=$2} END{print value}' "${RUNNER_TEMP}/refresh-zmsbase-upstream-pins.log")"
+          if [[ "${changed}" != "true" && "${changed}" != "false" ]]; then
+            echo "Refresh script did not report changed=true or changed=false." >&2
+            exit 1
+          fi
+          echo "changed=${changed}" >> "$GITHUB_OUTPUT"
+          git diff -- zmsbase/php84/Dockerfile zmsbase/php84-local/Dockerfile zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile
+
+      - name: Package refreshed Dockerfiles
+        run: |
+          set -euo pipefail
+          tar -cf "${RUNNER_TEMP}/zmsbase-upstream-dockerfiles.tar" \
+            zmsbase/php84/Dockerfile \
+            zmsbase/php84-local/Dockerfile \
+            zmsbase/php86/Dockerfile \
+            zmsbase/php86-local/Dockerfile
+
+      - name: Upload refreshed Dockerfiles
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zmsbase-upstream-dockerfiles
+          path: ${{ runner.temp }}/zmsbase-upstream-dockerfiles.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  php_v8_4:
+    needs: refresh-upstream-pins
+    if: needs.refresh-upstream-pins.result == 'success' && (github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')
+    runs-on: ubuntu-latest
+    outputs:
+      base_digest: ${{ steps.digests.outputs.base }}
+      dev_digest: ${{ steps.digests.outputs.dev }}
+      php_version: ${{ steps.digests.outputs.php_version }}
     env:
       IMAGE: ghcr.io/it-at-m/eappointment/zmsbase
       VERSION: "8.4"
@@ -41,7 +104,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
           persist-credentials: false
+
+      - name: Download refreshed upstream Dockerfile pins
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zmsbase-upstream-dockerfiles
+          path: ${{ runner.temp }}/zmsbase-upstream-dockerfiles
+
+      - name: Use refreshed upstream Dockerfile pins
+        working-directory: .
+        run: tar -xf "${RUNNER_TEMP}/zmsbase-upstream-dockerfiles/zmsbase-upstream-dockerfiles.tar" -C "${GITHUB_WORKSPACE}"
 
       - name: Log in to GitHub Container Registry
         run: echo "${{ env.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
@@ -89,8 +163,21 @@ jobs:
           timeout_minutes: 10
           command: docker push "${{ env.IMAGE }}:${{ env.VERSION }}-dev"
 
+      - name: Record pushed image digests
+        id: digests
+        run: |
+          set -euo pipefail
+          base_digest="$(bash "${GITHUB_WORKSPACE}/.github/scripts/zmsbase-local-digest.sh" "${IMAGE}:${VERSION}-base")"
+          dev_digest="$(bash "${GITHUB_WORKSPACE}/.github/scripts/zmsbase-local-digest.sh" "${IMAGE}:${VERSION}-dev")"
+          {
+            echo "base=${base_digest}"
+            echo "dev=${dev_digest}"
+            echo "php_version=${VERSION}"
+          } >> "$GITHUB_OUTPUT"
+
   php_v8_4_local:
-    if: github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4'
+    needs: refresh-upstream-pins
+    if: needs.refresh-upstream-pins.result == 'success' && (github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')
     strategy:
       fail-fast: false
       matrix:
@@ -112,7 +199,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
           persist-credentials: false
+
+      - name: Download refreshed upstream Dockerfile pins
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zmsbase-upstream-dockerfiles
+          path: ${{ runner.temp }}/zmsbase-upstream-dockerfiles
+
+      - name: Use refreshed upstream Dockerfile pins
+        working-directory: .
+        run: tar -xf "${RUNNER_TEMP}/zmsbase-upstream-dockerfiles/zmsbase-upstream-dockerfiles.tar" -C "${GITHUB_WORKSPACE}"
 
       - name: Log in to GitHub Container Registry
         run: echo "${{ env.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
@@ -135,12 +233,27 @@ jobs:
           timeout_minutes: 10
           command: docker push "${{ env.IMAGE }}:${{ env.IMAGE_TAG }}"
 
+      - name: Record pushed image digest
+        run: |
+          set -euo pipefail
+          digest="$(bash "${GITHUB_WORKSPACE}/.github/scripts/zmsbase-local-digest.sh" "${IMAGE}:${IMAGE_TAG}")"
+          mkdir -p "${RUNNER_TEMP}/zmsbase-local-digest"
+          printf '%s\n' "${digest}" > "${RUNNER_TEMP}/zmsbase-local-digest/${{ matrix.tag_suffix }}"
+
+      - name: Upload pushed image digest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zmsbase-local-digest-${{ matrix.tag_suffix }}
+          path: ${{ runner.temp }}/zmsbase-local-digest/${{ matrix.tag_suffix }}
+          retention-days: 1
+
       - name: Validate PHP setup
         run: |
           docker run --rm -i "${{ env.IMAGE }}:${{ env.IMAGE_TAG }}" php -v
 
   php_v8_6:
-    if: github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6'
+    needs: refresh-upstream-pins
+    if: needs.refresh-upstream-pins.result == 'success' && (github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/it-at-m/eappointment/zmsbase
@@ -154,7 +267,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
           persist-credentials: false
+
+      - name: Download refreshed upstream Dockerfile pins
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zmsbase-upstream-dockerfiles
+          path: ${{ runner.temp }}/zmsbase-upstream-dockerfiles
+
+      - name: Use refreshed upstream Dockerfile pins
+        working-directory: .
+        run: tar -xf "${RUNNER_TEMP}/zmsbase-upstream-dockerfiles/zmsbase-upstream-dockerfiles.tar" -C "${GITHUB_WORKSPACE}"
 
       - name: Log in to GitHub Container Registry
         run: echo "${{ env.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
@@ -206,7 +330,8 @@ jobs:
           command: docker push "${{ env.IMAGE }}:${{ env.VERSION }}-dev"
 
   php_v8_6_local:
-    if: github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6'
+    needs: refresh-upstream-pins
+    if: needs.refresh-upstream-pins.result == 'success' && (github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')
     strategy:
       fail-fast: false
       matrix:
@@ -228,7 +353,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
           persist-credentials: false
+
+      - name: Download refreshed upstream Dockerfile pins
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zmsbase-upstream-dockerfiles
+          path: ${{ runner.temp }}/zmsbase-upstream-dockerfiles
+
+      - name: Use refreshed upstream Dockerfile pins
+        working-directory: .
+        run: tar -xf "${RUNNER_TEMP}/zmsbase-upstream-dockerfiles/zmsbase-upstream-dockerfiles.tar" -C "${GITHUB_WORKSPACE}"
 
       - name: Log in to GitHub Container Registry
         run: echo "${{ env.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
@@ -256,3 +392,272 @@ jobs:
           retry_wait_seconds: 30
           timeout_minutes: 10
           command: docker push "${{ env.IMAGE }}:${{ env.IMAGE_TAG }}"
+
+  # After upstream Dockerfile pins are refreshed and the requested images are
+  # published, open one pull request against the branch that was built.
+  # github-actions[bot] opens the pull request, matching
+  # prune-unused-dependencies.yaml. A GITHUB_TOKEN push does not start other
+  # workflows, so this job dispatches Combined PHP Build on the PR branch.
+  # The pinned PHP line comes from PHP_VERSION in
+  # .github/scripts/update-zmsbase-digests.sh.
+  update-digests:
+    name: Open digest pull request
+    needs: [refresh-upstream-pins, php_v8_4, php_v8_4_local, php_v8_6, php_v8_6_local]
+    if: |
+      always() &&
+      needs.refresh-upstream-pins.result == 'success' &&
+      (
+        (needs.php_v8_4.result == 'success' && needs.php_v8_4_local.result == 'success') ||
+        (
+          needs.refresh-upstream-pins.outputs.changed == 'true' &&
+          needs.php_v8_4.result == 'skipped' &&
+          needs.php_v8_4_local.result == 'skipped' &&
+          needs.php_v8_6.result == 'success' &&
+          needs.php_v8_6_local.result == 'success'
+        )
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    concurrency:
+      group: zmsbase-digests-${{ needs.refresh-upstream-pins.outputs.source_ref }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: .
+        shell: bash
+    steps:
+      - name: Checkout the branch that was built
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Verify branch still points at the built commit
+        env:
+          BUILT_SHA: ${{ needs.refresh-upstream-pins.outputs.source_sha }}
+          SOURCE_REF: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-parse HEAD)" != "${BUILT_SHA}" ]]; then
+            echo "Branch ${SOURCE_REF} moved after the build; rerun the build." >&2
+            exit 1
+          fi
+
+      - name: Choose pull request branch
+        id: branch
+        env:
+          SOURCE_REF: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
+        run: |
+          set -euo pipefail
+          safe="$(printf '%s' "${SOURCE_REF}" | sed 's/[^A-Za-z0-9._-]/-/g')"
+          safe="${safe:0:100}"
+          hash="$(printf '%s' "${SOURCE_REF}" | sha256sum | cut -c1-8)"
+          echo "name=chore/zmsbase-digests-${safe}-${hash}" >> "$GITHUB_OUTPUT"
+
+      - name: Download refreshed upstream Dockerfile pins
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zmsbase-upstream-dockerfiles
+          path: ${{ runner.temp }}/zmsbase-upstream-dockerfiles
+
+      - name: Use refreshed upstream Dockerfile pins
+        working-directory: .
+        run: tar -xf "${RUNNER_TEMP}/zmsbase-upstream-dockerfiles/zmsbase-upstream-dockerfiles.tar" -C "${GITHUB_WORKSPACE}"
+
+      - name: Keep Dockerfile pin updates only for PHP lines that built
+        env:
+          PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
+          PHP_V8_4_LOCAL_RESULT: ${{ needs.php_v8_4_local.result }}
+          PHP_V8_6_RESULT: ${{ needs.php_v8_6.result }}
+          PHP_V8_6_LOCAL_RESULT: ${{ needs.php_v8_6_local.result }}
+        run: |
+          set -euo pipefail
+          if [[ "${PHP_V8_4_RESULT}" != "success" || "${PHP_V8_4_LOCAL_RESULT}" != "success" ]]; then
+            git checkout -- zmsbase/php84/Dockerfile zmsbase/php84-local/Dockerfile
+          fi
+          if [[ "${PHP_V8_6_RESULT}" != "success" || "${PHP_V8_6_LOCAL_RESULT}" != "success" ]]; then
+            git checkout -- zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile
+          fi
+
+      - name: Keep pending digest pull request changes for files this run did not rebuild
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+          PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
+          PHP_V8_4_LOCAL_RESULT: ${{ needs.php_v8_4_local.result }}
+          PHP_V8_6_RESULT: ${{ needs.php_v8_6.result }}
+          PHP_V8_6_LOCAL_RESULT: ${{ needs.php_v8_6_local.result }}
+        run: |
+          set -euo pipefail
+          if ! git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null; then
+            exit 0
+          fi
+          git fetch origin "${BRANCH}"
+          files=()
+          if [[ "${PHP_V8_4_RESULT}" != "success" || "${PHP_V8_4_LOCAL_RESULT}" != "success" ]]; then
+            files+=(zmsbase/php84/Dockerfile zmsbase/php84-local/Dockerfile)
+          fi
+          if [[ "${PHP_V8_6_RESULT}" != "success" || "${PHP_V8_6_LOCAL_RESULT}" != "success" ]]; then
+            files+=(zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile)
+          fi
+          if [[ "${PHP_V8_4_RESULT}" != "success" ]]; then
+            files+=(
+              .resources/Containerfile
+              zmsadmin/Dockerfile
+              zmsbackend/Dockerfile
+              zmscalldisplay/Dockerfile
+              zmsmessaging/Dockerfile
+              zmsstatistic/Dockerfile
+              zmsticketprinter/Dockerfile
+              zmsclient/docker-compose.yml
+              .github/zmsbase-ci.Dockerfile
+              .devcontainer/docker-compose.yaml
+              .devcontainer/docker-compose.arm64.yaml
+            )
+          fi
+          if [[ "${#files[@]}" -gt 0 ]]; then
+            bash .github/scripts/restore-zmsbase-pending-digests.sh "${BRANCH}" "${files[@]}"
+          fi
+
+      - name: Read pinned PHP version
+        id: php
+        if: needs.php_v8_4.result == 'success'
+        run: |
+          set -euo pipefail
+          php_version="$(bash .github/scripts/update-zmsbase-digests.sh --php-version)"
+          if [[ ! "${php_version}" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid PHP_VERSION in .github/scripts/update-zmsbase-digests.sh: ${php_version}" >&2
+            exit 1
+          fi
+          built_version="${{ needs.php_v8_4.outputs.php_version }}"
+          if [[ "${php_version}" != "${built_version}" ]]; then
+            echo "Built PHP ${built_version} does not match PHP_VERSION ${php_version} in .github/scripts/update-zmsbase-digests.sh" >&2
+            exit 1
+          fi
+          echo "version=${php_version}" >> "$GITHUB_OUTPUT"
+
+      - name: Download amd64 local image digest
+        if: needs.php_v8_4.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zmsbase-local-digest-amd64
+          path: ${{ runner.temp }}/zmsbase-local-digest
+
+      - name: Download arm64 local image digest
+        if: needs.php_v8_4.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: zmsbase-local-digest-arm64
+          path: ${{ runner.temp }}/zmsbase-local-digest
+
+      - name: Record published local image digests
+        id: local
+        if: needs.php_v8_4.result == 'success'
+        run: |
+          set -euo pipefail
+          amd64_digest="$(tr -d '[:space:]' < "${RUNNER_TEMP}/zmsbase-local-digest/amd64")"
+          arm64_digest="$(tr -d '[:space:]' < "${RUNNER_TEMP}/zmsbase-local-digest/arm64")"
+          if [[ ! "${amd64_digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Invalid local amd64 digest: ${amd64_digest}" >&2
+            exit 1
+          fi
+          if [[ ! "${arm64_digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Invalid local arm64 digest: ${arm64_digest}" >&2
+            exit 1
+          fi
+          {
+            echo "amd64=${amd64_digest}"
+            echo "arm64=${arm64_digest}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Update pinned zmsbase digests
+        id: update
+        env:
+          DEV_DIGEST: ${{ needs.php_v8_4.outputs.dev_digest }}
+          BASE_DIGEST: ${{ needs.php_v8_4.outputs.base_digest }}
+          LOCAL_AMD64_DIGEST: ${{ steps.local.outputs.amd64 }}
+          LOCAL_ARM64_DIGEST: ${{ steps.local.outputs.arm64 }}
+          PHP_VERSION: ${{ steps.php.outputs.version }}
+          PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
+        run: |
+          set -euo pipefail
+          if [[ "${PHP_V8_4_RESULT}" == "success" ]]; then
+            bash .github/scripts/update-zmsbase-digests.sh "${DEV_DIGEST}" "${BASE_DIGEST}" "${LOCAL_AMD64_DIGEST}" "${LOCAL_ARM64_DIGEST}"
+          fi
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Pinned Dockerfile and image digests already match this build."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat
+          fi
+
+      - name: Write pull request body
+        if: steps.update.outputs.changed == 'true'
+        env:
+          DEV_DIGEST: ${{ needs.php_v8_4.outputs.dev_digest }}
+          BASE_DIGEST: ${{ needs.php_v8_4.outputs.base_digest }}
+          LOCAL_AMD64_DIGEST: ${{ steps.local.outputs.amd64 }}
+          LOCAL_ARM64_DIGEST: ${{ steps.local.outputs.arm64 }}
+          PHP_VERSION: ${{ steps.php.outputs.version }}
+          PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
+          UPSTREAM_CHANGED: ${{ needs.refresh-upstream-pins.outputs.changed }}
+          SOURCE_REF: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Summary"
+            if [[ "${UPSTREAM_CHANGED}" == "true" ]]; then
+              echo "- Refresh digest pins in the \`zmsbase\` Dockerfiles from the current upstream tags"
+            fi
+            if [[ "${PHP_V8_4_RESULT}" == "success" ]]; then
+              echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-dev\` to \`${DEV_DIGEST}\`"
+              echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-base\` to \`${BASE_DIGEST}\`"
+              echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-amd64\` to \`${LOCAL_AMD64_DIGEST}\`"
+              echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-arm64\` to \`${LOCAL_ARM64_DIGEST}\`"
+            fi
+            echo "- Built from \`${SOURCE_REF}\` in [this workflow run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+            echo
+            echo "The images in this run were built from the refreshed \`zmsbase\` Dockerfiles. Module Dockerfiles, CI jobs, \`zmsclient/docker-compose.yml\`, and the local Compose files use the published 8.4 digests."
+          } > "${RUNNER_TEMP}/zmsbase-digest-pr.md"
+
+      - name: Open pull request
+        id: digest-pr
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          base: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
+          branch: ${{ steps.branch.outputs.name }}
+          commit-message: "chore(ZMS): update zmsbase image digests"
+          title: "chore(ZMS): update zmsbase image digests"
+          body-path: ${{ runner.temp }}/zmsbase-digest-pr.md
+          labels: dependencies
+          add-paths: |
+            zmsbase/php84/Dockerfile
+            zmsbase/php84-local/Dockerfile
+            zmsbase/php86/Dockerfile
+            zmsbase/php86-local/Dockerfile
+            .resources/Containerfile
+            zmsadmin/Dockerfile
+            zmsbackend/Dockerfile
+            zmscalldisplay/Dockerfile
+            zmsmessaging/Dockerfile
+            zmsstatistic/Dockerfile
+            zmsticketprinter/Dockerfile
+            zmsclient/docker-compose.yml
+            .github/zmsbase-ci.Dockerfile
+            .devcontainer/docker-compose.yaml
+            .devcontainer/docker-compose.arm64.yaml
+
+      - name: Start CI on the digest branch
+        if: steps.digest-pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          set -euo pipefail
+          # workflow_dispatch is the event GITHUB_TOKEN is allowed to start.
+          gh workflow run combined-workflow.yaml --ref "${BRANCH}"

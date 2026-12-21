@@ -6,15 +6,15 @@ PHP Docker base images for the [eappointment](https://github.com/it-at-m/eappoin
 
 | Path | Images |
 |------|--------|
-| `php84/` | `8.4-base`, `8.4-dev` (what module images and CI use) |
+| `php84/` | `8.4-base` (production runtime for module images), `8.4-dev` (build stage and CI tests; extra tools, not for production) |
 | `php84-local/` | `8.4-local-amd64`, `8.4-local-arm64` (local dev / zmsautomation) |
-| `php86/` | `8.6-base`, `8.6-dev` (PHP 8.6.0, 19 November 2026) |
+| `php86/` | `8.6-base`, `8.6-dev` (same base/dev split as 8.4; PHP 8.6.0, 19 November 2026) |
 | `php86-local/` | `8.6-local-amd64`, `8.6-local-arm64` |
 | `scripts/` | Helpers copied into image builds |
 
 ## Build and publish
 
-CI workflow: [`.github/workflows/zmsbase-build-images.yaml`](../.github/workflows/zmsbase-build-images.yaml) (🐳 Build ZMS base images).
+CI workflow: [`.github/workflows/zmsbase-build-images.yaml`](../.github/workflows/zmsbase-build-images.yaml) (🐳 Build ZMS base images). The workflow refreshes stale Dockerfile digest pins, builds from those files, and opens one pull request with the pin and image digest updates. It includes Dockerfile pin updates only for PHP lines whose remote and local builds both succeeded. A pin refresh alone does not open that pull request if the PHP 8.4 build fails.
 
 Registry: `ghcr.io/it-at-m/eappointment/zmsbase`
 

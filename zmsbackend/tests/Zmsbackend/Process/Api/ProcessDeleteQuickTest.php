@@ -19,9 +19,21 @@ class ProcessDeleteQuickTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->setWorkstation(123, 'testuser', 167)
             ->getUseraccount()
             ->setPermissions('appointment');
+        $slotQuery = new \BO\Zmsbackend\Slot\Service\Slot();
+        $this->assertGreaterThan(0, (int) $slotQuery->fetchValue(
+            'SELECT COUNT(*) FROM slot_process WHERE processID = :processId',
+            ['processId' => 10029]
+        ));
+
         $response = $this->render(['id' => 10029], [], []);
         $this->assertStringContainsString('blocked', (string)$response->getBody());
         $this->assertTrue(200 == $response->getStatusCode());
+
+        $remainingSlotMappings = (new \BO\Zmsbackend\Slot\Service\Slot())->fetchValue(
+            'SELECT COUNT(*) FROM slot_process WHERE processID = :processId',
+            ['processId' => 10029]
+        );
+        $this->assertSame(0, (int) $remainingSlotMappings);
 
         $historyEntry = (new HistoryService())->fetchRow(
             '
@@ -54,6 +66,39 @@ class ProcessDeleteQuickTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->expectException('BO\Zmsbackend\Process\Exception\ProcessAlreadyCalled');
         $this->expectExceptionCode(404);
         $this->render(['id' => '9999999'], [], []);
+    }
+
+    public function testCalledProcessKeepsItsSlotMappings()
+    {
+        $this->setWorkstation(123, 'testuser', 167)
+            ->getUseraccount()
+            ->setPermissions('appointment');
+        $slotQuery = new \BO\Zmsbackend\Slot\Service\Slot();
+        $slotMappingsBefore = (int) $slotQuery->fetchValue(
+            'SELECT COUNT(*) FROM slot_process WHERE processID = :processId',
+            ['processId' => 10029]
+        );
+        $this->assertGreaterThan(0, $slotMappingsBefore);
+
+        (new \BO\Zmsbackend\Process\Service\Process())->perform(
+            'UPDATE buerger
+                SET status = :status, aufrufzeit = :callTime, NutzerID = :userId, AbholortID = 0
+                WHERE BuergerID = :processId',
+            ['status' => 'called', 'callTime' => '10:00:00', 'userId' => 123, 'processId' => 10029]
+        );
+
+        try {
+            $this->render(['id' => 10029], [], []);
+            $this->fail('Expected a called process to be rejected.');
+        } catch (\BO\Zmsbackend\Process\Exception\ProcessAlreadyCalled) {
+            // A process called before the delete request must retain its capacity.
+        }
+
+        $slotMappingsAfter = (int) $slotQuery->fetchValue(
+            'SELECT COUNT(*) FROM slot_process WHERE processID = :processId',
+            ['processId' => 10029]
+        );
+        $this->assertSame($slotMappingsBefore, $slotMappingsAfter);
     }
 
     public function testRenderingWithInitiator()

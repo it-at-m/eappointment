@@ -2,6 +2,11 @@ name: 🔍 code quality
 
 on:
   workflow_call:
+    inputs:
+      zmsbase_image:
+        description: "Digest-pinned zmsbase CI image"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -10,7 +15,9 @@ jobs:
   module-code-quality:
     runs-on: ubuntu-latest
     container:
-      image: "ghcr.io/it-at-m/eappointment/zmsbase:${{ matrix.php_version }}-dev@sha256:6d9046ff3c9baba80fcc5862bca3c27fe31dabdc03b8ccf950607f4e73798b05"
+      # Pin lives in .github/zmsbase-ci.Dockerfile so the digest pull request
+      # can update it with GITHUB_TOKEN.
+      image: ${{ inputs.zmsbase_image }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,26 +48,14 @@ jobs:
       matrix:
         include:
           - module: mellon
-            php_version: "8.4"
           - module: zmsadmin
-            php_version: "8.4"
           - module: zmsbackend
-            php_version: "8.4"
           - module: zmscalldisplay
-            php_version: "8.4"
           - module: zmscitizenapi
-            php_version: "8.4"
           - module: zmsclient
-            php_version: "8.4"
           - module: zmsdldb
-            php_version: "8.4"
           - module: zmsentities
-            php_version: "8.4"
           - module: zmsmessaging
-            php_version: "8.4"
           - module: zmsslim
-            php_version: "8.4"
           - module: zmsstatistic
-            php_version: "8.4"
           - module: zmsticketprinter
-            php_version: "8.4"
