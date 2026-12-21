@@ -1089,8 +1089,9 @@ public void saveLocationChanges() {
         return DRIVER.findElement(By.cssSelector("tr.availability-history-row table.availability-history-table"));
     }
 
+    /** Own headers only: an open change history is nested inside the opening-hours table. */
     private List<String> headerLabels(WebElement table) {
-        return table.findElements(By.cssSelector("thead th")).stream()
+        return table.findElements(By.xpath("./thead/tr/th")).stream()
                 .map(cell -> cell.getText().trim())
                 .filter(label -> !label.isEmpty())
                 .toList();
