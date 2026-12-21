@@ -11,6 +11,7 @@ namespace BO\Zmsentities;
  *
  * @property int|string $id
  * @property Scope|array $scope
+ * @property int|string|null $bookingHorizonDays Scope booking horizon when the availability was saved
  * @property string|null $description
  * @property array $workstationCount
  * @property int|string|null $slotTimeInMinutes
@@ -26,6 +27,8 @@ namespace BO\Zmsentities;
 class Availability extends Schema\Entity
 {
     public const string PRIMARY = 'id';
+
+    public const int DEFAULT_BOOKING_HORIZON_DAYS = Scope::DEFAULT_BOOKING_HORIZON_DAYS;
 
     public static $schema = "availability.json";
 
@@ -133,7 +136,8 @@ class Availability extends Schema\Entity
         if ($this->getStartDateTime()->getTimestamp() > $stopDate->getTimestamp()) {
             return false;
         }
-        return $this->hasDateBetween($this->getBookableStart($now), $this->getBookableEnd($now), $now);
+        // Search whole calendar days, including the last day when its opening ends before today's clock time.
+        return $this->hasDateBetween($this->getBookableStart($now), $stopDate->setTime(23, 59, 59), $now);
     }
 
     /**
@@ -398,18 +402,30 @@ class Availability extends Schema\Entity
     public function getBookableEnd(\DateTimeInterface $now)
     {
         $now = Helper\DateTime::create($now);
-        $availabilityEnd = Helper\Property::create($this)->bookable->endInDays->get();
-        $time = $this->getEndDateTime()->format('H:i:s');
-        if (null !== $availabilityEnd) {
-            return $now->modify('+' . $availabilityEnd . 'days')->modify($time);
+        $properties = $this->toProperty();
+        $endInDays = $properties->bookable->endInDays->get()
+            ?? $properties->scope->preferences->appointment->endInDaysDefault->get();
+        if (null === $endInDays) {
+            throw new \BO\Zmsentities\Exception\ProcessBookableFailed(
+                "Undefined end time for booking, try to set the scope properly"
+            );
         }
-        $scopeEnd = Helper\Property::create($this)->scope->preferences->appointment->endInDaysDefault->get();
-        if (null !== $scopeEnd) {
-            return $now->modify('+' . $scopeEnd . 'days')->modify($time);
+        $endInDays = min((int) $endInDays, $this->getBookingHorizonDays());
+        return $now->modify('+' . $endInDays . 'days')->modify($this->getEndDateTime()->format('H:i:s'));
+    }
+
+    public function getBookingHorizonDays(): int
+    {
+        $value = $this->toProperty()->bookingHorizonDays->get();
+        if (null === $value) {
+            $value = Helper\Property::create($this)
+                ->scope->preferences->appointment->bookingHorizonDays->get();
         }
-        throw new \BO\Zmsentities\Exception\ProcessBookableFailed(
-            "Undefined end time for booking, try to set the scope properly"
-        );
+        $days = filter_var($value, FILTER_VALIDATE_INT);
+        if ($days === false || $days < 1 || $days > Scope::MAX_BOOKING_HORIZON_DAYS) {
+            return self::DEFAULT_BOOKING_HORIZON_DAYS;
+        }
+        return $days;
     }
 
     /**
@@ -676,13 +692,22 @@ class Availability extends Schema\Entity
         return $errorList;
     }
 
-    public function validateBookableDayRange(int $startInDays, int $endInDays): array
+    public static function validateBookableDayRange(int $startInDays, int $endInDays, int $maxBookableInDays = self::DEFAULT_BOOKING_HORIZON_DAYS): array
     {
         $errorList = [];
         if ($startInDays > $endInDays) {
             $errorList[] = [
                 'type' => 'bookableDayRange',
                 'message' => 'Bitte geben Sie im Feld \'von\' eine kleinere Zahl ein als im Feld \'bis\', wenn Sie bei \'Buchbar\' sind.'
+            ];
+        }
+        if ($startInDays > $maxBookableInDays || $endInDays > $maxBookableInDays) {
+            $errorList[] = [
+                'type' => 'bookableDayRangeMax',
+                'message' => sprintf(
+                    'Bitte geben Sie bei \'Buchbar\' höchstens %d Tage im Voraus ein.',
+                    $maxBookableInDays
+                )
             ];
         }
 

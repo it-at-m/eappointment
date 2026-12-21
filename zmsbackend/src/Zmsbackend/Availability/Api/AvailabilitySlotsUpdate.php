@@ -13,8 +13,6 @@ use BO\Zmsentities\Availability as Entity;
 use BO\Zmsentities\Collection\AvailabilityList as Collection;
 use BO\Zmsbackend\Availability\Service\Availability as AvailabilityRepository;
 use BO\Zmsbackend\Slot\Service\Slot as SlotRepository;
-use BO\Zmsbackend\Config\Service\Config as ConfigRepository;
-use BO\Zmsbackend\Helper\CalculateSlots as CalculateSlotsHelper;
 use BO\Zmsbackend\Connection\Select as DbConnection;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -43,6 +41,7 @@ class AvailabilitySlotsUpdate extends \BO\Zmsbackend\Api\BaseController
         }
         $collection = new Collection();
         DbConnection::getWriteConnection();
+        $slot = new SlotRepository();
         foreach ($input as $item) {
             $entity = new Entity($item);
             $entity->testValid();
@@ -50,7 +49,7 @@ class AvailabilitySlotsUpdate extends \BO\Zmsbackend\Api\BaseController
             if (! $availability->hasId()) {
                 throw new NotfoundException();
             }
-            static::writeCalculatedSlots($availability);
+            $slot->writeCalculatedSlots($availability);
             $collection->addEntity($availability);
         }
 
@@ -60,31 +59,5 @@ class AvailabilitySlotsUpdate extends \BO\Zmsbackend\Api\BaseController
         $response = Render::withLastModified($response, time(), '0');
         $response = Render::withJson($response, $message->setUpdatedMetaData(), $message->getStatuscode());
         return $response;
-    }
-
-    public static function writeCalculatedSlots(Entity $availability, bool $checkConfigOnSave = false): void
-    {
-        $config = (new ConfigRepository())->readEntity();
-        if (
-            $checkConfigOnSave && in_array(
-                getenv('ZMS_ENV'),
-                explode(',', $config->getPreference('availability', 'calculateSlotsOnSave'))
-            )
-        ) {
-            (new SlotRepository())->writeByAvailability($availability, \App::$now);
-            (new CalculateSlotsHelper(\App::DEBUG))
-                ->writePostProcessingByScope($availability->scope, \App::$now);
-        }
-
-        if (
-            ! $checkConfigOnSave && in_array(
-                getenv('ZMS_ENV'),
-                explode(',', $config->getPreference('availability', 'calculateSlotsOnDemand'))
-            )
-        ) {
-            (new SlotRepository())->writeByAvailability($availability, \App::$now);
-            (new CalculateSlotsHelper(\App::DEBUG))
-                ->writePostProcessingByScope($availability->scope, \App::$now);
-        }
     }
 }

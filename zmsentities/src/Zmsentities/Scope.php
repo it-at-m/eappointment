@@ -11,6 +11,8 @@ use BO\Zmsentities\Collection\DayoffList;
 class Scope extends Schema\Entity implements Useraccount\AccessInterface
 {
     public const string PRIMARY = 'id';
+    public const int DEFAULT_BOOKING_HORIZON_DAYS = 180;
+    public const int MAX_BOOKING_HORIZON_DAYS = 365;
 
     public static $schema = "scope.json";
 
@@ -39,6 +41,20 @@ class Scope extends Schema\Entity implements Useraccount\AccessInterface
     public function getShortName(): mixed
     {
         return $this->toProperty()->shortName->get();
+    }
+
+    public function getBookingHorizonDays(): int
+    {
+        $value = $this->getPreference(
+            'appointment',
+            'bookingHorizonDays',
+            false,
+            self::DEFAULT_BOOKING_HORIZON_DAYS
+        );
+        $days = filter_var($value, FILTER_VALIDATE_INT);
+        return ($days !== false && $days >= 1 && $days <= self::MAX_BOOKING_HORIZON_DAYS)
+            ? $days
+            : self::DEFAULT_BOOKING_HORIZON_DAYS;
     }
 
     public function getEmailFrom(): mixed
@@ -288,6 +304,7 @@ class Scope extends Schema\Entity implements Useraccount\AccessInterface
     {
         $now = Helper\DateTime::create($now);
         $scopeEndDate = $this->toProperty()->preferences->appointment->endInDaysDefault->get();
+        $scopeEndDate = min((int) $scopeEndDate, $this->getBookingHorizonDays());
         return ($scopeEndDate) ? $now->modify('+' . $scopeEndDate . 'days') : $now;
     }
 

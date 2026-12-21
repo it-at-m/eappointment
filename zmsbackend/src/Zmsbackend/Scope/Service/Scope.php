@@ -4,6 +4,11 @@ namespace BO\Zmsbackend\Scope\Service;
 
 use BO\Zmsentities\Scope as Entity;
 use BO\Zmsentities\Collection\ScopeList as Collection;
+use BO\Zmsentities\Useraccount;
+use BO\Zmsentities\Exception\SchemaValidation;
+use BO\Zmsentities\Exception\UserAccountMissingRights;
+use BO\Zmsbackend\Query\Scope as ScopeQuery;
+use BO\Zmsbackend\Scope\Exception\ScopeNotFound;
 
 /**
  *
@@ -543,8 +548,12 @@ class Scope extends \BO\Zmsbackend\Base
         return $scopeList;
     }
 
-    public function writeEntity(\BO\Zmsentities\Scope $entity, string|int $parentId): Entity|null
+    public function writeEntity(Entity $entity, string|int $parentId, bool $canChangeBookingHorizon = false): ?Entity
     {
+        $entity->testValid();
+        $this->validateBookingConfiguration($entity, $canChangeBookingHorizon);
+        $entity->preferences['appointment']['bookingHorizonDays'] ??= Entity::DEFAULT_BOOKING_HORIZON_DAYS;
+
         self::$cache = [];
         $query = new \BO\Zmsbackend\Query\Scope(\BO\Zmsbackend\Query\Base::INSERT);
         $values = $query->reverseEntityMapping($entity, $parentId);
@@ -552,15 +561,87 @@ class Scope extends \BO\Zmsbackend\Base
         $this->writeItem($query);
         $lastInsertId = $this->getWriter()
             ->lastInsertId();
-        $this->replacePreferences($entity);
+        $entity->id = $lastInsertId;
+        $this->replacePreferences($entity, writeBookingHorizon: true);
 
         $this->removeCacheByContext($entity, $parentId);
 
         return $this->readEntity($lastInsertId);
     }
 
-    public function updateEntity(string|int $scopeId, \BO\Zmsentities\Scope $entity, int $resolveReferences = 0): Entity|null
+    public function updateFromInput(string|int $scopeId, array $input, Useraccount $useraccount): ?Entity
     {
+        // Serialize scope edits so defaults are validated against the horizon that will be persisted.
+        $this->getWriter();
+        if (!$this->fetchValue(ScopeQuery::QUERY_LOCK_SCOPE, ['scope_id' => $scopeId])) {
+            throw new ScopeNotFound();
+        }
+        $existingScope = $this->readEntity($scopeId, 1, true);
+        if (!$existingScope) {
+            throw new ScopeNotFound();
+        }
+
+        $scope = $existingScope->withData($input);
+        $scope->id = $existingScope->id;
+        $scope->testValid('de_DE', 1);
+        $writeBookingHorizon = $this->validateBookingConfiguration(
+            $scope,
+            $useraccount->isSuperUser(),
+            $existingScope
+        );
+        if (!$useraccount->hasPermissions(['scope'])) {
+            $scope = $scope->withProviderSourceFrom($existingScope);
+        }
+
+        return $this->updateEntity($scopeId, $scope, writeBookingHorizon: $writeBookingHorizon);
+    }
+
+    private function validateBookingConfiguration(
+        Entity $scope,
+        bool $canChangeBookingHorizon,
+        ?Entity $existingScope = null
+    ): bool {
+        $horizon = $scope->getBookingHorizonDays();
+        $horizonChanged = $horizon !== ($existingScope?->getBookingHorizonDays() ?? Entity::DEFAULT_BOOKING_HORIZON_DAYS);
+        if ($horizonChanged && !$canChangeBookingHorizon) {
+            throw new UserAccountMissingRights('Only technical administrators may change the booking horizon');
+        }
+
+        $errors = [];
+        $checkDefaults = !$existingScope || $horizonChanged;
+        $defaults = ['startInDaysDefault' => ['ab', 1], 'endInDaysDefault' => ['bis', 60]];
+        foreach ($defaults as $key => [$label, $default]) {
+            $value = $scope->getPreference('appointment', $key, false, $default);
+            $previous = $existingScope?->getPreference('appointment', $key, false, $default);
+            $checkDefaults = $checkDefaults || (string) $value !== (string) $previous;
+            $days = filter_var($value, FILTER_VALIDATE_INT);
+            if ($days !== false && $days >= 0 && $days <= $horizon) {
+                continue;
+            }
+            $path = "/preferences/appointment/$key";
+            $message = sprintf('„Buchbar %s“ muss zwischen 0 und %d Tagen liegen.', $label, $horizon);
+            $errors[$path] = [
+                'messages' => ['maximum' => $message],
+                'headline' => $path,
+                'failed' => 1,
+                'data' => $value,
+            ];
+        }
+        if ($checkDefaults && $errors) {
+            $exception = new SchemaValidation(sprintf('„Buchbar ab/bis“ muss zwischen 0 und %d Tagen liegen.', $horizon));
+            $exception->setSchemaName($scope->getEntityName());
+            $exception->data = $errors;
+            throw $exception;
+        }
+        return $horizonChanged;
+    }
+
+    public function updateEntity(
+        string|int $scopeId,
+        Entity $entity,
+        int $resolveReferences = 0,
+        bool $writeBookingHorizon = false
+    ): Entity|null {
         self::$cache = [];
 
         $departmentId = $this->readDepartmentIdByScopeId($scopeId);
@@ -570,14 +651,14 @@ class Scope extends \BO\Zmsbackend\Base
         $values = $query->reverseEntityMapping($entity);
         $query->addValues($values);
         $this->writeItem($query);
-        $this->replacePreferences($entity);
+        $this->replacePreferences($entity, $writeBookingHorizon);
 
         $this->removeCacheByContext($entity, $departmentId);
 
         return $this->readEntity($scopeId, $resolveReferences, true);
     }
 
-    public function replacePreferences(\BO\Zmsentities\Scope $entity): void
+    public function replacePreferences(Entity $entity, bool $writeBookingHorizon = false): void
     {
         if (isset($entity['preferences'])) {
             $preferenceQuery = new \BO\Zmsbackend\Preferences\Service\Preferences();
@@ -585,6 +666,9 @@ class Scope extends \BO\Zmsbackend\Base
             $entityId = $entity['id'];
             foreach ($entity['preferences'] as $groupName => $groupValues) {
                 foreach ($groupValues as $name => $value) {
+                    if ($groupName === 'appointment' && $name === 'bookingHorizonDays' && !$writeBookingHorizon) {
+                        continue;
+                    }
                     $preferenceQuery->replaceProperty($entityName, $entityId, $groupName, $name, $value);
                 }
             }

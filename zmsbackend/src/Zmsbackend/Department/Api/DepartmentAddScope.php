@@ -33,10 +33,10 @@ class DepartmentAddScope extends \BO\Zmsbackend\Api\BaseController
         \BO\Zmsbackend\Helper\User::checkDepartment($args['id']);
         $input = Validator::input()->isJson()->assertValid()->getValue();
         $scope = new \BO\Zmsentities\Scope($input);
-        $scope->testValid();
+        $useraccount = \BO\Zmsbackend\Helper\User::readWorkstation()->getUseraccount();
 
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
-        $message->data = (new Query())->writeEntity($scope, $args['id']);
+        $message->data = (new Query())->writeEntity($scope, $args['id'], $useraccount->isSuperUser());
 
         $response = Render::withLastModified($response, time(), '0');
         $response = Render::withJson($response, $message->setUpdatedMetaData(), $message->getStatuscode());

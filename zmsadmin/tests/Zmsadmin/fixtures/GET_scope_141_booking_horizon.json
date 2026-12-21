@@ -1,0 +1,31 @@
+{
+    "$schema": "https://localhost/terminvereinbarung/api/2/",
+    "meta": {
+        "$schema": "https://schema.berlin.de/queuemanagement/metaresult.json",
+        "error": false
+    },
+    "data": {
+        "$schema": "https://schema.berlin.de/queuemanagement/scope.json",
+        "id": "141",
+        "source": "dldb",
+        "shortName": "",
+        "contact": {
+            "name": "Bürgeramt Heerstraße"
+        },
+        "preferences": {
+            "appointment": {
+                "startInDaysDefault": "0",
+                "endInDaysDefault": "60",
+                "bookingHorizonDays": "200"
+            }
+        },
+        "provider": {
+            "id": "122217",
+            "source": "dldb",
+            "name": "Bürgeramt Heerstraße",
+            "data": {
+                "slotTimeInMinutes": 12
+            }
+        }
+    }
+}

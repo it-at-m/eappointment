@@ -42,6 +42,7 @@ class Availability extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Q
         $mapping = [
             'id' => 'availability.OeffnungszeitID',
             'scope__id' => 'availability.scope_id',
+            'bookingHorizonDays' => 'availability.booking_horizon_days',
             'bookable__startInDays' => self::expression(
                 'CAST(
                     IF(`availability`.`open_from_days` = "0" OR `availability`.`open_from_days`, `availability`.`open_from_days`, `availabilityscope`.`Termine_ab`)
@@ -230,6 +231,8 @@ class Availability extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Q
     {
         $data = array();
         $data['scope_id'] = $entity['scope']['id'];
+        $data['booking_horizon_days'] = $entity['bookingHorizonDays']
+            ?? \BO\Zmsentities\Availability::DEFAULT_BOOKING_HORIZON_DAYS;
         $data['open_from_days'] = $entity['bookable']['startInDays'];
         $data['open_until_days'] = $entity['bookable']['endInDays'];
         $data['comment'] = $entity['description'];

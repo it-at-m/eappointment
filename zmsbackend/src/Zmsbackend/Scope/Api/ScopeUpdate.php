@@ -24,31 +24,23 @@ class ScopeUpdate extends \BO\Zmsbackend\Api\BaseController
         array $args
     ) {
         $input = Validator::input()->isJson()->assertValid()->getValue();
-        $existingScope = (new \BO\Zmsbackend\Scope\Service\Scope())->readEntity($args['id'], 1);
+        $service = new Scope();
+        $existingScope = $service->readEntity($args['id']);
         if (! $existingScope) {
             throw new \BO\Zmsbackend\Scope\Exception\ScopeNotFound();
         }
-        $scope = clone $existingScope;
-        $scope->addData($input);
-        $scope->id = $existingScope->id;
-        $scope->testValid('de_DE', 1);
         $user = new \BO\Zmsbackend\Helper\User($request, 2);
-
         $user->checkAnyPermission(
             'restrictedscope',
             'scope'
         );
-
         $user->checkPermissions(
             new \BO\Zmsentities\Useraccount\EntityAccess($existingScope)
         );
 
-        if (! \BO\Zmsbackend\Helper\User::readWorkstation()->getUseraccount()->hasPermissions(['scope'])) {
-            $scope = $scope->withProviderSourceFrom($existingScope);
-        }
-
+        $useraccount = \BO\Zmsbackend\Helper\User::readWorkstation()->getUseraccount();
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
-        $message->data = (new \BO\Zmsbackend\Scope\Service\Scope())->updateEntity($scope->id, $scope);
+        $message->data = $service->updateFromInput($existingScope->id, $input, $useraccount);
 
         $response = Render::withLastModified($response, time(), '0');
         $response = Render::withJson($response, $message, $message->getStatuscode());

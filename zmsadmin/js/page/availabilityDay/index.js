@@ -233,40 +233,37 @@ class AvailabilityPage extends Component {
     }
 
     prepareAvailabilityPayload() {
-    const selectedDate = formatTimestampDate(this.props.timestamp);
+        const selectedDate = formatTimestampDate(this.props.timestamp);
 
-    const defaultStartInDays = this.props.scope?.preferences?.appointment?.startInDaysDefault ?? 0;
-    const defaultEndInDays   = this.props.scope?.preferences?.appointment?.endInDaysDefault   ?? 60;
+        const defaultStartInDays = this.props.scope?.preferences?.appointment?.startInDaysDefault ?? 0;
+        const defaultEndInDays = this.props.scope?.preferences?.appointment?.endInDaysDefault ?? 60;
 
-    const modifiedAvailabilities = this.state.availabilitylist.filter(availability => {
-        const isModified = availability.__modified === true;
-        const isTemporary = availability.tempId?.includes('__temp__');
+        const modifiedAvailabilities = this.state.availabilitylist.filter(availability => {
+            const isModified = availability.__modified === true;
+            const isTemporary = availability.tempId?.includes('__temp__');
 
-        // Keep conflicted/error availabilities in payload so backend can respond
-        // with detailed validation results instead of receiving an empty list.
-        return isModified || isTemporary;
-    });
+            // Keep conflicted/error availabilities in payload so backend can respond
+            // with detailed validation results instead of receiving an empty list.
+            return isModified || isTemporary;
+        });
 
-    const availabilityPayload = modifiedAvailabilities.map(availability => {
+        const availabilityPayload = modifiedAvailabilities.map(availability => {
+            const availabilityForBackend = { ...availability };
+            delete availabilityForBackend.tempId;
+            availabilityForBackend.bookable.startInDays =
+                availabilityForBackend.bookable.startInDays ?? defaultStartInDays;
+            availabilityForBackend.bookable.endInDays =
+                availabilityForBackend.bookable.endInDays ?? defaultEndInDays;
+            availabilityForBackend.kind = availability.kind || 'default';
 
-        const availabilityForBackend = { ...availability };
-        delete availabilityForBackend.tempId;
-        availabilityForBackend.bookable.startInDays =
-            availabilityForBackend.bookable.startInDays ?? defaultStartInDays;
+            return cleanupAvailabilityForSave(availabilityForBackend);
+        });
 
-        availabilityForBackend.bookable.endInDays =
-            availabilityForBackend.bookable.endInDays ?? defaultEndInDays;
-
-        availabilityForBackend.kind = availability.kind || 'default';
-
-        return cleanupAvailabilityForSave(availabilityForBackend);
-    });
-
-    return {
-        availabilityList: availabilityPayload,
-        selectedDate
-    };
-}
+        return {
+            availabilityList: availabilityPayload,
+            selectedDate
+        };
+    }
 
     updateSaveBarState(type, success) {
 

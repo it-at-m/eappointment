@@ -27,6 +27,8 @@ export function getServiceBaseURL(): string {
 
 export const MAX_SLOTS = 96;
 
+export const MAX_BOOKABLE_IN_DAYS = 365;
+
 export const OFTEN_SEARCHED_SERVICES = new Map<string, string>([
   ["1063475", "shortNameResidenceRegistration"],
   ["1063453", "shortNamePassport"],

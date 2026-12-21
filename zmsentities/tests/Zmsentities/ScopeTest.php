@@ -23,6 +23,43 @@ class ScopeTest extends EntityCommonTests
         $this->assertFalse($entity->hasEmailFrom());
     }
 
+    public function testBookingHorizonDefaultsTo180Days(): void
+    {
+        $scope = new \BO\Zmsentities\Scope();
+        $this->assertArrayNotHasKey('preferences', $scope->getArrayCopy());
+        $this->assertSame(
+            \BO\Zmsentities\Scope::DEFAULT_BOOKING_HORIZON_DAYS,
+            $scope->getBookingHorizonDays()
+        );
+    }
+
+    public function testBookingHorizonCanBe365Days(): void
+    {
+        $scope = $this->getExample();
+        $scope->preferences['appointment']['bookingHorizonDays'] = '365';
+
+        $this->assertTrue($scope->testValid());
+        $this->assertSame(365, $scope->getBookingHorizonDays());
+    }
+
+    public function testBookingHorizonRejectsValuesBelowOne(): void
+    {
+        $scope = $this->getExample();
+        $scope->preferences['appointment']['bookingHorizonDays'] = 0;
+
+        $this->expectException(\BO\Zmsentities\Exception\SchemaValidation::class);
+        $scope->testValid();
+    }
+
+    public function testBookingHorizonRejectsValuesAbove365(): void
+    {
+        $scope = $this->getExample();
+        $scope->preferences['appointment']['bookingHorizonDays'] = '366';
+
+        $this->expectException(\BO\Zmsentities\Exception\SchemaValidation::class);
+        $scope->testValid('de_DE', 1);
+    }
+
     public function testWithCleanedUpFormData()
     {
         $entity = $this->getExample();
@@ -127,6 +164,19 @@ class ScopeTest extends EntityCommonTests
         $entity = (new $this->entityclass())->getExample();
         unset($entity->preferences['appointment']['endInDaysDefault']);
         $this->assertEquals('2016-04-01', $entity->getBookableEndDate($now)->format('Y-m-d'));
+    }
+
+    public function testGetBookableEndDateIsCappedByLocationHorizon(): void
+    {
+        $now = new \DateTimeImmutable(self::DEFAULT_TIME);
+        $scope = $this->getExample();
+        $scope->preferences['appointment']['bookingHorizonDays'] = 180;
+        $scope->preferences['appointment']['endInDaysDefault'] = 300;
+
+        $this->assertSame(
+            $now->modify('+180 days')->format('Y-m-d'),
+            $scope->getBookableEndDate($now)->format('Y-m-d')
+        );
     }
 
     public function testGetWaitingTimeFromQueueList()
