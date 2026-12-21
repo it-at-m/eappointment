@@ -54,7 +54,7 @@ class Scope extends Base implements MappingInterface
     public function getQuerySimpleClusterMatch(): string
     {
         return '
-            SELECT s.StandortID AS id, p.name AS contact__name, s.standortkuerzel AS shortName
+            SELECT s.StandortID AS id, p.name AS contact__name, s.standortkuerzel AS shortName, s.InfoDienstleisterID AS provider__id, s.source AS provider__source
             FROM `clusterzuordnung` AS cz
             INNER JOIN `standort` AS s ON s.StandortID = cz.standortID
             LEFT JOIN `provider` AS p ON s.InfoDienstleisterID = p.id
@@ -67,7 +67,7 @@ class Scope extends Base implements MappingInterface
     public function getQuerySimpleDepartmentMatch(): string
     {
         return '
-            SELECT s.StandortID AS id, p.name AS contact__name, s.standortkuerzel AS shortName
+            SELECT s.StandortID AS id, p.name AS contact__name, s.standortkuerzel AS shortName, s.InfoDienstleisterID AS provider__id, s.source AS provider__source
             FROM `standort` AS s
             LEFT JOIN `provider` AS p ON s.InfoDienstleisterID = p.id
                 AND p.source = s.source
