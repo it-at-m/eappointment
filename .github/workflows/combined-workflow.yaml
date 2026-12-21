@@ -49,20 +49,42 @@ jobs:
           PATH_PREFIXES: zmsautomation/ zmscitizenview/
         run: bash .github/scripts/decide-push-ci-run.sh
 
-  call-php-code-quality:
+  zmsbase-image:
+    name: Read zmsbase CI image
     needs: should-run
     if: needs.should-run.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.pin.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read pinned zmsbase CI image
+        id: pin
+        run: |
+          set -euo pipefail
+          image="$(bash .github/scripts/read-zmsbase-ci-image.sh)"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+
+  call-php-code-quality:
+    needs: [should-run, zmsbase-image]
+    if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/php-code-quality.yaml
+    with:
+      zmsbase_image: ${{ needs.zmsbase-image.outputs.image }}
 
   call-js-eslint:
-    needs: should-run
+    needs: [should-run, zmsbase-image]
     if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/js-eslint.yaml
 
   call-php-unit-tests:
-    needs: should-run
+    needs: [should-run, zmsbase-image]
     if: needs.should-run.outputs.run == 'true'
     uses: ./.github/workflows/php-unit-tests.yaml
+    with:
+      zmsbase_image: ${{ needs.zmsbase-image.outputs.image }}
 
   call-php-build-images:
     needs: [should-run, call-php-code-quality, call-js-eslint, call-php-unit-tests]

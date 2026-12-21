@@ -156,6 +156,10 @@ class Scope extends \BO\Zmsbackend\Base
                         'id' => $entity['id'],
                         'contact' => ['name' => $entity['contact__name']],
                         'shortName' => $entity['shortName'] ?? '',
+                        'provider' => [
+                            'id' => $entity['provider__id'],
+                            'source' => $entity['provider__source'],
+                        ],
                         '$ref' => '/scope/' . $entity['id'] . '/'
                     )
                 );
@@ -276,6 +280,10 @@ class Scope extends \BO\Zmsbackend\Base
                             'id' => $entity['id'],
                             'contact' => ['name' => $entity['contact__name']],
                             'shortName' => $entity['shortName'] ?? '',
+                            'provider' => [
+                                'id' => $entity['provider__id'],
+                                'source' => $entity['provider__source'],
+                            ],
                             '$ref' => '/scope/' . $entity['id'] . '/'
                         )
                     );

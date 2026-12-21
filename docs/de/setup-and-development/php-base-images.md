@@ -17,8 +17,12 @@ Basierend auf [`.github/workflows/zmsbase-build-images.yaml`](https://github.com
 
 Die Rollenaufteilung:
 
-- Lokale Images (`8.4-local-*`) sind für lokale Entwicklung und `zmsautomation` gedacht. Devcontainer nutzt standardmäßig `8.4-local-*` über `ZMS_PHP_BASE_TAG`. `8.6-local-*` steht zum Ausprobieren von PHP 8.6 bereit.
-- Nicht-lokale Images (`8.4-base`, `8.4-dev`) sind für produktionsnahe/laufzeitorientierte Umgebungen gedacht. Modul-Images und CI nutzen `8.4-base` und `8.4-dev`. `8.6-base` und `8.6-dev` werden parallel gebaut und sind noch nicht in die Modul-Images eingebunden.
+- `8.4-base` ist die Produktionslaufzeit. Veröffentlichte Modul-Images kopieren die gebaute Anwendung auf dieses Image. Es enthält PHP-FPM, die benötigten PHP-Erweiterungen und die Laufzeitpakete dieser Images.
+- `8.4-dev` baut auf `8.4-base` auf und ergänzt die Werkzeuge zum Bauen und Testen: Composer, Node.js, Python, Xdebug und die Locale `de_DE.UTF-8`. Modul-Image-Builds nutzen es als Compile-Stufe für `make live`. CI nutzt es für Unit-Tests, Codequalität, Datenbankdiagramme und `zmsclient`-Tests. Es landet nicht in Produktions-Images.
+- Lokale Images (`8.4-local-*`) sind für lokale Entwicklung und `zmsautomation` gedacht. Devcontainer pinnt `8.4-local-amd64` und `8.4-local-arm64` per Digest. `8.6-local-*` steht zum Ausprobieren von PHP 8.6 bereit.
+- `8.6-base` und `8.6-dev` folgen derselben Aufteilung und werden parallel zu den 8.4-Images gebaut. Sie sind noch nicht in Modul-Images oder CI eingebunden.
+
+Modul-Dockerfiles und das [Containerfile](https://github.com/it-at-m/eappointment/blob/main/.resources/Containerfile) pinnen diese beiden Images mit Digest-Argumenten. `ZMSBASE_DEV_DIGEST` pinnt `8.4-dev` für die Compile-Stufe, die `make live` ausführt. `ZMSBASE_BASE_DIGEST` pinnt `8.4-base` für das veröffentlichte Produktions-Image. Der Build kopiert das kompilierte Modul auf `8.4-base`, daher bleibt `ZMSBASE_DEV_DIGEST` im Build und wird nicht zur Produktionslaufzeit.
 
 Diese duale lokale Architektur unterstützt die Entwicklung auf macOS Apple Silicon und anderen Nicht-amd64-Umgebungen und bietet zugleich linux/amd64-Kompatibilität.
 
@@ -29,7 +33,7 @@ Die Jobs `php_v8_4_local` und `php_v8_6_local` bauen Single-Architecture-Tags in
 - `linux/amd64` auf `ubuntu-latest` → `8.4-local-amd64` und `8.6-local-amd64`
 - `linux/arm64` auf `ubuntu-24.04-arm` → `8.4-local-arm64` und `8.6-local-arm64`
 
-Devcontainer setzt `ZMS_PHP_BASE_TAG` und zieht dieses Image über [`.devcontainer/scripts/sync-php-base-tag.sh`](https://github.com/it-at-m/eappointment/blob/main/.devcontainer/scripts/sync-php-base-tag.sh), bevor Compose startet.
+Devcontainer wählt das passende digest-gepinnte lokale Image über [`.devcontainer/scripts/sync-php-base-tag.sh`](https://github.com/it-at-m/eappointment/blob/main/.devcontainer/scripts/sync-php-base-tag.sh), bevor Compose startet.
 
 ## Verhalten des Build- und Veröffentlichungs-Workflows
 
@@ -37,12 +41,18 @@ Workflow: [🐳 Build ZMS base images](https://github.com/it-at-m/eappointment/b
 
 Er läuft bei:
 
-- wöchentlichem Zeitplan auf `main` (Montags `0 3 * * 1` UTC ≈ 05:00 Europe/Berlin im Sommer; geplante Workflows laufen nur auf dem Default-Branch)
-- manuellem `workflow_dispatch` auf jedem Branch (nach Änderungen an `zmsbase/` auf einem Feature-Branch, bevor CI neue Images braucht). Die Eingabe `php_version` baut `all`, `8.4` oder `8.6`; der Wochenplan baut immer alle Linien.
+- täglichem Zeitplan um `0 4 * * *` UTC ≈ 06:00 Europe/Berlin im Sommer. GitHub startet geplante Workflows auf dem Default-Branch `next`; der Morgenlauf checkt `main` aus und öffnet den Pull Request gegen `main`.
+- manuellem `workflow_dispatch` auf jedem Branch (nach Änderungen an `zmsbase/` auf einem Feature-Branch, bevor CI neue Images braucht). Die Eingabe `php_version` baut `all`, `8.4` oder `8.6`; der Tagesplan baut immer alle Linien.
+
+Der Workflow vergleicht zuerst jeden Digest-Pin in den `zmsbase`-Dockerfiles mit dem Digest, den das Tag aktuell auf Docker Hub oder GHCR hat. Ist ein Pin veraltet, schreibt er den neuen Digest in die Arbeitskopie und baut aus diesen Dateien. Die committeten Dockerfiles bleiben unverändert, bis der Pull Request unten gemerged ist.
 
 Jeder Image-Job meldet sich bei GHCR an, baut die Image-Targets, validiert den PHP-Start (`php-fpm -t` oder `php -v`) und pusht die resultierenden Tags nach:
 
 - `ghcr.io/it-at-m/eappointment/zmsbase`
+
+Nach einem erfolgreichen PHP-8.4-Build oder nach einem erfolgreichen reinen PHP-8.6-Build, bei dem noch Pin-Änderungen übrig sind, öffnet der Workflow einen Pull Request gegen denselben Branch, auf dem er gelaufen ist. Der Pull Request aktualisiert geänderte `zmsbase`-Dockerfile-Pins nur für PHP-Linien, deren Remote- und Local-Builds beide erfolgreich waren, und nach einem PHP-8.4-Build die gepinnten `8.4-dev`-, `8.4-base`-, `8.4-local-amd64`- und `8.4-local-arm64`-Digests in Modul-Dockerfiles, `.github/zmsbase-ci.Dockerfile`, `zmsclient/docker-compose.yml` und den lokalen Compose-Dateien. CI-Jobs lesen den `8.4-dev`-Pin aus diesem Dockerfile. GitHub Actions öffnet diesen Pull Request als `github-actions[bot]`. Eine Pin-Aktualisierung allein öffnet den Pull Request nicht, wenn der PHP-8.4-Build fehlschlägt. Ein reiner 8.6-Lauf öffnet ihn nur, wenn beide 8.6-Builds erfolgreich sind und nach dem unveränderten Belassen nicht gebauter Linien noch eine Pin- oder Digest-Änderung übrig ist.
+
+Renovate und Dependabot überlassen diese Digest-Pins diesem Workflow. Renovate hält weiterhin die aktuellen PHP-, Node-, Composer- und zmsbase-8.4-Tags.
 
 Dieser GHCR-Publish ist die öffentliche Hälfte des [CI/CD-Ablaufs](../operations/ci-cd.md) (Quay-Spiegel, GitLab-Helm, OpenShift).
 

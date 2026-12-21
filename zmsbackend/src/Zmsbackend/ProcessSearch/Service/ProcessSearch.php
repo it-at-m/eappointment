@@ -121,21 +121,6 @@ class ProcessSearch extends \BO\Zmsbackend\Base
             $query->addConditionUpcomingOnly($now);
         }
 
-        if (array_key_exists('scopeIds', $parameter)) {
-            $scopeIds = is_array($parameter['scopeIds'])
-                ? $parameter['scopeIds']
-                : array_map(
-                    'intval',
-                    explode(',', (string) $parameter['scopeIds'])
-                );
-
-            $scopeIds = array_values(
-                array_filter($scopeIds)
-            );
-
-            $query->addConditionScopeIds($scopeIds);
-        }
-
         if (isset($parameter['query'])) {
             if (preg_match('#^\d+$#', $parameter['query'])) {
                 $query->addConditionProcessIdOrSearch(
@@ -154,7 +139,7 @@ class ProcessSearch extends \BO\Zmsbackend\Base
             foreach (
                 [
                     'upcomingOnly',
-                    'scopeIds',
+                    'selectedScopeIds',
                     'page',
                     'limit',
                     'offset',
@@ -294,12 +279,17 @@ class ProcessSearch extends \BO\Zmsbackend\Base
         ?int $limit = null,
         int $offset = 0
     ): array {
+        $selectedScopeIds = $parameter['selectedScopeIds'] ?? null;
+
         $searchRepository = $this->buildSearchQuery($parameter);
+        if ($selectedScopeIds !== null) {
+            $searchRepository->addConditionDisplayedScopeIds($selectedScopeIds);
+        }
         $searchRepository->addCombinedActiveProjection();
 
         $historyParameters = [];
         $historySql = $searchRepository->getHistorySelectSql(
-            $this->readScopeIdsParameter($parameter),
+            $selectedScopeIds,
             $appointmentFrom,
             $this->extractSearchQuery($parameter),
             $historyParameters,
@@ -335,23 +325,6 @@ class ProcessSearch extends \BO\Zmsbackend\Base
             || !empty($parameter['authKey'])
             || !empty($parameter['requestId'])
             || !empty($parameter['upcomingOnly']);
-    }
-
-    private function readScopeIdsParameter(array $parameter): ?array
-    {
-        if (!array_key_exists('scopeIds', $parameter)) {
-            return null;
-        }
-
-        $scopeIds = is_array($parameter['scopeIds'])
-            ? $parameter['scopeIds']
-            : explode(',', (string) $parameter['scopeIds']);
-
-        return array_values(
-            array_filter(
-                array_map('intval', $scopeIds)
-            )
-        );
     }
 
     private function wrapCombinedSearchSql(

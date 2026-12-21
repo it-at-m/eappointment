@@ -1,19 +1,19 @@
 # Global build args
 ARG COMPOSER_VERSION=2
-ARG NODE_MAJOR=22
+ARG NODE_MAJOR=26
 ARG PHP_VERSION=8.6-apache-trixie
 
 # Composer stage
-FROM composer:2@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f AS composer-image
+FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer-image
 
 # Node/npm/npx (official multi-arch image; NodeSource apt can miss npm on some Debian/arch combos)
-FROM node:22-trixie@sha256:d09116e794549cf944cff440eefab7edd3bc111ee53ecc9cca27dafdc22ad534 AS node-tools
+FROM node:26-trixie@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS node-tools
 
 # PIE replaces pecl, which the official PHP 8.6 images no longer ship.
 FROM ghcr.io/php/pie:bin@sha256:884a8acc7c2ead5091d93aa584d2af7f339ece214071c0abc80e0dae29093747 AS pie
 
 # PHP 8.6.0 (19 November 2026). 8.6-apache-trixie tracks the latest 8.6 patch.
-FROM php:8.6-apache-trixie@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff
+FROM php:8.6-apache-trixie@sha256:2d32fba858407e43fb6693f2c90054dede2f4277c74380910c4482f4091491ac
 
 # Set by docker buildx --platform=... (linux/amd64 | linux/arm64)
 ARG TARGETARCH
@@ -230,11 +230,11 @@ RUN curl -fsSL -o /tmp/maven.tar.gz \
 RUN set -eux; \
   base="https://repo1.maven.org/maven2/org/flywaydb/flyway-commandline/${FLYWAY_VERSION}"; \
   if [ "${TARGETARCH}" = "amd64" ]; then \
-    curl -fsSL -o /tmp/flyway.tar.gz "${base}/flyway-commandline-${FLYWAY_VERSION}-linux-x64.tar.gz"; \
-    curl -fsSL -o /tmp/flyway.tar.gz.sha1 "${base}/flyway-commandline-${FLYWAY_VERSION}-linux-x64.tar.gz.sha1"; \
+    curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --retry-max-time 120 -o /tmp/flyway.tar.gz "${base}/flyway-commandline-${FLYWAY_VERSION}-linux-x64.tar.gz"; \
+    curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --retry-max-time 120 -o /tmp/flyway.tar.gz.sha1 "${base}/flyway-commandline-${FLYWAY_VERSION}-linux-x64.tar.gz.sha1"; \
   else \
-    curl -fsSL -o /tmp/flyway.tar.gz "${base}/flyway-commandline-${FLYWAY_VERSION}.tar.gz"; \
-    curl -fsSL -o /tmp/flyway.tar.gz.sha1 "${base}/flyway-commandline-${FLYWAY_VERSION}.tar.gz.sha1"; \
+    curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --retry-max-time 120 -o /tmp/flyway.tar.gz "${base}/flyway-commandline-${FLYWAY_VERSION}.tar.gz"; \
+    curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors --retry-max-time 120 -o /tmp/flyway.tar.gz.sha1 "${base}/flyway-commandline-${FLYWAY_VERSION}.tar.gz.sha1"; \
   fi; \
   echo "$(cat /tmp/flyway.tar.gz.sha1)  /tmp/flyway.tar.gz" | sha1sum -c -; \
   tar -xzf /tmp/flyway.tar.gz -C /opt; \

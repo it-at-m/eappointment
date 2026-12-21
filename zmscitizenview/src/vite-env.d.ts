@@ -11,6 +11,7 @@ interface ImportMetaEnv {
   readonly VITE_NODE_ENV?: string;
   readonly VITE_GIT_COMMIT?: string;
   readonly VITE_GIT_REF?: string;
+  readonly VITE_NODE_VERSION?: string;
   readonly ZMS_CITIZENAPI_PLACEHOLDER_EMAIL?: string;
 }
 

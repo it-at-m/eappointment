@@ -42,7 +42,11 @@ class WorkstationProcess extends \BO\Zmsbackend\Api\BaseController
             $entity = new \BO\Zmsentities\Process($input);
             $entity->testValid();
             $this->testProcessData($entity);
-            $process = (new Query())->readEntity($entity['id'], $entity['authKey'], 1);
+            $this->testProcess($entity, $workstation, $allowClusterWideCall);
+
+            $query = new Query();
+            $process = $query->readEntityForUpdate($entity['id'], $entity['authKey'], 1);
+            $this->testProcess($process, $workstation, $allowClusterWideCall);
 
             $this->validateProcessCurrentDate($process);
 
@@ -57,7 +61,6 @@ class WorkstationProcess extends \BO\Zmsbackend\Api\BaseController
             );
 
             $process = new \BO\Zmsentities\Process($input);
-            $this->testProcess($process, $workstation, $allowClusterWideCall);
             $process->setCallTime(\App::$now);
             $process->queue['callCount']++;
 
@@ -140,6 +143,9 @@ class WorkstationProcess extends \BO\Zmsbackend\Api\BaseController
     {
         if ('called' == $process->status || 'processing' == $process->status) {
             throw new \BO\Zmsbackend\Process\Exception\ProcessAlreadyCalled();
+        }
+        if ('blocked' == $process->status) {
+            throw new \BO\Zmsbackend\Process\Exception\ProcessNotCallable();
         }
         if ('reserved' == $process->getStatus()) {
             throw new \BO\Zmsbackend\Process\Exception\ProcessReservedNotCallable();

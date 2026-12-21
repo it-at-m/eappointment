@@ -16,7 +16,7 @@
     "csswatch": "parcel watch scss/statistic.scss --log-level verbose  --target css",
     "jswatch": "parcel watch js/index.js --log-level verbose --no-hmr --target js",
     "watch": "npm run jswatch & npm run csswatch &",
-    "build": "npm run js && npm run css"
+    "build": "node --version > NODE_VERSION && npm run js && npm run css"
   },
   "targets": {
     "js": {
@@ -46,8 +46,8 @@
   "// overrides.brace-expansion": "Force 5.0.8 for CVE-2026-14257 (DoS via unbounded expansion length); no 1.x/2.x backport.",
   "// overrides.minimatch": "Force ^11.0.1 for CVE-2026-118764 (DoS via crafted glob pattern expansion). No 10.x backport.",
   "overrides": {
-    "brace-expansion": "5.1.4",
+    "brace-expansion": "5.1.6",
     "css-what": "^8.1.0",
-    "minimatch": "^11.0.13"
+    "minimatch": "^11.0.20"
   }
 }

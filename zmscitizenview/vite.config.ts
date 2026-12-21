@@ -40,12 +40,14 @@ function readGitBuildInfo(): {commit: string; ref: string} {
 }
 
 const gitBuildInfo = readGitBuildInfo()
+const nodeVersion = process.version
 if (gitBuildInfo.commit) {
   process.env.VITE_GIT_COMMIT = gitBuildInfo.commit
 }
 if (gitBuildInfo.ref) {
   process.env.VITE_GIT_REF = gitBuildInfo.ref
 }
+process.env.VITE_NODE_VERSION = nodeVersion
 
 /**
  * Branch switches leave Vite's module graph / optimizeDeps cache pointing at
@@ -125,6 +127,7 @@ export default defineConfig({
     'process.env': {},
     'import.meta.env.VITE_GIT_COMMIT': JSON.stringify(gitBuildInfo.commit),
     'import.meta.env.VITE_GIT_REF': JSON.stringify(gitBuildInfo.ref),
+    'import.meta.env.VITE_NODE_VERSION': JSON.stringify(nodeVersion),
   },
   resolve: {
     dedupe: ['vue'],

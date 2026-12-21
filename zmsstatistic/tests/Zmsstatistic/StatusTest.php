@@ -51,6 +51,7 @@ class StatusTest extends Base
         $this->assertStringContainsString('Nur für technische Administration sichtbar', $body);
         $this->assertStringContainsString('zmsstatistic PHP-Version', $body);
         $this->assertStringContainsString(PHP_VERSION, $body);
+        $this->assertStringContainsString('zmsstatistic Node-Version', $body);
         $this->assertStringContainsString('zmsbackend PHP-Version', $body);
         $this->assertStringContainsString('1.2.3-zmsbackend', $body);
         $this->assertStringContainsString('Automatische Tests', $body);
@@ -90,6 +91,7 @@ class StatusTest extends Base
         $this->assertStringNotContainsString('Aktive Sitzungen der Mitarbeitenden', $body);
         $this->assertStringNotContainsString('Nur für technische Administration sichtbar', $body);
         $this->assertStringNotContainsString('PHP-Version', $body);
+        $this->assertStringNotContainsString('Node-Version', $body);
         $this->assertStringNotContainsString('Automatische Tests', $body);
         $this->assertStringNotContainsString('zmsautomation', $body);
     }
