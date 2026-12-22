@@ -3,13 +3,13 @@ ARG NODE_MAJOR="26"
 ARG PHP_VERSION="8.6-fpm-trixie"
 
 # composer version to make available in built image
-FROM composer:2@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646 AS composer-image
+FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS composer-image
 
 # PIE replaces pecl, which the official PHP 8.6 images no longer ship.
 FROM ghcr.io/php/pie:bin@sha256:884a8acc7c2ead5091d93aa584d2af7f339ece214071c0abc80e0dae29093747 AS pie
 
 # PHP 8.6.0 (19 November 2026). 8.6-fpm-trixie tracks the latest 8.6 patch.
-FROM php:8.6-fpm-trixie@sha256:3eb604ce2ad6d440f40dd4bb3366784ce6c261c57fa8834fac7c12bab2e489b8 AS base
+FROM php:8.6-fpm-trixie@sha256:cc26e15a96c62e9851b836c8f4ebf275092f6c0ae7205b0b768dbb281396b7e7 AS base
 
 # bash as default shell should exit on non-zero exit-codes in piped commands
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
