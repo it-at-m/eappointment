@@ -32,7 +32,7 @@
     "@vue/eslint-config-typescript": "14.9.0",
     "@vue/test-utils": "^2.4.11",
     "eslint": "10.17.0",
-    "eslint-plugin-vue": "10.13.0",
+    "eslint-plugin-vue": "10.14.0",
     "local-web-server": "^5.4.0",
     "sass": "^1.105.2",
     "typescript": "^7.0.2",
