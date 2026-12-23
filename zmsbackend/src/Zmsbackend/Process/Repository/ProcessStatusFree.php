@@ -57,6 +57,20 @@ class ProcessStatusFree extends \BO\Zmsbackend\Query\Base
         GROUP BY year, month, day
     ';
 
+    const string QUERY_SELECT_SCHEDULED_INTERNAL_DATES = '
+        SELECT s.year, s.month, s.day, MAX(s.time) AS lastTime
+        FROM calendarscope c
+        INNER JOIN slot s ON c.scopeID = s.scopeID %s
+        WHERE s.status IN ("free", "full")
+            AND s.intern > 0
+            AND NOT EXISTS (
+                SELECT 1 FROM closures cc
+                WHERE cc.StandortID = s.scopeID AND cc.year = s.year
+                    AND cc.month = s.month AND cc.day = s.day
+            )
+        GROUP BY s.year, s.month, s.day
+    ';
+
     /** Free five-minute steps for clerk bookings that do not fit in a single opening section. */
     const string QUERY_SELECT_INTERNAL_SLOT_STEPS = '
         SELECT s.scopeID, s.year, s.month, s.day, s.time, s.slotID,

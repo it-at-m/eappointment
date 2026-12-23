@@ -129,7 +129,9 @@ class Datepicker extends React.Component {
                     previousMonthAriaLabel="vorheriger Monat"
                     nextMonthAriaLabel="nächster Monat"
                     monthAriaLabelPrefix="Monat"
-                />
+                >
+                    {this.props.children}
+                </DatePicker>
                 <a href="#" className="calendar-placement icon" title="Kalender öffnen" aria-label="Kalender öffnen" onClick={this.handleIcon} onKeyDown={this.keyDownHandler}>
                     <i className="far fa-calendar-alt" aria-hidden="true" />
                 </a>

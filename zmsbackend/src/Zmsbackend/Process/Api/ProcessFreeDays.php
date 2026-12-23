@@ -34,7 +34,13 @@ class ProcessFreeDays extends BaseController
         }
 
         $slotsRequired = (int) Validator::param('slotsRequired')->isNumber()->getValue();
-        $calendar->days = (new ProcessStatusFree())->readFreeDates($calendar, \App::getNow(), $slotsRequired);
+        $includeFullDays = 1 === (int) Validator::param('includeFullDays')->isNumber()->getValue();
+        $calendar->days = (new ProcessStatusFree())->readFreeDates(
+            $calendar,
+            \App::getNow(),
+            $slotsRequired,
+            $includeFullDays
+        );
 
         $message = Message::create($request);
         $message->data = [$calendar];

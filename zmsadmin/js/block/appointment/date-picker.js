@@ -37,10 +37,9 @@ class AppointmentDatepicker extends React.Component {
         const month = moment(date).format('YYYY-MM');
         const key = `${slotsRequired}:${month}`;
 
-        this.setState({ activeMonthKey: key });
-
         const cached = this.months.get(key);
         if (cached?.request || cached?.expiresAt > Date.now()) {
+            this.setState({ activeMonthKey: key });
             return;
         }
 
@@ -51,6 +50,7 @@ class AppointmentDatepicker extends React.Component {
             slotsRequired
         });
         this.months.set(key, { request });
+        this.setState({ activeMonthKey: key });
 
         request.done((response) => {
             if (
@@ -60,27 +60,36 @@ class AppointmentDatepicker extends React.Component {
             ) {
                 this.months.set(key, {
                     dates: new Set(response.availableDates),
+                    fullDates: new Set(Array.isArray(response.fullDates) ? response.fullDates : []),
                     startDate: response.startDate,
                     endDate: response.endDate,
                     expiresAt: Date.now() + CACHE_DURATION
                 });
-                this.forceUpdate();
             } else {
                 this.months.delete(key);
             }
-        }).fail(() => this.months.delete(key));
+            this.forceUpdate();
+        }).fail((_request, textStatus) => {
+            this.months.delete(key);
+            if (textStatus !== 'abort') {
+                this.forceUpdate();
+            }
+        });
     };
 
     dayClassName = (date) => {
         const day = moment(date).format('YYYY-MM-DD');
-        const { dates, startDate, endDate } = this.months.get(this.state.activeMonthKey) ?? {};
+        const { dates, fullDates, startDate, endDate } = this.months.get(this.state.activeMonthKey) ?? {};
 
-        return dates && day >= startDate && day <= endDate && !dates.has(day)
-            ? 'appointment-day-unavailable'
-            : '';
+        if (!dates || day < startDate || day > endDate || dates.has(day)) {
+            return '';
+        }
+        return fullDates.has(day) ? 'appointment-day-full' : 'appointment-day-unavailable';
     };
 
     render() {
+        const isLoading = Boolean(this.months.get(this.state.activeMonthKey)?.request);
+
         return (
             <Datepicker
                 id="process_date"
@@ -91,7 +100,11 @@ class AppointmentDatepicker extends React.Component {
                 onClose={this.clearVisibleMonth}
                 onMonthChange={this.loadMonth}
                 dayClassName={this.dayClassName}
-            />
+            >
+                <div className="appointment-datepicker-status" role="status">
+                    {isLoading ? 'Verfügbarkeit wird geladen …' : ''}
+                </div>
+            </Datepicker>
         );
     }
 }

@@ -7,6 +7,7 @@ use BO\Zmsadmin\Helper\AppointmentFormHelper;
 use BO\Zmsadmin\Helper\ClusterHelper;
 use BO\Zmsadmin\Helper\GraphDefaults;
 use BO\Zmsentities\Calendar;
+use BO\Zmsentities\Day;
 
 class AppointmentFormAvailableDays extends BaseController
 {
@@ -35,6 +36,7 @@ class AppointmentFormAvailableDays extends BaseController
             'startDate' => $firstVisibleDay->format('Y-m-d'),
             'endDate' => $lastVisibleDay->format('Y-m-d'),
             'availableDates' => [],
+            'fullDates' => [],
         ];
 
         if ($availability['endDate'] < \App::$now->format('Y-m-d')) {
@@ -60,15 +62,29 @@ class AppointmentFormAvailableDays extends BaseController
             ->addScope((string) $scope->getId())
             ->setFirstDayTime($firstVisibleDay)
             ->setLastDayTime($lastVisibleDay);
-        $result = \App::$http->readPostResult('/process/status/free/days/', $calendar, [
-            'slotsRequired' => AppointmentFormHelper::setSlotsRequired($validator, $scope, $process),
-        ])->getEntity();
-
-        foreach ($result->getDayList() as $day) {
-            $availability['availableDates'][] = $day->toDateTime()->format('Y-m-d');
-        }
+        $slotsRequired = (int) AppointmentFormHelper::setSlotsRequired($validator, $scope, $process);
+        $availability = array_replace($availability, $this->readDateStatuses($calendar, $slotsRequired));
 
         return Render::withJson($response, $availability);
+    }
+
+    /** @return array{availableDates: list<string>, fullDates: list<string>} */
+    private function readDateStatuses(Calendar $calendar, int $slotsRequired): array
+    {
+        $result = \App::$http->readPostResult('/process/status/free/days/', $calendar, [
+            'slotsRequired' => $slotsRequired,
+            'includeFullDays' => 1,
+        ])->getEntity();
+
+        $datesByStatus = [Day::BOOKABLE => [], Day::FULL => []];
+        foreach ($result->getDayList() as $day) {
+            $datesByStatus[$day->status][] = $day->toDateTime()->format('Y-m-d');
+        }
+
+        return [
+            'availableDates' => $datesByStatus[Day::BOOKABLE],
+            'fullDates' => $datesByStatus[Day::FULL],
+        ];
     }
 
     private function parseMonthStart(mixed $month): ?\DateTimeImmutable
