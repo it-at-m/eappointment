@@ -153,7 +153,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.4@sha256:2fb894a2f22d48cecaf538fa7c552e6cbd8958dbd4f39f5c2718fbdf37778b17
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
     container_name: zms-keycloak
     hostname: keycloak
     command:
@@ -178,7 +178,7 @@ services:
   # Master admin login lasts 60s. keycloakmigration keeps that one token for the
   # whole changelog, so lengthen it before init-keycloak logs in.
   init-keycloak-token:
-    image: quay.io/keycloak/keycloak:26.8.4@sha256:2fb894a2f22d48cecaf538fa7c552e6cbd8958dbd4f39f5c2718fbdf37778b17
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
     container_name: zms-init-keycloak-token
     depends_on:
       keycloak:
