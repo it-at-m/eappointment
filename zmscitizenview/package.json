@@ -21,7 +21,7 @@
     "dompurify": "^3.4.17",
     "jsdom": "^31.0.0",
     "vue": "^3.5.44",
-    "vue-i18n": "11.5.3"
+    "vue-i18n": "11.6.0"
   },
   "devDependencies": {
     "@muenchen/prettier-codeformat": "^1.0.2",
