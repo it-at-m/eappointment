@@ -21,7 +21,7 @@
     <surefire.version>3.5.6</surefire.version>
     <!-- Cucumber 8 removed GlueDiscoverySelectorResolver. ATAF 0.3.4 still starts through the Cucumber 7 TestNG runner. See GH-3465. -->
     <cucumber.version>7.34.9</cucumber.version>
-    <testng.version>7.12.0</testng.version>
+    <testng.version>7.13.0</testng.version>
     <flyway.version>13.15.0</flyway.version>
     <log4j.version>2.26.1</log4j.version>
     <lombok.version>1.18.48</lombok.version>
