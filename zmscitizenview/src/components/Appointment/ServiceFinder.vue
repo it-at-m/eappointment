@@ -22,6 +22,7 @@
           @update:modelValue="onServiceSelected"
           :items="filteredServices"
           item-title="name"
+          :sort-search-results="true"
           :label="t('serviceSearch')"
           :no-item-found-message="t('noServiceFound')"
           :placeholder="t('serviceSelectionPlaceholder')"

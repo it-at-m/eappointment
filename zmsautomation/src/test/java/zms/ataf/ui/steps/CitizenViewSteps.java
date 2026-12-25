@@ -91,6 +91,12 @@ public class CitizenViewSteps {
         page.assertServiceListAlphabetical();
     }
 
+    @Then("the service list is ranked by relevance for {string}")
+    public void theserviceListIsRankedByRelevance(String query) {
+        ScenarioLogManager.getLogger().info("zmscitizenview: service list is ranked by relevance for" + query);
+        page.assertServiceListRankedByRelevance(query);
+    }
+
     @When("I type {string} into the service search")
     public void iTypeIntoTheServiceSearch(String query) {
         ScenarioLogManager.getLogger().info("zmscitizenview: type {} into the service search", query);
