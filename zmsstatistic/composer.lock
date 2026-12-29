@@ -118,7 +118,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2023-12-20T15:40:13+00:00"
+            "time": "2023-12-20T15:40:13+00:00",
+            "published-time": "2023-12-20T15:43:41+00:00"
         },
         {
             "name": "composer/pcre",
@@ -1182,16 +1183,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.12.0",
+            "version": "2.12.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "10aa7e58cf977bd51c3207d9b2535681b1d3d0c6"
+                "reference": "1cefa9bbe9a6776f00e7bfdd850ebbac6c8b6ab9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/10aa7e58cf977bd51c3207d9b2535681b1d3d0c6",
-                "reference": "10aa7e58cf977bd51c3207d9b2535681b1d3d0c6",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/1cefa9bbe9a6776f00e7bfdd850ebbac6c8b6ab9",
+                "reference": "1cefa9bbe9a6776f00e7bfdd850ebbac6c8b6ab9",
                 "shasum": ""
             },
             "require": {
@@ -1281,8 +1282,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-28T10:47:56+00:00",
-            "published-time": "2026-12-28T11:09:07+00:00"
+            "time": "2026-12-29T05:16:52+00:00",
+            "published-time": "2026-12-29T05:23:37+00:00"
         },
         {
             "name": "league/config",
@@ -1369,16 +1370,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.2.7",
+            "version": "5.2.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "447070ed7dbd13349f13288a859ac634b4304f4e"
+                "reference": "fea348debd67abd17e4359d124b19f3abf14739c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/447070ed7dbd13349f13288a859ac634b4304f4e",
-                "reference": "447070ed7dbd13349f13288a859ac634b4304f4e",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/fea348debd67abd17e4359d124b19f3abf14739c",
+                "reference": "fea348debd67abd17e4359d124b19f3abf14739c",
                 "shasum": ""
             },
             "require": {
@@ -1435,7 +1436,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.7"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.9"
             },
             "funding": [
                 {
@@ -1451,8 +1452,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-22T02:39:05+00:00",
-            "published-time": "2026-12-22T02:41:03+00:00"
+            "time": "2026-12-29T12:33:54+00:00",
+            "published-time": "2026-12-29T12:37:39+00:00"
         },
         {
             "name": "league/oauth2-client",
@@ -2410,16 +2411,16 @@
         },
         {
             "name": "php-http/message",
-            "version": "1.16.2",
+            "version": "1.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/message.git",
-                "reference": "06dd5e8562f84e641bf929bfe699ee0f5ce8080a"
+                "reference": "580b25e3f0f5485960264d903a2b850e7808b2b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/message/zipball/06dd5e8562f84e641bf929bfe699ee0f5ce8080a",
-                "reference": "06dd5e8562f84e641bf929bfe699ee0f5ce8080a",
+                "url": "https://api.github.com/repos/php-http/message/zipball/580b25e3f0f5485960264d903a2b850e7808b2b2",
+                "reference": "580b25e3f0f5485960264d903a2b850e7808b2b2",
                 "shasum": ""
             },
             "require": {
@@ -2436,7 +2437,7 @@
                 "guzzlehttp/psr7": "^1.0 || ^2.0",
                 "laminas/laminas-diactoros": "^2.0 || ^3.0",
                 "php-http/message-factory": "^1.0.2",
-                "phpspec/phpspec": "^5.1 || ^6.3 || ^7.1",
+                "phpunit/phpunit": "^8.5.40 || ^9.6.22 || ^10.5.45 || ^11.5.20 || ^12.4 || ^13.0",
                 "slim/slim": "^3.0"
             },
             "suggest": {
@@ -2473,9 +2474,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/message/issues",
-                "source": "https://github.com/php-http/message/tree/1.16.2"
+                "source": "https://github.com/php-http/message/tree/2.17.0"
             },
-            "time": "2024-10-02T11:34:13+00:00"
+            "time": "2026-12-28T11:27:10+00:00",
+            "published-time": "2026-12-28T11:30:39+00:00"
         },
         {
             "name": "php-http/promise",
