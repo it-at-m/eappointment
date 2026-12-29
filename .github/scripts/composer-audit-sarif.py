@@ -44,6 +44,11 @@ class AuditError(Exception):
 
 def run_audit(module: Path) -> tuple[dict, bool]:
     """Return the audit report and whether Composer considers the audit failed."""
+    lock = json.loads((module / "composer.lock").read_text(encoding="utf-8"))
+    if not lock.get("packages") and not lock.get("packages-dev"):
+        # Composer skips the audit and prints no JSON when nothing is locked.
+        return {"advisories": []}, False
+
     process = subprocess.run(AUDIT_COMMAND, cwd=module, capture_output=True, text=True, check=False)
     try:
         report = json.loads(process.stdout)
