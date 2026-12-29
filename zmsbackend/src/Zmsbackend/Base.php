@@ -26,8 +26,10 @@ abstract class Base
     protected static $preparedCache = [];
 
     /**
-     * Make sure, we do not cache statements on different connections
+     * Make sure, we do not cache statements on different connections.
+     * PHP reuses object hashes and ids after an object is freed, so compare the connection itself.
      *
+     * @var \WeakReference<Connection\Pdo>|null
      */
     protected static $preparedConnectionId = null;
 
@@ -72,10 +74,10 @@ abstract class Base
     {
         $sql = "$query";
         $reader = $this->getReader();
-        if (spl_object_hash($reader) != static::$preparedConnectionId) {
+        if (static::$preparedConnectionId?->get() !== $reader) {
             // do not use prepared statements on a different connection
             static::$preparedCache = [];
-            static::$preparedConnectionId = spl_object_hash($reader);
+            static::$preparedConnectionId = \WeakReference::create($reader);
         }
         if (!isset(static::$preparedCache[$sql])) {
             $prepared = $this->getReader()->prepare($sql);

@@ -1,8 +1,5 @@
 # Ignore known CVEs here
 
-## Ignore ALTCHA related CVE - we're not using the obfuscation feature
-CVE-2025-65849
-
 ## braces through 3.0.3 (CVE-2026-93687) has no patched release.
 ## Dev-only, via @parcel/watcher and fast-glob. Those globs are not fed untrusted brace patterns.
 ## Drop this once a fixed braces version is in the lockfiles.
@@ -13,3 +10,9 @@ CVE-2026-93687
 ## Those globs are project file patterns, not untrusted extglobs such as +(*).
 ## Drop this once a fixed picomatch version is in the lockfiles.
 CVE-2026-112366
+
+## koa through 3.3.0 (CVE-2026-142247) has no patched release.
+## Dev-only, via local-web-server/lws for zmscitizenview serve-loader-test.
+## That local server does not use ctx.hostname or ctx.href for redirects or links.
+## Drop this once a fixed koa version is in the lockfile.
+CVE-2026-142247

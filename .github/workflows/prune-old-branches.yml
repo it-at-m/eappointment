@@ -61,7 +61,7 @@ jobs:
                 nodes {
                   name
                   associatedPullRequests(states: OPEN, first: 1) { totalCount }
-                  target { ... on Commit { committedDate } }
+                  target { ... on Commit { committedDate oid } }
                 }
               }
             }
@@ -69,12 +69,42 @@ jobs:
 
           CANDIDATES_FILE=$(mktemp)
           PROTECTED_FILE=$(mktemp)
-          trap 'rm -f "${CANDIDATES_FILE}" "${PROTECTED_FILE}"' EXIT
+          BASES_FILE=$(mktemp)
+          GIT_DIR=$(mktemp -d)
+          trap 'rm -f "${CANDIDATES_FILE}" "${PROTECTED_FILE}" "${BASES_FILE}"; rm -rf "${GIT_DIR}"' EXIT
+          git -C "${GIT_DIR}" init -q
+          git -C "${GIT_DIR}" config user.email "prune-old-branches@users.noreply.github.com"
+          git -C "${GIT_DIR}" config user.name "prune-old-branches"
+
+          count_open_pull_requests() {
+            local role="$1"
+            local value="$2"
+            local response status body count
+            response=$(gh api --include -X GET "repos/${REPO}/pulls" \
+              -f state=open -f per_page=1 -f "${role}=${value}" || true)
+            status=$(printf '%s\n' "${response}" | awk 'toupper($1) ~ /^HTTP\// { code=$2 } END { print code }')
+            if [ "${status}" != "200" ]; then
+              echo "Failed to list open pull requests (${role}) for ${branch}: HTTP ${status:-unknown}" >&2
+              return 1
+            fi
+            body=$(printf '%s\n' "${response}" | sed -n '/^\[/,$p')
+            count=$(printf '%s\n' "${body}" | jq 'length' || true)
+            if ! [[ "${count}" =~ ^[0-9]+$ ]]; then
+              echo "Failed to read open pull requests (${role}) for ${branch}" >&2
+              return 1
+            fi
+            printf '%s' "${count}"
+          }
 
           echo "Reading protected branches..."
           gh api --paginate "repos/${REPO}/branches?per_page=100" \
             --jq '.[] | select(.protected) | .name' > "${PROTECTED_FILE}"
           echo "Protected branches: $(grep -c . "${PROTECTED_FILE}" || true)"
+
+          echo "Reading bases of open pull requests..."
+          gh api --paginate "repos/${REPO}/pulls?state=open&per_page=100" \
+            --jq '.[].base.ref' | sort -u > "${BASES_FILE}"
+          echo "Open pull request bases: $(grep -c . "${BASES_FILE}" || true)"
 
           CURSOR=""
           PAGE_NUM=0
@@ -110,7 +140,9 @@ jobs:
                 | select(.associatedPullRequests.totalCount == 0)
                 | select(.name != $default_branch and .name != "main" and .name != "master" and .name != $current_branch)
                 | select(.name | test("^[0-9]+\\.[0-9]+\\.[0-9]+(-.*)?$") | not)
-                | .name
+                | select(.target.oid != null)
+                | [.name, .target.oid]
+                | @tsv
               ' >> "${CANDIDATES_FILE}"
 
             HAS_NEXT=$(echo "${PAGE}" | jq -r '.data.repository.refs.pageInfo.hasNextPage')
@@ -133,14 +165,15 @@ jobs:
           fi
 
           echo "Sample branches to delete:"
-          head -5 "${CANDIDATES_FILE}" | while IFS= read -r branch; do
-            echo "  - ${branch}"
+          head -5 "${CANDIDATES_FILE}" | while IFS=$'\t' read -r branch expected_sha; do
+            echo "  - ${branch} (${expected_sha})"
           done
 
           DELETED_COUNT=0
+          FAILED_COUNT=0
           MAX_DELETIONS=100
 
-          while IFS= read -r branch; do
+          while IFS=$'\t' read -r branch expected_sha; do
             if [ -z "${branch}" ]; then
               continue
             fi
@@ -149,24 +182,59 @@ jobs:
               break
             fi
 
-            if grep -Fxq "${branch}" "${PROTECTED_FILE}"; then
+            if grep -Fxq -- "${branch}" "${PROTECTED_FILE}"; then
               echo "Skipping protected branch: ${branch}"
               continue
             fi
+            if grep -Fxq -- "${branch}" "${BASES_FILE}"; then
+              echo "Skipping base of an open pull request: ${branch}"
+              continue
+            fi
 
-            echo "Deleting branch: ${branch}"
-            if gh api -X DELETE "repos/${REPO}/git/refs/heads/${branch}"; then
+            # A pull request opened after the scan does not move the tip, so the
+            # lease below would still delete the branch. Check again here.
+            if ! head_prs=$(count_open_pull_requests head "${OWNER}:${branch}"); then
+              FAILED_COUNT=$((FAILED_COUNT + 1))
+              sleep 1
+              continue
+            fi
+            if ! base_prs=$(count_open_pull_requests base "${branch}"); then
+              FAILED_COUNT=$((FAILED_COUNT + 1))
+              sleep 1
+              continue
+            fi
+            if [ "${head_prs}" -gt 0 ] || [ "${base_prs}" -gt 0 ]; then
+              echo "Skipping branch with an open pull request: ${branch}"
+              continue
+            fi
+
+            # Delete only while the remote tip is still the scanned commit.
+            # GitHub's ref DELETE has no expected SHA. The lease is the check.
+            delete_err=$(mktemp)
+            if git -C "${GIT_DIR}" push --quiet \
+              "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" \
+              "--force-with-lease=refs/heads/${branch}:${expected_sha}" \
+              ":refs/heads/${branch}" 2>"${delete_err}"; then
               echo "Successfully deleted branch: ${branch}"
               DELETED_COUNT=$((DELETED_COUNT + 1))
+            elif grep -Eq 'stale info|does not exist|remote ref .*missing|cannot lock ref' "${delete_err}"; then
+              echo "Skipping branch whose tip changed or is already gone: ${branch}"
+              cat "${delete_err}"
             else
               echo "Failed to delete branch: ${branch}"
+              cat "${delete_err}"
+              FAILED_COUNT=$((FAILED_COUNT + 1))
             fi
+            rm -f "${delete_err}"
             sleep 1
           done < "${CANDIDATES_FILE}"
 
-          echo "Deletion process completed. Total deleted: ${DELETED_COUNT}"
+          echo "Deletion process completed. Total deleted: ${DELETED_COUNT}. Failed: ${FAILED_COUNT}."
+          if [ "${FAILED_COUNT}" -gt 0 ]; then
+            exit 1
+          fi
 
       - name: Summary
         run: |
           echo "Branch cleanup completed."
-          echo "Branches with an open pull request, the default branch, and version lines were kept."
+          echo "Branches with an open pull request, bases of open pull requests, the default branch, and version lines were kept."
