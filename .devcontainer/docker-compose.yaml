@@ -72,7 +72,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    image: mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
     container_name: zms-db
     restart: unless-stopped
     environment:
@@ -88,7 +88,7 @@ services:
       - "3306:3306"
 
   phpmyadmin:
-    image: phpmyadmin:5.2.3@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd
+    image: phpmyadmin:5.2.3@sha256:f56eda31dc741a8e2e785ca74afc825e368f1f6dc4ee2f85e70e69c47de5f0c1
     container_name: zms-phpmyadmin
     restart: unless-stopped
     ports:
@@ -153,7 +153,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
     container_name: zms-keycloak
     hostname: keycloak
     command:
@@ -178,7 +178,7 @@ services:
   # Master admin login lasts 60s. keycloakmigration keeps that one token for the
   # whole changelog, so lengthen it before init-keycloak logs in.
   init-keycloak-token:
-    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
     container_name: zms-init-keycloak-token
     depends_on:
       keycloak:
@@ -209,7 +209,7 @@ services:
 
   # 0.2.131 JAR is Java 24; upstream image still ships a 23 JRE.
   init-keycloak-jar:
-    image: klg71/keycloakmigration:0.3.1@sha256:9ddc34b452c29d00506bf4e935123a6bd354561ba87b84b2c3c760a13794d173
+    image: klg71/keycloakmigration:0.3.3@sha256:30f518fe3cce17f9081512356216af9a0d5e648d84b65404cc93e139c39b5fe3
     # Image is amd64-only. Apple Silicon (arm64) still works: Podman emulates this
     # one-shot `cp`. Java itself runs natively on Temurin below.
     platform: linux/amd64
