@@ -129,7 +129,7 @@ class Bootstrap
     }
 
     /**
-     * PSR-3 / Monolog method name (lowercase) for App::$log->{$level}().
+     * PSR-3 / Monolog method name (lowercase) for a log level.
      */
     public static function normalizeLogLevelName(string $level): string
     {
@@ -142,6 +142,25 @@ class Bootstrap
         }
 
         return strtolower($upper);
+    }
+
+    /**
+     * Write one log record through a fixed logger method.
+     *
+     * @param array<string, mixed> $context
+     */
+    public static function writeLog(string $level, string $message, array $context = []): void
+    {
+        match (static::normalizeLogLevelName($level)) {
+            'debug' => App::$log->debug($message, $context),
+            'notice' => App::$log->notice($message, $context),
+            'warning' => App::$log->warning($message, $context),
+            'error' => App::$log->error($message, $context),
+            'critical' => App::$log->critical($message, $context),
+            'alert' => App::$log->alert($message, $context),
+            'emergency' => App::$log->emergency($message, $context),
+            default => App::$log->info($message, $context),
+        };
     }
 
     /**
