@@ -121,6 +121,7 @@ class UseraccountUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->expectException('\BO\Zmsentities\Exception\SchemaValidation');
         $this->expectExceptionCode(400);
         $this->setWorkstation()->getUseraccount()->setPermissions('useraccount');
+        $this->setDepartment(74);
         $response = $this->render(['loginname' => 'testadmin'], [
             '__body' => '{
                 "roles": ["agent_queue"],
@@ -201,6 +202,50 @@ class UseraccountUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
             '__body' => '{
                 "departments": [
                     {"id": 74}
+                ],
+                "email": "unittest@berlinonline.de",
+                "id": "testadmin"
+            }'
+        ], []);
+    }
+
+    public function testUpdateRequiresAccessToStoredAccount()
+    {
+        $account = (new \BO\Zmsentities\Useraccount())->getExample();
+        $account->id = 'otherdepartment';
+        $account->departments = [['id' => 75]];
+        $account['roles'] = ['agent_queue'];
+        (new \BO\Zmsbackend\Useraccount\Service\Useraccount())->writeEntity($account);
+
+        $this->setWorkstation()->getUseraccount()->setPermissions('useraccount');
+        $this->setDepartment(74);
+
+        $this->expectException('BO\Zmsentities\Exception\UserAccountAccessRightsFailed');
+        $this->expectExceptionCode(403);
+        $this->render(['loginname' => 'otherdepartment'], [
+            '__body' => '{
+                "roles": ["agent_queue"],
+                "departments": [
+                    {"id": 74}
+                ],
+                "email": "unittest@berlinonline.de",
+                "id": "otherdepartment"
+            }'
+        ], []);
+    }
+
+    public function testUpdateRejectsDepartmentOutsideCallerAccess()
+    {
+        $this->setWorkstation()->getUseraccount()->setPermissions('useraccount');
+        $this->setDepartment(74);
+
+        $this->expectException('BO\Zmsentities\Exception\UserAccountAccessRightsFailed');
+        $this->expectExceptionCode(403);
+        $this->render(['loginname' => 'testadmin'], [
+            '__body' => '{
+                "roles": ["agent_queue"],
+                "departments": [
+                    {"id": 75}
                 ],
                 "email": "unittest@berlinonline.de",
                 "id": "testadmin"
