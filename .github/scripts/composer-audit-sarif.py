@@ -42,14 +42,17 @@ class AuditError(Exception):
     """A module could not be audited completely."""
 
 
+def has_no_packages(lockfile: Path) -> bool:
+    lock = json.loads(lockfile.read_text(encoding="utf-8"))
+    return lock.get("packages") == [] and lock.get("packages-dev") == []
+
+
 def run_audit(module: Path) -> tuple[dict, bool]:
     """Return the audit report and whether Composer considers the audit failed."""
-    lock = json.loads((module / "composer.lock").read_text(encoding="utf-8"))
-    if not lock.get("packages") and not lock.get("packages-dev"):
+    process = subprocess.run(AUDIT_COMMAND, cwd=module, capture_output=True, text=True, check=False)
+    if process.returncode == 0 and not process.stdout.strip() and has_no_packages(module / "composer.lock"):
         # Composer skips the audit and prints no JSON when nothing is locked.
         return {"advisories": []}, False
-
-    process = subprocess.run(AUDIT_COMMAND, cwd=module, capture_output=True, text=True, check=False)
     try:
         report = json.loads(process.stdout)
     except json.JSONDecodeError:
@@ -187,9 +190,10 @@ def main() -> int:
         return 2
 
     root = Path(__file__).resolve().parents[2]
-    modules = sorted(lockfile.parent for lockfile in root.glob("*/composer.lock"))
+    # Found by composer.json, so that Composer rejects a module whose composer.lock is missing.
+    modules = sorted(manifest.parent for manifest in root.glob("*/composer.json"))
     if not modules:
-        print("No composer.lock found.", file=sys.stderr)
+        print("No composer.json found.", file=sys.stderr)
         return 1
 
     rules, results, rows, errors = {}, [], [], []
