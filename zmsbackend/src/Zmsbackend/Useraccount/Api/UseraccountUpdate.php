@@ -32,9 +32,12 @@ class UseraccountUpdate extends \BO\Zmsbackend\Api\BaseController
         $resolveReferences = Validator::param('resolveReferences')->isNumber()->setDefault(2)->getValue();
         $input = Validator::input()->isJson()->assertValid()->getValue();
         $entity = new \BO\Zmsentities\Useraccount($input);
-        if (! (new \BO\Zmsbackend\Useraccount\Service\Useraccount())->readIsUserExisting($args['loginname'])) {
+        $accountService = new \BO\Zmsbackend\Useraccount\Service\Useraccount();
+        $stored = $accountService->readEntity($args['loginname'], 2, true);
+        if (! $stored || ! $stored->hasId()) {
             throw new \BO\Zmsbackend\Useraccount\Exception\UseraccountNotFound();
         }
+        \BO\Zmsbackend\Helper\User::testWorkstationAccessRights($stored);
 
         $this->testEntity($entity, $input, $args);
         \BO\Zmsbackend\Helper\User::testWorkstationAssignedRoles($entity);
