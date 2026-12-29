@@ -121,6 +121,7 @@ class UseraccountUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
         $this->expectException('\BO\Zmsentities\Exception\SchemaValidation');
         $this->expectExceptionCode(400);
         $this->setWorkstation()->getUseraccount()->setPermissions('useraccount');
+        $this->setDepartment(74);
         $response = $this->render(['loginname' => 'testadmin'], [
             '__body' => '{
                 "roles": ["agent_queue"],
