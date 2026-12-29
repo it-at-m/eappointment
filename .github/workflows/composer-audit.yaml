@@ -1,39 +1,44 @@
-name: 🛡️ Composer Audit (scheduled)
+name: 🛡️ Composer Audit
 
 on:
+  pull_request:
+    paths:
+      - "**/composer.json"
+      - "**/composer.lock"
+      - .github/workflows/composer-audit.yaml
+      - .github/scripts/composer-audit-sarif.py
+  push:
+    # Closes fixed alerts right after a merge.
+    branches:
+      - next
+    paths:
+      - "**/composer.json"
+      - "**/composer.lock"
+      - .github/workflows/composer-audit.yaml
+      - .github/scripts/composer-audit-sarif.py
   schedule:
-    # Scheduled workflows run on the default branch only; audit next.
+    # Scheduled workflows run on the default branch (next) only.
     - cron: "0 1 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: composer-audit-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   audit:
-    name: 🛡️ Composer Audit (${{ matrix.module }})
+    name: 🛡️ Composer Audit
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        module:
-          - mellon
-          - zmsadmin
-          - zmsbackend
-          - zmscalldisplay
-          - zmscitizenapi
-          - zmsclient
-          - zmsdldb
-          - zmsentities
-          - zmsmessaging
-          - zmsslim
-          - zmsstatistic
-          - zmsticketprinter
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: next
           persist-credentials: false
 
       - name: Setup PHP
@@ -46,9 +51,22 @@ jobs:
       # Finds advisories without a CVE, which Trivy does not report.
       # Reads composer.lock only, so no install is needed. Dev dependencies are included.
       # Accept an advisory without a fix via config.audit.ignore in the module's composer.json.
-      - name: Run Composer audit
-        working-directory: ${{ matrix.module }}
-        run: composer audit --locked --abandoned=report --no-interaction
+      - name: Run Composer audit for all modules
+        id: audit
+        run: python3 .github/scripts/composer-audit-sarif.py composer-audit.sarif
+
+      - name: Upload results to code scanning
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: composer-audit.sarif
+          category: composer-audit
+
+      # Pull requests only report, so existing findings do not block a partial fix.
+      - name: Fail on findings
+        if: github.event_name != 'pull_request' && steps.audit.outputs.findings == 'true'
+        run: |
+          echo "::error::Composer audit found security advisories. See the job summary or the code scanning alerts."
+          exit 1
 
   notify-webex:
     name: 📣 Notify Webex on scheduled failure
