@@ -51,4 +51,38 @@ class CaptchaServiceTest extends TestCase
         $this->assertEquals($expectedVerifyUrl, $result['captchaVerify']);
         $this->assertEquals($expectedEnabled, $result['captchaEnabled']);
     }
+
+    public function testConstructorAcceptsLocalHttpCaptchaEndpoints(): void
+    {
+        \App::$ALTCHA_CAPTCHA_ENDPOINT_CHALLENGE = 'http://captchaservice:39146/api/v1/captcha/challenge';
+        \App::$ALTCHA_CAPTCHA_ENDPOINT_VERIFY = 'http://captchaservice:39146/api/v1/captcha/verify';
+
+        $service = new CaptchaService();
+        $details = $service->getCaptchaDetails();
+
+        $this->assertSame(
+            'http://captchaservice:39146/api/v1/captcha/challenge',
+            $details['captchaChallenge']
+        );
+        $this->assertSame(
+            'http://captchaservice:39146/api/v1/captcha/verify',
+            $details['captchaVerify']
+        );
+    }
+
+    public function testConstructorRejectsNonHttpCaptchaEndpoint(): void
+    {
+        \App::$ALTCHA_CAPTCHA_ENDPOINT_CHALLENGE = 'ftp://captcha.example/challenge';
+
+        $this->expectException(\InvalidArgumentException::class);
+        new CaptchaService();
+    }
+
+    public function testConstructorRejectsCaptchaEndpointWithCredentials(): void
+    {
+        \App::$ALTCHA_CAPTCHA_ENDPOINT_VERIFY = 'https://user:pass@captcha.muenchen.de/api/v1/captcha/verify';
+
+        $this->expectException(\InvalidArgumentException::class);
+        new CaptchaService();
+    }
 }

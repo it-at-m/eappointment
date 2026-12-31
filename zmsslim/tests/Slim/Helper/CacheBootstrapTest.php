@@ -53,4 +53,16 @@ class CacheBootstrapTest extends TestCase
         $this->expectException(\RuntimeException::class);
         CacheBootstrap::validateDirectory('/dev/null/not-a-writable-cache-dir');
     }
+
+    public function testCreateRejectsRelativeCacheDirectory(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        CacheBootstrap::create('relative-cache-dir', 60);
+    }
+
+    public function testCreateRejectsParentDirectorySegments(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        CacheBootstrap::create($this->tempDir . '/../escaped-cache', 60);
+    }
 }
