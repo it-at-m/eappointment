@@ -1,3 +1,3 @@
 # CI jobs read this pin. It lives outside .github/workflows so the digest pull
 # request can update it with GITHUB_TOKEN.
-FROM ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:60afea3e98a5a60cffbbe82369db0d12da386f1e93f8e5ded832d931a3841361
+FROM ghcr.io/it-at-m/eappointment/zmsbase:8.4-dev@sha256:072ffab1a88e0db01bd460354e16c85dc77f27fa42c23da6c8b6bbd5fd2ffcad
