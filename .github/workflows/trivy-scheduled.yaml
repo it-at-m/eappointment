@@ -2,7 +2,7 @@ name: 🛡️ Trivy Security Check (scheduled)
 
 on:
   schedule:
-    # Scheduled workflows run on the default branch only; scan next.
+    # Scheduled workflows run on the default branch only; scan main.
     - cron: "0 1 * * *"
   workflow_dispatch:
 
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branch: [next]
+        branch: [main]
     permissions:
       contents: read
       actions: read
