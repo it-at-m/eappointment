@@ -15,5 +15,4 @@ if (!is_array($context)) {
     $context = [];
 }
 
-$level = \BO\Slim\Bootstrap::normalizeLogLevelName($level);
-\App::$log->{$level}($message, $context);
+\BO\Slim\Bootstrap::writeLog($level, $message, $context);

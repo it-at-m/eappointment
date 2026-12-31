@@ -24,6 +24,6 @@ trait VerboseCronLogTrait
             return;
         }
         [$level, $message] = self::resolveCronLogLevel($message, $level);
-        \App::$log->{$level}($message);
+        \BO\Slim\Bootstrap::writeLog($level, $message);
     }
 }
