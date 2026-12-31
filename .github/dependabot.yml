@@ -11,7 +11,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "npm"
     directory: "/zmscitizenview"
@@ -19,7 +19,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "npm"
     directory: "/zmscitizenapi"
@@ -27,7 +27,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "npm"
     directory: "/zmsadmin"
@@ -35,7 +35,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "npm"
     directory: "/zmsbackend"
@@ -43,7 +43,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "npm"
     directory: "/zmsstatistic"
@@ -51,7 +51,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "npm"
     directory: "/zmsticketprinter"
@@ -59,7 +59,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "npm"
     directory: "/zmscalldisplay"
@@ -67,7 +67,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "npm"
     directory: "/.devcontainer/mail-viewer"
@@ -75,7 +75,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   ##################################################
   # Composer Projects
@@ -87,7 +87,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmsadmin"
@@ -95,7 +95,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmscalldisplay"
@@ -103,7 +103,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmscitizenapi"
@@ -111,7 +111,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmsclient"
@@ -119,7 +119,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmsbackend"
@@ -127,7 +127,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmsdldb"
@@ -135,7 +135,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmsentities"
@@ -143,7 +143,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmsmessaging"
@@ -151,7 +151,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmsslim"
@@ -159,7 +159,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmsstatistic"
@@ -167,7 +167,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   - package-ecosystem: "composer"
     directory: "/zmsticketprinter"
@@ -175,7 +175,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
 
   ##################################################
   # Maven (planned)
@@ -187,7 +187,7 @@ updates:
       interval: "daily"
       time: "04:00"
       timezone: "Europe/Berlin"
-    target-branch: "next"
+    target-branch: "main"
     ignore:
       - dependency-name: "org.apache.maven.plugins:maven-surefire-plugin"
         versions: [">=3.6.0"]
