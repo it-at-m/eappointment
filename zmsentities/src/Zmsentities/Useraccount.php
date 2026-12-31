@@ -16,6 +16,8 @@ class Useraccount extends Schema\Entity
 {
     public const string PRIMARY = 'id';
 
+    private const string LEGACY_WRAP_PREFIX = 'legacy:';
+
     public static $schema = "useraccount.json";
 
     /**
@@ -387,6 +389,42 @@ class Useraccount extends Schema\Entity
         return $this;
     }
 
+    public function passwordMatches(mixed $password): bool
+    {
+        if (!is_string($password) || !is_string($this->password) || '' === $this->password) {
+            return false;
+        }
+        if ($this->isLegacyStoredCredential()) {
+            return hash_equals(strtolower($this->password), md5($password));
+        }
+        if (!str_starts_with($this->password, '$')) {
+            return false;
+        }
+        if (password_verify($password, $this->password)) {
+            return true;
+        }
+        return password_verify(self::LEGACY_WRAP_PREFIX . md5($password), $this->password);
+    }
+
+    public function isLegacyStoredCredential(): bool
+    {
+        return is_string($this->password)
+            && 1 === preg_match('/^[a-f0-9]{32}$/i', $this->password);
+    }
+
+    /**
+     * Rewrite a remaining legacy stored credential without the plaintext password.
+     *
+     * @return static $useraccount
+     */
+    public function wrapLegacyStoredCredential(): static
+    {
+        if ($this->isLegacyStoredCredential()) {
+            $this->password = $this->getHash(self::LEGACY_WRAP_PREFIX . strtolower((string) $this->password));
+        }
+        return $this;
+    }
+
     /**
      * verify hashed password and create new if needs rehash
      *
@@ -394,15 +432,10 @@ class Useraccount extends Schema\Entity
     */
     public function setVerifiedHash(mixed $password): static
     {
-        // Do you have old, turbo-legacy, non-crypt hashes?
-        if (strpos($this->password, '$') !== 0) {
-            $result = $this->password === md5($password);
-        } else {
-            $result = password_verify($password, $this->password);
+        if (!is_string($password) || !$this->passwordMatches($password)) {
+            return $this;
         }
-
-        // on passed validation check if the hash needs updating.
-        if ($result && $this->isPasswordNeedingRehash()) {
+        if ($this->shouldUpgradeStoredCredential($password)) {
             $this->password = $this->getHash($password);
         }
 
@@ -412,15 +445,29 @@ class Useraccount extends Schema\Entity
     public function withVerifiedHash(mixed $password): static
     {
         $useraccount = clone $this;
-        if ($useraccount->isPasswordNeedingRehash()) {
-            $useraccount->setVerifiedHash($password);
-        }
+        $useraccount->setVerifiedHash($password);
         return $useraccount;
     }
 
     public function isPasswordNeedingRehash(): bool
     {
+        if (!is_string($this->password) || '' === $this->password) {
+            return true;
+        }
+        if ($this->isLegacyStoredCredential() || !str_starts_with($this->password, '$')) {
+            return true;
+        }
         return password_needs_rehash($this->password, PASSWORD_DEFAULT);
+    }
+
+    private function shouldUpgradeStoredCredential(string $password): bool
+    {
+        if ($this->isPasswordNeedingRehash()) {
+            return true;
+        }
+        return is_string($this->password)
+            && str_starts_with($this->password, '$')
+            && !password_verify($password, $this->password);
     }
 
     /**
