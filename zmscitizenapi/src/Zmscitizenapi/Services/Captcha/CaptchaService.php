@@ -29,8 +29,8 @@ class CaptchaService extends Entity implements CaptchaInterface
         $this->siteSecret = \App::$ALTCHA_CAPTCHA_SITE_SECRET;
         $this->tokenSecret = \App::$CAPTCHA_TOKEN_SECRET;
         $this->tokenExpirationSeconds = \App::$CAPTCHA_TOKEN_TTL;
-        $this->challengeUrl = \App::$ALTCHA_CAPTCHA_ENDPOINT_CHALLENGE;
-        $this->verifyUrl = \App::$ALTCHA_CAPTCHA_ENDPOINT_VERIFY;
+        $this->challengeUrl = $this->requireHttpEndpoint(\App::$ALTCHA_CAPTCHA_ENDPOINT_CHALLENGE);
+        $this->verifyUrl = $this->requireHttpEndpoint(\App::$ALTCHA_CAPTCHA_ENDPOINT_VERIFY);
         $this->httpClient = new Client(['verify' => false]);
         $this->ensureValid();
     }
@@ -43,6 +43,36 @@ class CaptchaService extends Entity implements CaptchaInterface
         if (!$this->testValid()) {
             throw new \InvalidArgumentException("The provided data is invalid according to the schema.");
         }
+    }
+
+    /**
+     * @psalm-taint-escape ssrf
+     */
+    private function requireHttpEndpoint(string $url): string
+    {
+        if ($url === '' || str_contains($url, "\0")) {
+            throw new \InvalidArgumentException('Captcha endpoint must be an HTTP URL');
+        }
+
+        $parts = parse_url($url);
+        if ($parts === false) {
+            throw new \InvalidArgumentException('Captcha endpoint must be an HTTP URL');
+        }
+
+        $scheme = strtolower($parts['scheme'] ?? '');
+        if ($scheme !== 'http' && $scheme !== 'https') {
+            throw new \InvalidArgumentException('Captcha endpoint must be an HTTP URL');
+        }
+
+        if (isset($parts['user']) || isset($parts['pass'])) {
+            throw new \InvalidArgumentException('Captcha endpoint must not include credentials');
+        }
+
+        if (($parts['host'] ?? '') === '') {
+            throw new \InvalidArgumentException('Captcha endpoint must include a host');
+        }
+
+        return $url;
     }
 
     #[\Override]
@@ -71,7 +101,7 @@ class CaptchaService extends Entity implements CaptchaInterface
     public function createChallenge(): array
     {
         try {
-            $response = $this->httpClient->post($this->challengeUrl, [
+            $response = $this->httpClient->post($this->requireHttpEndpoint($this->challengeUrl), [
                 'json' => [
                     'siteKey' => $this->siteKey,
                     'siteSecret' => $this->siteSecret,
@@ -132,7 +162,7 @@ class CaptchaService extends Entity implements CaptchaInterface
         }
 
         try {
-            $response = $this->httpClient->post($this->verifyUrl, [
+            $response = $this->httpClient->post($this->requireHttpEndpoint($this->verifyUrl), [
                 'json' => [
                     'siteKey' => $this->siteKey,
                     'siteSecret' => $this->siteSecret,
