@@ -47,7 +47,6 @@ class WorkstationLogin extends \BO\Zmsbackend\Api\BaseController
     {
         \BO\Zmsbackend\Helper\UserAuth::testUseraccountExists($entity->getId());
         $useraccount = \BO\Zmsbackend\Helper\UserAuth::getVerifiedUseraccount($entity);
-        \BO\Zmsbackend\Helper\UserAuth::testPasswordMatching($useraccount, $entity->password);
 
         $workstation = (new \BO\Zmsbackend\Helper\User($request, $resolveReferences))->readWorkstation();
         \BO\Zmsbackend\Helper\User::testWorkstationIsOveraged($workstation);

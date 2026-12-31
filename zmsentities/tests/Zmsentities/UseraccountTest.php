@@ -399,8 +399,11 @@ class UseraccountTest extends EntityCommonTests
         ]);
         $entity->wrapLegacyStoredCredential();
         $this->assertFalse($entity->isLegacyStoredCredential());
+        $this->assertTrue($entity->isWrappedStoredCredential());
         $this->assertTrue($entity->passwordMatches('vorschau'));
         $this->assertFalse($entity->passwordMatches('wrong-password'));
+        $this->assertFalse($entity->passwordMatches('legacy:128196aca512b2989d1d442455a57629'));
+        $this->assertFalse($entity->passwordMatches('128196aca512b2989d1d442455a57629'));
     }
 
     public function testWithVerifiedHashUpgradesLegacyAndWrappedCredentials()

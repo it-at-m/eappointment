@@ -813,7 +813,11 @@ class Useraccount extends \BO\Zmsbackend\Base
             return false;
         }
         $entity = $this->readEntity($loginName, 0, true);
-        $this->removeCache($entity);
+        if ($entity) {
+            $this->removeCache($entity);
+        } else {
+            $this->removeCache(new Entity(['id' => $loginName]));
+        }
         return true;
     }
 

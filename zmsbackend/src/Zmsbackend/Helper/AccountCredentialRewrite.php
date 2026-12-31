@@ -21,6 +21,15 @@ class AccountCredentialRewrite
         $rewritten = 0;
 
         foreach ($legacyRows as $row) {
+            if ($this->verbose) {
+                \App::$log->info('Rewriting stored account credential', [
+                    'loginName' => $row['loginName'],
+                ]);
+            }
+            if (!$commit) {
+                $rewritten++;
+                continue;
+            }
             $entity = new \BO\Zmsentities\Useraccount([
                 'id' => $row['loginName'],
                 'password' => $row['password'],
@@ -30,20 +39,16 @@ class AccountCredentialRewrite
             if ($currentHash === $entity->password) {
                 continue;
             }
-            if ($this->verbose) {
-                \App::$log->info('Rewriting stored account credential', [
-                    'loginName' => $row['loginName'],
-                ]);
-            }
-            if ($commit) {
+            if (
                 $query->writeWrappedStoredCredential(
                     $row['id'],
                     $row['loginName'],
                     $currentHash,
                     (string) $entity->password
-                );
+                )
+            ) {
+                $rewritten++;
             }
-            $rewritten++;
         }
 
         if ($this->verbose && 0 === $rewritten) {

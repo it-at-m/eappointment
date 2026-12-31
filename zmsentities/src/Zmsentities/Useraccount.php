@@ -397,13 +397,20 @@ class Useraccount extends Schema\Entity
         if ($this->isLegacyStoredCredential()) {
             return hash_equals(strtolower($this->password), md5($password));
         }
-        if (!str_starts_with($this->password, '$')) {
-            return false;
+        if ($this->isWrappedStoredCredential()) {
+            return password_verify(
+                md5($password),
+                substr($this->password, strlen(self::LEGACY_WRAP_PREFIX))
+            );
         }
-        if (password_verify($password, $this->password)) {
-            return true;
-        }
-        return password_verify(self::LEGACY_WRAP_PREFIX . md5($password), $this->password);
+        return str_starts_with($this->password, '$')
+            && password_verify($password, $this->password);
+    }
+
+    public function isWrappedStoredCredential(): bool
+    {
+        return is_string($this->password)
+            && str_starts_with($this->password, self::LEGACY_WRAP_PREFIX);
     }
 
     public function isLegacyStoredCredential(): bool
@@ -420,7 +427,8 @@ class Useraccount extends Schema\Entity
     public function wrapLegacyStoredCredential(): static
     {
         if ($this->isLegacyStoredCredential()) {
-            $this->password = $this->getHash(self::LEGACY_WRAP_PREFIX . strtolower((string) $this->password));
+            $this->password = self::LEGACY_WRAP_PREFIX
+                . $this->getHash(strtolower((string) $this->password));
         }
         return $this;
     }
@@ -435,9 +443,7 @@ class Useraccount extends Schema\Entity
         if (!is_string($password) || !$this->passwordMatches($password)) {
             return $this;
         }
-        if ($this->shouldUpgradeStoredCredential($password)) {
-            $this->password = $this->getHash($password);
-        }
+        $this->upgradeMatchedCredential($password);
 
         return $this;
     }
@@ -454,20 +460,22 @@ class Useraccount extends Schema\Entity
         if (!is_string($this->password) || '' === $this->password) {
             return true;
         }
-        if ($this->isLegacyStoredCredential() || !str_starts_with($this->password, '$')) {
+        if (
+            $this->isLegacyStoredCredential()
+            || $this->isWrappedStoredCredential()
+            || !str_starts_with($this->password, '$')
+        ) {
             return true;
         }
         return password_needs_rehash($this->password, PASSWORD_DEFAULT);
     }
 
-    private function shouldUpgradeStoredCredential(string $password): bool
+    public function upgradeMatchedCredential(string $password): static
     {
         if ($this->isPasswordNeedingRehash()) {
-            return true;
+            $this->password = $this->getHash($password);
         }
-        return is_string($this->password)
-            && str_starts_with($this->password, '$')
-            && !password_verify($password, $this->password);
+        return $this;
     }
 
     /**
