@@ -843,16 +843,16 @@
         },
         {
             "name": "giggsey/locale",
-            "version": "2.10.0",
+            "version": "2.11.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/giggsey/Locale.git",
-                "reference": "c13d22635eac0e51d1dcd7f09b99fd7475209a51"
+                "reference": "a1e16c0066d488ff6efe5bd335b1b21527c12a60"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/giggsey/Locale/zipball/c13d22635eac0e51d1dcd7f09b99fd7475209a51",
-                "reference": "c13d22635eac0e51d1dcd7f09b99fd7475209a51",
+                "url": "https://api.github.com/repos/giggsey/Locale/zipball/a1e16c0066d488ff6efe5bd335b1b21527c12a60",
+                "reference": "a1e16c0066d488ff6efe5bd335b1b21527c12a60",
                 "shasum": ""
             },
             "require": {
@@ -895,10 +895,10 @@
             "description": "Locale functions required by libphonenumber-for-php",
             "support": {
                 "issues": "https://github.com/giggsey/Locale/issues",
-                "source": "https://github.com/giggsey/Locale/tree/2.10.0"
+                "source": "https://github.com/giggsey/Locale/tree/2.11.0"
             },
-            "time": "2026-10-22T19:31:33+00:00",
-            "published-time": "2026-10-22T19:33:04+00:00"
+            "time": "2026-12-30T14:01:40+00:00",
+            "published-time": "2026-12-30T14:41:15+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",
@@ -1489,16 +1489,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.2.10",
+            "version": "5.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "3b35df28df0c9d2ba4e136e5097e1548589284bf"
+                "reference": "b5b40a60c95594cd35b2072ffc906c37d273d2df"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/3b35df28df0c9d2ba4e136e5097e1548589284bf",
-                "reference": "3b35df28df0c9d2ba4e136e5097e1548589284bf",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/b5b40a60c95594cd35b2072ffc906c37d273d2df",
+                "reference": "b5b40a60c95594cd35b2072ffc906c37d273d2df",
                 "shasum": ""
             },
             "require": {
@@ -1513,7 +1513,7 @@
                 "scrutinizer/ocular": "^1.6",
                 "symfony/process": "^5.4 || ^6.0 || ^7.0 || ^8.0",
                 "unleashedtech/php-coding-standard": "^2.7 || ^3.0",
-                "vimeo/psalm": "^4.22 || ^5.0 || ^6.0"
+                "vimeo/psalm": "^4.22 || ^5.0 || ^6.0 || ^7.0"
             },
             "bin": [
                 "bin/html-to-markdown"
@@ -1555,7 +1555,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.10"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.3.0"
             },
             "funding": [
                 {
@@ -1571,8 +1571,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-29T15:44:52+00:00",
-            "published-time": "2026-12-29T15:48:02+00:00"
+            "time": "2026-12-30T20:27:57+00:00",
+            "published-time": "2026-12-30T20:37:23+00:00"
         },
         {
             "name": "league/oauth2-client",
