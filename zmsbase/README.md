@@ -14,7 +14,7 @@ PHP Docker base images for the [eappointment](https://github.com/it-at-m/eappoin
 
 ## Build and publish
 
-CI workflow: [`.github/workflows/zmsbase-build-images.yaml`](../.github/workflows/zmsbase-build-images.yaml) (🐳 Build ZMS base images). The workflow refreshes stale Dockerfile digest pins and builds only the images whose upstream pins changed. It opens one pull request with the pin and image digest updates. It includes Dockerfile pin updates only for images whose builds succeeded. A run with current pins does not publish images or open that pull request. Enable `force` on a manual run to rebuild after a Dockerfile edit that does not change an upstream pin. A pin refresh alone does not open the pull request if the matching image build fails.
+CI workflow: [`.github/workflows/zmsbase-build-images.yaml`](../.github/workflows/zmsbase-build-images.yaml) (🐳 Build ZMS base images). The workflow refreshes stale Dockerfile digest pins and builds only the images whose upstream pins changed. It opens one pull request with the pin and image digest updates. It includes Dockerfile pin updates only for images whose builds succeeded. A run with current pins does not publish images or open that pull request unless `force` is enabled. Enable `force` on a manual run to rebuild after a Dockerfile edit that does not change an upstream pin; that rebuild can open a digest pull request if the published image digests change. A pin refresh alone does not open the pull request if the matching image build fails.
 
 Registry: `ghcr.io/it-at-m/eappointment/zmsbase`
 
