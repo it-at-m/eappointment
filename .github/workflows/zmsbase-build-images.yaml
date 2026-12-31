@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       php_version:
-        description: PHP line to build. The schedule builds a line only when its Dockerfile pins changed.
+        description: PHP line to build. Builds run only when that line's Dockerfile pins changed, unless force is enabled.
         required: true
         default: all
         type: choice
@@ -17,6 +17,11 @@ on:
           - all
           - "8.4"
           - "8.6"
+      force:
+        description: Rebuild the requested PHP line even when upstream Dockerfile pins are current.
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -91,6 +96,9 @@ jobs:
           if [[ "${changed}" == "false" && "${GITHUB_EVENT_NAME}" == "schedule" ]]; then
             echo "Upstream Dockerfile pins are current. Scheduled image builds will be skipped."
           fi
+          if [[ "${changed}" == "false" && "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${{ inputs.force }}" != "true" ]]; then
+            echo "Upstream Dockerfile pins are current. Manual image builds will be skipped unless force is enabled."
+          fi
           git diff -- zmsbase/php84/Dockerfile zmsbase/php84-local/Dockerfile zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile
 
       - name: Package refreshed Dockerfiles
@@ -112,7 +120,7 @@ jobs:
 
   php_v8_4:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php84 == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')))
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php84 == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4') && (inputs.force || needs.refresh-upstream-pins.outputs.changed_php84 == 'true')))
     runs-on: ubuntu-latest
     outputs:
       base_digest: ${{ steps.digests.outputs.base }}
@@ -203,7 +211,7 @@ jobs:
 
   php_v8_4_local:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php84_local == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')))
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php84_local == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4') && (inputs.force || needs.refresh-upstream-pins.outputs.changed_php84_local == 'true')))
     strategy:
       fail-fast: false
       matrix:
@@ -279,7 +287,7 @@ jobs:
 
   php_v8_6:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php86 == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')))
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php86 == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6') && (inputs.force || needs.refresh-upstream-pins.outputs.changed_php86 == 'true')))
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/it-at-m/eappointment/zmsbase
@@ -357,7 +365,7 @@ jobs:
 
   php_v8_6_local:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php86_local == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')))
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php86_local == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6') && (inputs.force || needs.refresh-upstream-pins.outputs.changed_php86_local == 'true')))
     strategy:
       fail-fast: false
       matrix:
