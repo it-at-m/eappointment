@@ -31,12 +31,8 @@ class UserAuth
      */
     public static function testPasswordMatching(\BO\Zmsentities\Useraccount $useraccount, string $password): bool
     {
-        // Do you have old, turbo-legacy, non-crypt hashes?
         // TODO: Remove the password fields when password authentication is removed in the future
-        $result = (strpos($useraccount->password, '$') !== 0) ?
-            ($useraccount->password === md5($password)) :
-            password_verify($password, $useraccount->password);
-        if (! $result) {
+        if (! $useraccount->passwordMatches($password)) {
             $exception = new \BO\Zmsbackend\Useraccount\Exception\InvalidCredentials();
             $exception->data['password']['messages'] = [
                 'Der Nutzername und das Passwort passen nicht zusammen'
