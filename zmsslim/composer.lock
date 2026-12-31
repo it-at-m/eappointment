@@ -84,7 +84,7 @@
         },
         {
             "name": "eappointment/mellon",
-            "version": "dev-next",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "../mellon",
@@ -3260,16 +3260,16 @@
         },
         {
             "name": "symfony/cache",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/cache.git",
-                "reference": "b3c064744fc37fd6f72f362efaec96005f944cf1"
+                "reference": "f86aad5c60e01f19469f129f2cd8c78d376b84a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/cache/zipball/b3c064744fc37fd6f72f362efaec96005f944cf1",
-                "reference": "b3c064744fc37fd6f72f362efaec96005f944cf1",
+                "url": "https://api.github.com/repos/symfony/cache/zipball/f86aad5c60e01f19469f129f2cd8c78d376b84a3",
+                "reference": "f86aad5c60e01f19469f129f2cd8c78d376b84a3",
                 "shasum": ""
             },
             "require": {
@@ -3296,7 +3296,7 @@
             "require-dev": {
                 "cache/integration-tests": "^1.0.5",
                 "doctrine/dbal": "^4.3",
-                "predis/predis": "^1.1|^2.0",
+                "predis/predis": "^1.1|^2.0|^3.0",
                 "psr/clock": "^1.0",
                 "psr/simple-cache": "^1.0|^2.0|^3.0",
                 "symfony/clock": "^7.4|^8.0",
@@ -3341,7 +3341,7 @@
                 "psr6"
             ],
             "support": {
-                "source": "https://github.com/symfony/cache/tree/v8.2.2"
+                "source": "https://github.com/symfony/cache/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -3361,8 +3361,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T07:35:04+00:00",
-            "published-time": "2026-12-16T08:39:09+00:00"
+            "time": "2026-12-30T10:03:12+00:00",
+            "published-time": "2026-12-30T11:12:13+00:00"
         },
         {
             "name": "symfony/cache-contracts",
@@ -4031,16 +4031,16 @@
         },
         {
             "name": "symfony/translation",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/translation.git",
-                "reference": "54f1854785d1530bc925058d8e34f424bc53fded"
+                "reference": "4d9794b72c7e1c069e44af642083b8b3ada141ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/translation/zipball/54f1854785d1530bc925058d8e34f424bc53fded",
-                "reference": "54f1854785d1530bc925058d8e34f424bc53fded",
+                "url": "https://api.github.com/repos/symfony/translation/zipball/4d9794b72c7e1c069e44af642083b8b3ada141ea",
+                "reference": "4d9794b72c7e1c069e44af642083b8b3ada141ea",
                 "shasum": ""
             },
             "require": {
@@ -4106,7 +4106,7 @@
             "description": "Provides tools to internationalize your application",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/translation/tree/v8.2.2"
+                "source": "https://github.com/symfony/translation/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -4126,8 +4126,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T16:58:10+00:00",
-            "published-time": "2026-12-16T08:38:18+00:00"
+            "time": "2026-12-30T09:06:56+00:00",
+            "published-time": "2026-12-30T11:11:05+00:00"
         },
         {
             "name": "symfony/translation-contracts",
@@ -4214,16 +4214,16 @@
         },
         {
             "name": "symfony/twig-bridge",
-            "version": "v8.2.1",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/twig-bridge.git",
-                "reference": "c466b3e1ea5ac09e330766bab2e60015a4b65c93"
+                "reference": "08dcc55123b3f061171e338d664b99b31b3041b6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/twig-bridge/zipball/c466b3e1ea5ac09e330766bab2e60015a4b65c93",
-                "reference": "c466b3e1ea5ac09e330766bab2e60015a4b65c93",
+                "url": "https://api.github.com/repos/symfony/twig-bridge/zipball/08dcc55123b3f061171e338d664b99b31b3041b6",
+                "reference": "08dcc55123b3f061171e338d664b99b31b3041b6",
                 "shasum": ""
             },
             "require": {
@@ -4300,7 +4300,7 @@
             "description": "Provides integration for Twig with various Symfony components",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/twig-bridge/tree/v8.2.1"
+                "source": "https://github.com/symfony/twig-bridge/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -4320,8 +4320,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T09:25:43+00:00",
-            "published-time": "2026-12-10T12:17:55+00:00"
+            "time": "2026-12-30T08:27:25+00:00",
+            "published-time": "2026-12-30T11:14:02+00:00"
         },
         {
             "name": "symfony/var-exporter",
@@ -9288,16 +9288,16 @@
         },
         {
             "name": "symfony/config",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/config.git",
-                "reference": "cb973a5d1cd5d64f38694d019d73a1b18765ff1e"
+                "reference": "94a8cf1d6a0dbf5cbea62eec00a63a5ca66b4eca"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/config/zipball/cb973a5d1cd5d64f38694d019d73a1b18765ff1e",
-                "reference": "cb973a5d1cd5d64f38694d019d73a1b18765ff1e",
+                "url": "https://api.github.com/repos/symfony/config/zipball/94a8cf1d6a0dbf5cbea62eec00a63a5ca66b4eca",
+                "reference": "94a8cf1d6a0dbf5cbea62eec00a63a5ca66b4eca",
                 "shasum": ""
             },
             "require": {
@@ -9342,7 +9342,7 @@
             "description": "Helps you find, load, combine, autofill and validate configuration values of any kind",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/config/tree/v8.2.2"
+                "source": "https://github.com/symfony/config/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -9362,21 +9362,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T15:38:30+00:00",
-            "published-time": "2026-12-16T08:39:02+00:00"
+            "time": "2026-12-29T16:15:09+00:00",
+            "published-time": "2026-12-30T11:10:45+00:00"
         },
         {
             "name": "symfony/console",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/console.git",
-                "reference": "a4d1531da6c392a76233dc52f6e3ab610f6dae20"
+                "reference": "e118ac57813062a47ec6aa20e9a11c08f0aa850c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/console/zipball/a4d1531da6c392a76233dc52f6e3ab610f6dae20",
-                "reference": "a4d1531da6c392a76233dc52f6e3ab610f6dae20",
+                "url": "https://api.github.com/repos/symfony/console/zipball/e118ac57813062a47ec6aa20e9a11c08f0aa850c",
+                "reference": "e118ac57813062a47ec6aa20e9a11c08f0aa850c",
                 "shasum": ""
             },
             "require": {
@@ -9443,7 +9443,7 @@
                 "terminal"
             ],
             "support": {
-                "source": "https://github.com/symfony/console/tree/v8.2.2"
+                "source": "https://github.com/symfony/console/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -9463,21 +9463,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T14:03:18+00:00",
-            "published-time": "2026-12-16T08:38:58+00:00"
+            "time": "2026-12-29T17:44:58+00:00",
+            "published-time": "2026-12-30T11:13:27+00:00"
         },
         {
             "name": "symfony/dependency-injection",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/dependency-injection.git",
-                "reference": "7e8d8611ef07fc983ed096952b90365adf95703b"
+                "reference": "3b74c07998e5c299b4eede0d03915e95804242b6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/dependency-injection/zipball/7e8d8611ef07fc983ed096952b90365adf95703b",
-                "reference": "7e8d8611ef07fc983ed096952b90365adf95703b",
+                "url": "https://api.github.com/repos/symfony/dependency-injection/zipball/3b74c07998e5c299b4eede0d03915e95804242b6",
+                "reference": "3b74c07998e5c299b4eede0d03915e95804242b6",
                 "shasum": ""
             },
             "require": {
@@ -9528,7 +9528,7 @@
             "description": "Allows you to standardize and centralize the way objects are constructed in your application",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/dependency-injection/tree/v8.2.2"
+                "source": "https://github.com/symfony/dependency-injection/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -9548,8 +9548,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T14:03:18+00:00",
-            "published-time": "2026-12-16T08:39:00+00:00"
+            "time": "2026-12-29T20:30:40+00:00",
+            "published-time": "2026-12-30T11:11:47+00:00"
         },
         {
             "name": "symfony/filesystem",
