@@ -50,7 +50,9 @@ class UseraccountUpdateTest extends \BO\Zmsbackend\Tests\Api\Base
         $body = (string) $response->getBody();
         $decoded = json_decode($body, true);
 
-        $this->assertTrue(password_verify('newpassword', $decoded['data']['password']));
+        $this->assertArrayNotHasKey('password', $decoded['data']);
+        $stored = (new \BO\Zmsbackend\Useraccount\Service\Useraccount())->readEntity('unittest', 0, true);
+        $this->assertTrue(password_verify('newpassword', $stored->password));
         $this->assertStringContainsString('useraccount.json', $body);
         $this->assertStringContainsString('unittest', $body);
         $this->assertEquals(200, $response->getStatusCode());

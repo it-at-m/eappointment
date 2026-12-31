@@ -47,7 +47,9 @@ class UseraccountUpdate extends \BO\Zmsbackend\Api\BaseController
         }
 
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
-        $message->data = (new \BO\Zmsbackend\Useraccount\Service\Useraccount())->writeUpdatedEntity($args['loginname'], $entity, $resolveReferences);
+        $message->data = (new \BO\Zmsbackend\Useraccount\Service\Useraccount())
+            ->writeUpdatedEntity($args['loginname'], $entity, $resolveReferences)
+            ->withoutStoredCredential();
 
         $response = Render::withLastModified($response, time(), '0');
         $response = Render::withJson($response, $message->setUpdatedMetaData(), $message->getStatuscode());

@@ -34,7 +34,9 @@ class UseraccountAdd extends \BO\Zmsbackend\Api\BaseController
         $entity->password = $entity->getHash($entity->password);
 
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
-        $message->data = (new \BO\Zmsbackend\Useraccount\Service\Useraccount())->writeEntity($entity, $resolveReferences);
+        $message->data = (new \BO\Zmsbackend\Useraccount\Service\Useraccount())
+            ->writeEntity($entity, $resolveReferences)
+            ->withoutStoredCredential();
 
         $response = Render::withLastModified($response, time(), '0');
         $response = Render::withJson($response, $message->setUpdatedMetaData(), $message->getStatuscode());

@@ -51,6 +51,10 @@ class UseraccountListByRoleAndDepartments extends \BO\Zmsbackend\Api\BaseControl
             $workstation
         );
 
+        foreach ($useraccountList as $useraccount) {
+            $useraccount->withoutStoredCredential();
+        }
+
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
         $message->data = $useraccountList;
 

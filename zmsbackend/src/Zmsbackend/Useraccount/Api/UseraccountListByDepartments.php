@@ -45,6 +45,9 @@ class UseraccountListByDepartments extends \BO\Zmsbackend\Api\BaseController
         }
 
         $useraccountList = (new \BO\Zmsbackend\Useraccount\Service\Useraccount())->readSearchByDepartmentIds($departmentIds, $parameters, 0, $workstation);
+        foreach ($useraccountList as $useraccount) {
+            $useraccount->withoutStoredCredential();
+        }
 
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
         $message->data = $useraccountList;

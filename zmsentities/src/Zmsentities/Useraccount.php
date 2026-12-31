@@ -478,6 +478,12 @@ class Useraccount extends Schema\Entity
         return $this;
     }
 
+    public function withoutStoredCredential(): static
+    {
+        unset($this['password']);
+        return $this;
+    }
+
     /**
      * set salted hash by string
      *

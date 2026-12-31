@@ -38,7 +38,7 @@ class UseraccountGet extends \BO\Zmsbackend\Api\BaseController
             throw new \BO\Zmsbackend\Useraccount\Exception\UseraccountNotFound();
         }
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
-        $message->data = $useraccount;
+        $message->data = $useraccount->withoutStoredCredential();
 
         $response = Render::withLastModified($response, time(), '0');
         $response = Render::withJson($response, $message->setUpdatedMetaData(), $message->getStatuscode());
