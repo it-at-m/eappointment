@@ -57,11 +57,25 @@ jobs:
         id: audit
         run: python3 .github/scripts/composer-audit-sarif.py composer-audit.sarif
 
+      - name: Record scanned commit
+        id: scanned
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Upload results to code scanning
+        if: github.event_name != 'schedule'
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: composer-audit.sarif
           category: composer-audit
+
+      - name: Upload scheduled results to code scanning on main
+        if: github.event_name == 'schedule'
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: composer-audit.sarif
+          category: composer-audit
+          ref: refs/heads/main
+          sha: ${{ steps.scanned.outputs.sha }}
 
       # Pull requests only report, so existing findings do not block a partial fix.
       - name: Fail on findings

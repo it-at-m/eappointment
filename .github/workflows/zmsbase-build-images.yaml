@@ -112,7 +112,7 @@ jobs:
 
   php_v8_4:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && (needs.refresh-upstream-pins.outputs.changed_php84 == 'true' || needs.refresh-upstream-pins.outputs.changed_node == 'true')) || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')))
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php84 == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')))
     runs-on: ubuntu-latest
     outputs:
       base_digest: ${{ steps.digests.outputs.base }}
@@ -279,7 +279,7 @@ jobs:
 
   php_v8_6:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && (needs.refresh-upstream-pins.outputs.changed_php86 == 'true' || needs.refresh-upstream-pins.outputs.changed_node == 'true')) || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')))
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php86 == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')))
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/it-at-m/eappointment/zmsbase

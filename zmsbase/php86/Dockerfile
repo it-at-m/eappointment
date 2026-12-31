@@ -1,6 +1,7 @@
 ARG COMPOSER_VERSION="2"
 ARG NODE_MAJOR="26"
 ARG PHP_VERSION="8.6-fpm-trixie"
+# node:26-trixie digest: sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21
 
 # composer version to make available in built image
 FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS composer-image

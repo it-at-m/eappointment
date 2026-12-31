@@ -7,6 +7,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DIGEST_RE='^sha256:[0-9a-f]{64}$'
 FROM_RE='^FROM[[:space:]]+([^[:space:]@]+)@sha256:[0-9a-f]{64}'
+NODE_PIN_RE='^# node:26-trixie digest: (sha256:[0-9a-f]{64})$'
+NODE_IMAGE='node:26-trixie'
+REMOTE_DOCKERFILES=(
+  zmsbase/php84/Dockerfile
+  zmsbase/php86/Dockerfile
+)
 
 DOCKERFILES=(
   zmsbase/php84/Dockerfile
@@ -169,6 +175,37 @@ for file in "${DOCKERFILES[@]}"; do
       echo "Current ${file}: ${image} ${pinned_digest}"
     fi
   done
+done
+
+for file in "${REMOTE_DOCKERFILES[@]}"; do
+  node_pin_line=""
+  while IFS= read -r line || [[ -n "${line}" ]]; do
+    if [[ "${line}" =~ ${NODE_PIN_RE} ]]; then
+      node_pin_line="${line}"
+      break
+    fi
+  done < "${ROOT}/${file}"
+  if [[ -z "${node_pin_line}" ]]; then
+    echo "Missing node:26-trixie digest comment in ${file}" >&2
+    exit 1
+  fi
+  pinned_digest="${node_pin_line##*: }"
+  current_digest="$(cached_digest "${NODE_IMAGE}")"
+  if [[ ! "${current_digest}" =~ ${DIGEST_RE} ]]; then
+    echo "Could not refresh ${NODE_IMAGE} in ${file}: ${current_digest}" >&2
+    exit 1
+  fi
+  if [[ "${pinned_digest}" != "${current_digest}" ]]; then
+    echo "Updating ${file}: ${NODE_IMAGE} ${pinned_digest} -> ${current_digest}"
+    tmp="$(mktemp)"
+    sed -E "s|^# node:26-trixie digest: sha256:[0-9a-f]{64}$|# node:26-trixie digest: ${current_digest}|" "${ROOT}/${file}" > "${tmp}"
+    mv "${tmp}" "${ROOT}/${file}"
+    file_changed["${file}"]=true
+    changed=true
+    changed_node=true
+  else
+    echo "Current ${file}: ${NODE_IMAGE} ${pinned_digest}"
+  fi
 done
 
 echo "changed_php84=${file_changed[zmsbase/php84/Dockerfile]}"
