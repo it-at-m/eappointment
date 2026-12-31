@@ -432,14 +432,6 @@ jobs:
     if: |
       always() &&
       needs.refresh-upstream-pins.result == 'success' &&
-      needs.php_v8_4.result != 'failure' &&
-      needs.php_v8_4.result != 'cancelled' &&
-      needs.php_v8_4_local.result != 'failure' &&
-      needs.php_v8_4_local.result != 'cancelled' &&
-      needs.php_v8_6.result != 'failure' &&
-      needs.php_v8_6.result != 'cancelled' &&
-      needs.php_v8_6_local.result != 'failure' &&
-      needs.php_v8_6_local.result != 'cancelled' &&
       (
         needs.php_v8_4.result == 'success' ||
         needs.php_v8_4_local.result == 'success' ||
