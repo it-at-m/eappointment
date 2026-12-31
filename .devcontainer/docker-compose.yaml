@@ -5,7 +5,7 @@ services:
   # Default is the amd64 pin for plain `docker compose` and zmsautomation.
   web:
     container_name: zms-web
-    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-amd64@sha256:d4eb73b74382e65b01c44b375843bc1b81ce7ed3c467a7b6245d53aac6811c88
+    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-amd64@sha256:07cf225ac2ca02273e28c4ecf1fd9dc1eea517227a47c8e4af9a12815003af3a
     volumes:
       - ..:/var/www/html:cached,z
       - ./php/xdebug.ini:/usr/local/etc/php/conf.d/99-xdebug.ini:ro,z
@@ -23,7 +23,7 @@ services:
   # Not started. Holds the arm64 digest so the digest pull request can update it.
   zmsbase-local-arm64:
     profiles: ["zmsbase-digest-pin"]
-    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-arm64@sha256:ac0b6c5d855f0bbc3894579bee61f7b03a8a0c19de55c34b669761b82edaf00e
+    image: ghcr.io/it-at-m/eappointment/zmsbase:8.4-local-arm64@sha256:bc670710e45b057e47b6f8a9701209fe942132c5861f3449e6c5ccdeab874735
 
   mail-viewer:
     image: node:26.15.1@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21
