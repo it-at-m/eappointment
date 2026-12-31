@@ -8,10 +8,10 @@ on:
         required: false
         default: true
         type: boolean
-  # Scheduled on next only until ~18k Psalm findings are cleared (PR/push would fail every CI).
+  # Scheduled only until the Psalm findings are cleared (PR/push would fail every CI).
   # Re-enable pull_request / push when errorLevel is stricter or debt is baselined.
   # GitHub Actions cron is UTC; schedule runs on the default branch (next) only.
-  # workflow_dispatch works from any branch (including next) for manual verification.
+  # The schedule checks out main. workflow_dispatch scans the selected branch.
   schedule:
     - cron: '0 4 * * *' # 06:00 Europe/Berlin (CEST) / 05:00 (CET)
 
@@ -50,6 +50,7 @@ jobs:
       - name: Checkout repository (with submodules)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
           submodules: true
 
       - name: Setup PHP
@@ -166,6 +167,7 @@ jobs:
       - name: Checkout repository (with submodules)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
           submodules: true
 
       - name: Setup PHP
