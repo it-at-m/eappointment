@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Refresh digest pins in zmsbase Dockerfiles from the current registry tags.
 # Usage: refresh-zmsbase-upstream-pins.sh
-# Prints changed=true or changed=false as the last line.
+# Prints one changed_<name>=true|false line per Dockerfile, then changed_node and changed.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -118,8 +118,11 @@ replace_digest() {
 }
 
 changed=false
+changed_node=false
+declare -A file_changed=()
 
 for file in "${DOCKERFILES[@]}"; do
+  file_changed["${file}"]=false
   if [[ ! -f "${ROOT}/${file}" ]]; then
     echo "Missing file: ${file}" >&2
     exit 1
@@ -157,11 +160,20 @@ for file in "${DOCKERFILES[@]}"; do
     if [[ "${pinned_digest}" != "${current_digest}" ]]; then
       echo "Updating ${file}: ${image} ${pinned_digest} -> ${current_digest}"
       replace_digest "${file}" "${image}" "${current_digest}"
+      file_changed["${file}"]=true
       changed=true
+      if [[ "${image}" == node:* ]]; then
+        changed_node=true
+      fi
     else
       echo "Current ${file}: ${image} ${pinned_digest}"
     fi
   done
 done
 
+echo "changed_php84=${file_changed[zmsbase/php84/Dockerfile]}"
+echo "changed_php84_local=${file_changed[zmsbase/php84-local/Dockerfile]}"
+echo "changed_php86=${file_changed[zmsbase/php86/Dockerfile]}"
+echo "changed_php86_local=${file_changed[zmsbase/php86-local/Dockerfile]}"
+echo "changed_node=${changed_node}"
 echo "changed=${changed}"

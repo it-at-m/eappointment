@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       php_version:
-        description: PHP line to build. Schedule always builds every line.
+        description: PHP line to build. The schedule builds a line only when its Dockerfile pins changed.
         required: true
         default: all
         type: choice
@@ -32,6 +32,11 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.refresh.outputs.changed }}
+      changed_php84: ${{ steps.refresh.outputs.changed_php84 }}
+      changed_php84_local: ${{ steps.refresh.outputs.changed_php84_local }}
+      changed_php86: ${{ steps.refresh.outputs.changed_php86 }}
+      changed_php86_local: ${{ steps.refresh.outputs.changed_php86_local }}
+      changed_node: ${{ steps.refresh.outputs.changed_node }}
       source_ref: ${{ steps.source.outputs.ref }}
       source_sha: ${{ steps.source.outputs.sha }}
     defaults:
@@ -59,12 +64,33 @@ jobs:
         run: |
           set -euo pipefail
           bash .github/scripts/refresh-zmsbase-upstream-pins.sh | tee "${RUNNER_TEMP}/refresh-zmsbase-upstream-pins.log"
-          changed="$(awk -F= '/^changed=/{value=$2} END{print value}' "${RUNNER_TEMP}/refresh-zmsbase-upstream-pins.log")"
-          if [[ "${changed}" != "true" && "${changed}" != "false" ]]; then
-            echo "Refresh script did not report changed=true or changed=false." >&2
-            exit 1
+          read_flag() {
+            local key="$1"
+            local value
+            value="$(awk -F= -v key="${key}" '$1==key{value=$2} END{print value}' "${RUNNER_TEMP}/refresh-zmsbase-upstream-pins.log")"
+            if [[ "${value}" != "true" && "${value}" != "false" ]]; then
+              echo "Refresh script did not report ${key}=true or ${key}=false." >&2
+              exit 1
+            fi
+            printf '%s\n' "${value}"
+          }
+          changed="$(read_flag changed)"
+          changed_php84="$(read_flag changed_php84)"
+          changed_php84_local="$(read_flag changed_php84_local)"
+          changed_php86="$(read_flag changed_php86)"
+          changed_php86_local="$(read_flag changed_php86_local)"
+          changed_node="$(read_flag changed_node)"
+          {
+            echo "changed=${changed}"
+            echo "changed_php84=${changed_php84}"
+            echo "changed_php84_local=${changed_php84_local}"
+            echo "changed_php86=${changed_php86}"
+            echo "changed_php86_local=${changed_php86_local}"
+            echo "changed_node=${changed_node}"
+          } >> "$GITHUB_OUTPUT"
+          if [[ "${changed}" == "false" && "${GITHUB_EVENT_NAME}" == "schedule" ]]; then
+            echo "Upstream Dockerfile pins are current. Scheduled image builds will be skipped."
           fi
-          echo "changed=${changed}" >> "$GITHUB_OUTPUT"
           git diff -- zmsbase/php84/Dockerfile zmsbase/php84-local/Dockerfile zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile
 
       - name: Package refreshed Dockerfiles
@@ -86,7 +112,7 @@ jobs:
 
   php_v8_4:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && (github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && (needs.refresh-upstream-pins.outputs.changed_php84 == 'true' || needs.refresh-upstream-pins.outputs.changed_node == 'true')) || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')))
     runs-on: ubuntu-latest
     outputs:
       base_digest: ${{ steps.digests.outputs.base }}
@@ -177,7 +203,7 @@ jobs:
 
   php_v8_4_local:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && (github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php84_local == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.4')))
     strategy:
       fail-fast: false
       matrix:
@@ -253,7 +279,7 @@ jobs:
 
   php_v8_6:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && (github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && (needs.refresh-upstream-pins.outputs.changed_php86 == 'true' || needs.refresh-upstream-pins.outputs.changed_node == 'true')) || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')))
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/it-at-m/eappointment/zmsbase
@@ -331,7 +357,7 @@ jobs:
 
   php_v8_6_local:
     needs: refresh-upstream-pins
-    if: needs.refresh-upstream-pins.result == 'success' && (github.event_name == 'schedule' || github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')
+    if: needs.refresh-upstream-pins.result == 'success' && ((github.event_name == 'schedule' && needs.refresh-upstream-pins.outputs.changed_php86_local == 'true') || (github.event_name == 'workflow_dispatch' && (github.event.inputs.php_version == 'all' || github.event.inputs.php_version == '8.6')))
     strategy:
       fail-fast: false
       matrix:
@@ -406,15 +432,19 @@ jobs:
     if: |
       always() &&
       needs.refresh-upstream-pins.result == 'success' &&
+      needs.php_v8_4.result != 'failure' &&
+      needs.php_v8_4.result != 'cancelled' &&
+      needs.php_v8_4_local.result != 'failure' &&
+      needs.php_v8_4_local.result != 'cancelled' &&
+      needs.php_v8_6.result != 'failure' &&
+      needs.php_v8_6.result != 'cancelled' &&
+      needs.php_v8_6_local.result != 'failure' &&
+      needs.php_v8_6_local.result != 'cancelled' &&
       (
-        (needs.php_v8_4.result == 'success' && needs.php_v8_4_local.result == 'success') ||
-        (
-          needs.refresh-upstream-pins.outputs.changed == 'true' &&
-          needs.php_v8_4.result == 'skipped' &&
-          needs.php_v8_4_local.result == 'skipped' &&
-          needs.php_v8_6.result == 'success' &&
-          needs.php_v8_6_local.result == 'success'
-        )
+        needs.php_v8_4.result == 'success' ||
+        needs.php_v8_4_local.result == 'success' ||
+        needs.php_v8_6.result == 'success' ||
+        needs.php_v8_6_local.result == 'success'
       )
     runs-on: ubuntu-latest
     permissions:
@@ -468,7 +498,7 @@ jobs:
         working-directory: .
         run: tar -xf "${RUNNER_TEMP}/zmsbase-upstream-dockerfiles/zmsbase-upstream-dockerfiles.tar" -C "${GITHUB_WORKSPACE}"
 
-      - name: Keep Dockerfile pin updates only for PHP lines that built
+      - name: Keep Dockerfile pin updates only for images that built
         env:
           PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
           PHP_V8_4_LOCAL_RESULT: ${{ needs.php_v8_4_local.result }}
@@ -476,11 +506,17 @@ jobs:
           PHP_V8_6_LOCAL_RESULT: ${{ needs.php_v8_6_local.result }}
         run: |
           set -euo pipefail
-          if [[ "${PHP_V8_4_RESULT}" != "success" || "${PHP_V8_4_LOCAL_RESULT}" != "success" ]]; then
-            git checkout -- zmsbase/php84/Dockerfile zmsbase/php84-local/Dockerfile
+          if [[ "${PHP_V8_4_RESULT}" != "success" ]]; then
+            git checkout -- zmsbase/php84/Dockerfile
           fi
-          if [[ "${PHP_V8_6_RESULT}" != "success" || "${PHP_V8_6_LOCAL_RESULT}" != "success" ]]; then
-            git checkout -- zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile
+          if [[ "${PHP_V8_4_LOCAL_RESULT}" != "success" ]]; then
+            git checkout -- zmsbase/php84-local/Dockerfile
+          fi
+          if [[ "${PHP_V8_6_RESULT}" != "success" ]]; then
+            git checkout -- zmsbase/php86/Dockerfile
+          fi
+          if [[ "${PHP_V8_6_LOCAL_RESULT}" != "success" ]]; then
+            git checkout -- zmsbase/php86-local/Dockerfile
           fi
 
       - name: Keep pending digest pull request changes for files this run did not rebuild
@@ -497,14 +533,9 @@ jobs:
           fi
           git fetch origin "${BRANCH}"
           files=()
-          if [[ "${PHP_V8_4_RESULT}" != "success" || "${PHP_V8_4_LOCAL_RESULT}" != "success" ]]; then
-            files+=(zmsbase/php84/Dockerfile zmsbase/php84-local/Dockerfile)
-          fi
-          if [[ "${PHP_V8_6_RESULT}" != "success" || "${PHP_V8_6_LOCAL_RESULT}" != "success" ]]; then
-            files+=(zmsbase/php86/Dockerfile zmsbase/php86-local/Dockerfile)
-          fi
           if [[ "${PHP_V8_4_RESULT}" != "success" ]]; then
             files+=(
+              zmsbase/php84/Dockerfile
               .resources/Containerfile
               zmsadmin/Dockerfile
               zmsbackend/Dockerfile
@@ -514,9 +545,20 @@ jobs:
               zmsticketprinter/Dockerfile
               zmsclient/docker-compose.yml
               .github/zmsbase-ci.Dockerfile
+            )
+          fi
+          if [[ "${PHP_V8_4_LOCAL_RESULT}" != "success" ]]; then
+            files+=(
+              zmsbase/php84-local/Dockerfile
               .devcontainer/docker-compose.yaml
               .devcontainer/docker-compose.arm64.yaml
             )
+          fi
+          if [[ "${PHP_V8_6_RESULT}" != "success" ]]; then
+            files+=(zmsbase/php86/Dockerfile)
+          fi
+          if [[ "${PHP_V8_6_LOCAL_RESULT}" != "success" ]]; then
+            files+=(zmsbase/php86-local/Dockerfile)
           fi
           if [[ "${#files[@]}" -gt 0 ]]; then
             bash .github/scripts/restore-zmsbase-pending-digests.sh "${BRANCH}" "${files[@]}"
@@ -524,7 +566,7 @@ jobs:
 
       - name: Read pinned PHP version
         id: php
-        if: needs.php_v8_4.result == 'success'
+        if: needs.php_v8_4.result == 'success' || needs.php_v8_4_local.result == 'success'
         run: |
           set -euo pipefail
           php_version="$(bash .github/scripts/update-zmsbase-digests.sh --php-version)"
@@ -533,21 +575,21 @@ jobs:
             exit 1
           fi
           built_version="${{ needs.php_v8_4.outputs.php_version }}"
-          if [[ "${php_version}" != "${built_version}" ]]; then
+          if [[ -n "${built_version}" && "${php_version}" != "${built_version}" ]]; then
             echo "Built PHP ${built_version} does not match PHP_VERSION ${php_version} in .github/scripts/update-zmsbase-digests.sh" >&2
             exit 1
           fi
           echo "version=${php_version}" >> "$GITHUB_OUTPUT"
 
       - name: Download amd64 local image digest
-        if: needs.php_v8_4.result == 'success'
+        if: needs.php_v8_4_local.result == 'success'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: zmsbase-local-digest-amd64
           path: ${{ runner.temp }}/zmsbase-local-digest
 
       - name: Download arm64 local image digest
-        if: needs.php_v8_4.result == 'success'
+        if: needs.php_v8_4_local.result == 'success'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: zmsbase-local-digest-arm64
@@ -555,7 +597,7 @@ jobs:
 
       - name: Record published local image digests
         id: local
-        if: needs.php_v8_4.result == 'success'
+        if: needs.php_v8_4_local.result == 'success'
         run: |
           set -euo pipefail
           amd64_digest="$(tr -d '[:space:]' < "${RUNNER_TEMP}/zmsbase-local-digest/amd64")"
@@ -582,10 +624,14 @@ jobs:
           LOCAL_ARM64_DIGEST: ${{ steps.local.outputs.arm64 }}
           PHP_VERSION: ${{ steps.php.outputs.version }}
           PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
+          PHP_V8_4_LOCAL_RESULT: ${{ needs.php_v8_4_local.result }}
         run: |
           set -euo pipefail
           if [[ "${PHP_V8_4_RESULT}" == "success" ]]; then
-            bash .github/scripts/update-zmsbase-digests.sh "${DEV_DIGEST}" "${BASE_DIGEST}" "${LOCAL_AMD64_DIGEST}" "${LOCAL_ARM64_DIGEST}"
+            bash .github/scripts/update-zmsbase-digests.sh --dev-base "${DEV_DIGEST}" "${BASE_DIGEST}"
+          fi
+          if [[ "${PHP_V8_4_LOCAL_RESULT}" == "success" ]]; then
+            bash .github/scripts/update-zmsbase-digests.sh --local "${LOCAL_AMD64_DIGEST}" "${LOCAL_ARM64_DIGEST}"
           fi
           if git diff --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -604,6 +650,7 @@ jobs:
           LOCAL_ARM64_DIGEST: ${{ steps.local.outputs.arm64 }}
           PHP_VERSION: ${{ steps.php.outputs.version }}
           PHP_V8_4_RESULT: ${{ needs.php_v8_4.result }}
+          PHP_V8_4_LOCAL_RESULT: ${{ needs.php_v8_4_local.result }}
           UPSTREAM_CHANGED: ${{ needs.refresh-upstream-pins.outputs.changed }}
           SOURCE_REF: ${{ needs.refresh-upstream-pins.outputs.source_ref }}
         run: |
@@ -616,12 +663,20 @@ jobs:
             if [[ "${PHP_V8_4_RESULT}" == "success" ]]; then
               echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-dev\` to \`${DEV_DIGEST}\`"
               echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-base\` to \`${BASE_DIGEST}\`"
+            fi
+            if [[ "${PHP_V8_4_LOCAL_RESULT}" == "success" ]]; then
               echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-amd64\` to \`${LOCAL_AMD64_DIGEST}\`"
               echo "- Pin \`ghcr.io/it-at-m/eappointment/zmsbase:${PHP_VERSION}-local-arm64\` to \`${LOCAL_ARM64_DIGEST}\`"
             fi
             echo "- Built from \`${SOURCE_REF}\` in [this workflow run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
             echo
-            echo "The images in this run were built from the refreshed \`zmsbase\` Dockerfiles. Module Dockerfiles, CI jobs, \`zmsclient/docker-compose.yml\`, and the local Compose files use the published 8.4 digests."
+            echo "The images in this run were built from the refreshed \`zmsbase\` Dockerfiles."
+            if [[ "${PHP_V8_4_RESULT}" == "success" ]]; then
+              echo "Module Dockerfiles, CI jobs, and \`zmsclient/docker-compose.yml\` use the published 8.4-dev and 8.4-base digests."
+            fi
+            if [[ "${PHP_V8_4_LOCAL_RESULT}" == "success" ]]; then
+              echo "The local Compose files use the published 8.4-local-amd64 and 8.4-local-arm64 digests."
+            fi
           } > "${RUNNER_TEMP}/zmsbase-digest-pr.md"
 
       - name: Open pull request
