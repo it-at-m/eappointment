@@ -30,6 +30,7 @@ final class CacheBootstrap
 
     public static function create(string $cacheDir, int $ttl): CacheInterface
     {
+        $cacheDir = self::sanitizeDirectory($cacheDir);
         self::validateDirectory($cacheDir);
 
         $psr6 = new FilesystemAdapter(namespace: '', defaultLifetime: $ttl, directory: $cacheDir);
@@ -48,6 +49,8 @@ final class CacheBootstrap
 
     public static function validateDirectory(string $cacheDir): void
     {
+        $cacheDir = self::sanitizeDirectory($cacheDir);
+
         if (!is_dir($cacheDir)) {
             if (!@mkdir($cacheDir, 0750, true) && !is_dir($cacheDir)) {
                 throw new \RuntimeException(sprintf('Cache directory "%s" could not be created', $cacheDir));
@@ -57,6 +60,30 @@ final class CacheBootstrap
         if (!is_writable($cacheDir)) {
             throw new \RuntimeException(sprintf('Cache directory "%s" is not writable', $cacheDir));
         }
+    }
+
+    /**
+     * @psalm-taint-escape file
+     */
+    private static function sanitizeDirectory(string $cacheDir): string
+    {
+        if ($cacheDir === '' || str_contains($cacheDir, "\0") || str_contains($cacheDir, '://')) {
+            throw new \RuntimeException('Cache directory is invalid');
+        }
+
+        if (!str_starts_with($cacheDir, '/')) {
+            throw new \RuntimeException(sprintf('Cache directory "%s" must be an absolute path', $cacheDir));
+        }
+
+        foreach (explode('/', $cacheDir) as $segment) {
+            if ($segment === '..') {
+                throw new \RuntimeException(
+                    sprintf('Cache directory "%s" must not contain parent directory segments', $cacheDir)
+                );
+            }
+        }
+
+        return $cacheDir;
     }
 
     private static function getenvInt(string $name, int $default): int
