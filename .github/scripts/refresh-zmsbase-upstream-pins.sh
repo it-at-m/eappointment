@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 # Refresh digest pins in zmsbase Dockerfiles from the current registry tags.
 # Usage: refresh-zmsbase-upstream-pins.sh
-# Prints changed=true or changed=false as the last line.
+# Prints one changed_<name>=true|false line per Dockerfile, then changed_node and changed.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DIGEST_RE='^sha256:[0-9a-f]{64}$'
 FROM_RE='^FROM[[:space:]]+([^[:space:]@]+)@sha256:[0-9a-f]{64}'
+NODE_PIN_RE='^# node:26-trixie digest: (sha256:[0-9a-f]{64})$'
+NODE_IMAGE='node:26-trixie'
+REMOTE_DOCKERFILES=(
+  zmsbase/php84/Dockerfile
+  zmsbase/php86/Dockerfile
+)
 
 DOCKERFILES=(
   zmsbase/php84/Dockerfile
@@ -118,8 +124,11 @@ replace_digest() {
 }
 
 changed=false
+changed_node=false
+declare -A file_changed=()
 
 for file in "${DOCKERFILES[@]}"; do
+  file_changed["${file}"]=false
   if [[ ! -f "${ROOT}/${file}" ]]; then
     echo "Missing file: ${file}" >&2
     exit 1
@@ -157,11 +166,51 @@ for file in "${DOCKERFILES[@]}"; do
     if [[ "${pinned_digest}" != "${current_digest}" ]]; then
       echo "Updating ${file}: ${image} ${pinned_digest} -> ${current_digest}"
       replace_digest "${file}" "${image}" "${current_digest}"
+      file_changed["${file}"]=true
       changed=true
+      if [[ "${image}" == node:* ]]; then
+        changed_node=true
+      fi
     else
       echo "Current ${file}: ${image} ${pinned_digest}"
     fi
   done
 done
 
+for file in "${REMOTE_DOCKERFILES[@]}"; do
+  node_pin_line=""
+  while IFS= read -r line || [[ -n "${line}" ]]; do
+    if [[ "${line}" =~ ${NODE_PIN_RE} ]]; then
+      node_pin_line="${line}"
+      break
+    fi
+  done < "${ROOT}/${file}"
+  if [[ -z "${node_pin_line}" ]]; then
+    echo "Missing node:26-trixie digest comment in ${file}" >&2
+    exit 1
+  fi
+  pinned_digest="${node_pin_line##*: }"
+  current_digest="$(cached_digest "${NODE_IMAGE}")"
+  if [[ ! "${current_digest}" =~ ${DIGEST_RE} ]]; then
+    echo "Could not refresh ${NODE_IMAGE} in ${file}: ${current_digest}" >&2
+    exit 1
+  fi
+  if [[ "${pinned_digest}" != "${current_digest}" ]]; then
+    echo "Updating ${file}: ${NODE_IMAGE} ${pinned_digest} -> ${current_digest}"
+    tmp="$(mktemp)"
+    sed -E "s|^# node:26-trixie digest: sha256:[0-9a-f]{64}$|# node:26-trixie digest: ${current_digest}|" "${ROOT}/${file}" > "${tmp}"
+    mv "${tmp}" "${ROOT}/${file}"
+    file_changed["${file}"]=true
+    changed=true
+    changed_node=true
+  else
+    echo "Current ${file}: ${NODE_IMAGE} ${pinned_digest}"
+  fi
+done
+
+echo "changed_php84=${file_changed[zmsbase/php84/Dockerfile]}"
+echo "changed_php84_local=${file_changed[zmsbase/php84-local/Dockerfile]}"
+echo "changed_php86=${file_changed[zmsbase/php86/Dockerfile]}"
+echo "changed_php86_local=${file_changed[zmsbase/php86-local/Dockerfile]}"
+echo "changed_node=${changed_node}"
 echo "changed=${changed}"
