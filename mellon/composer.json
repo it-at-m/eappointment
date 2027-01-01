@@ -14,7 +14,7 @@
         }
     },
     "require-dev": {
-        "vimeo/psalm": "7.60.0",
+        "vimeo/psalm": "7.62.0",
         "phpmd/phpmd": "^3.0.0",
         "squizlabs/php_codesniffer": "*",
         "phpunit/phpunit": "^13",
