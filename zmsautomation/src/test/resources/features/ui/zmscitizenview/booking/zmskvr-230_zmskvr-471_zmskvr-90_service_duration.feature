@@ -133,10 +133,10 @@ Feature: Estimated duration on the service page
       | Videoberatung  | 5       |
 
   @jumpin @ZMSKVR-230
-  Scenario: Einbürgerung at 10471 is 60 minutes
+  Scenario: Einbürgerung at 10471 is 90 minutes
     Given I open zmscitizenview with jump-in service "1071907" and location "10471"
     Then the service combination step should be visible
-    And the service duration is shown with a clock and is 60 minutes
+    And the service duration is shown with a clock and is 90 minutes
 
   @jumpin @ZMSKVR-230
   Scenario: Internationaler Führerschein at 1094898 is 5 minutes

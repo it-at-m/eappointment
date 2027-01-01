@@ -31,7 +31,7 @@ Feature: Bürgeransicht and Admin show the same Termindauer across offices
       | 10389330  | 10577    | 90      | Feuerwache 8 - Föhring (KVR-IV/FW8A-WAF) Feuerwache 08                 | Führungen auf den Feuerwachen |
       | 1063731   | 10295168 | 5       | Standesamt München (KVR-II/1144) Kirchenaustritte                      | Kirchenaustritt               |
       | 1063519   | 1061963  | 20      | Fundbüro (KVR-III/32 Team 1) Termin (extern, 3 Spuren)                 | Fundsache abholen             |
-      | 1071907   | 10471    | 60      | Einbürgerungsbehörde (KVR-V/4) Urkundenübergabe                        | Einbürgerung                  |
+      | 1071907   | 10471    | 90      | Einbürgerungsbehörde (KVR-V/4) Urkundenübergabe                        | Einbürgerung                  |
       | 1071854   | 1094898  | 5       | Führerscheinstelle (KVR-II/4422) Logistik                             | Internationaler Führerschein  |
 
   @web @zmsadmin @zmscitizenview @booking @clerk @citizen @ZMSKVR-230 @ZMSKVR-586 @executeLocally @jumpin

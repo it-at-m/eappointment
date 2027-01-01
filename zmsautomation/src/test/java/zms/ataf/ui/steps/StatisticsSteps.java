@@ -287,7 +287,9 @@ public class StatisticsSteps {
     public void iFilterTheCitizenStatisticsAcrossTheLastDecemberToJanuaryBoundary() {
         LocalDate today = BerlinTime.today();
         LocalDate from = LocalDate.of(today.getYear() - 1, 12, 20);
-        LocalDate to = LocalDate.of(today.getYear(), 1, 10);
+        LocalDate januaryEnd = LocalDate.of(today.getYear(), 1, 10);
+        // Kundenstatistik clamps Bis to today, so a future 10 January never becomes the download name.
+        LocalDate to = januaryEnd.isAfter(today) ? today : januaryEnd;
         STATISTICS_PAGE.applyDateRangeFilter(from, to);
     }
 
