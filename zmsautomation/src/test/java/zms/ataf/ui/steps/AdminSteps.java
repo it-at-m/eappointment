@@ -665,6 +665,8 @@ public class AdminSteps {
                 DateTimeFormatter.ofPattern("dd.MM.yyyy"));
         LocalDate day = FixtureHolidays.firstDayWhereCurrentWeekWeekendHoursAreListed(start, end);
         if (!day.equals(start)) {
+            // Save leaves the day view, whose calendar is not the month table.
+            AUTHORITIES_AND_LOCATIONS_PAGE.clickMonthOverviewLink();
             AUTHORITIES_AND_LOCATIONS_PAGE.clickOpeningHoursCalendarDay(day);
         }
     }
