@@ -657,6 +657,18 @@ public class AdminSteps {
         AUTHORITIES_AND_LOCATIONS_PAGE.clickSaveOpeningHoursExpectingEmptyTimeValidation();
     }
 
+    @When("I open a day where the saved weekend opening hours are listed.")
+    public void iOpenADayWhereTheSavedWeekendOpeningHoursAreListed() {
+        LocalDate start = BerlinTime.today();
+        LocalDate end = LocalDate.parse(
+                resolveClosingDate("<sonntag_dieser_woche>"),
+                DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+        LocalDate day = FixtureHolidays.firstDayWhereCurrentWeekWeekendHoursAreListed(start, end);
+        if (!day.equals(start)) {
+            AUTHORITIES_AND_LOCATIONS_PAGE.clickOpeningHoursCalendarDay(day);
+        }
+    }
+
     @When("I open the next opening-hours day that can still be saved.")
     public void iOpenTheNextOpeningHoursDayThatCanStillBeSaved() {
         ensureUpcomingOpeningTimes();

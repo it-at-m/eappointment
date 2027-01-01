@@ -28,4 +28,31 @@ public class FixtureHolidaysTest {
                 FixtureHolidays.firstOpenOnOrAfter(LocalDate.of(2026, 12, 24)),
                 LocalDate.of(2026, 12, 27));
     }
+
+    @Test
+    public void weekendHoursOnAHolidayFridayAreListedOnTheFollowingSaturday() {
+        Assert.assertEquals(
+                FixtureHolidays.firstDayWhereCurrentWeekWeekendHoursAreListed(
+                        LocalDate.of(2027, 1, 1),
+                        LocalDate.of(2027, 1, 3)),
+                LocalDate.of(2027, 1, 2));
+    }
+
+    @Test
+    public void weekendHoursOnBoxingDayStayListedBecauseTheSeriesLastsOneDay() {
+        Assert.assertEquals(
+                FixtureHolidays.firstDayWhereCurrentWeekWeekendHoursAreListed(
+                        LocalDate.of(2026, 12, 26),
+                        LocalDate.of(2026, 12, 27)),
+                LocalDate.of(2026, 12, 26));
+    }
+
+    @Test
+    public void weekendHoursAcrossTheChristmasHolidaysAreListedOnThe27th() {
+        Assert.assertEquals(
+                FixtureHolidays.firstDayWhereCurrentWeekWeekendHoursAreListed(
+                        LocalDate.of(2026, 12, 24),
+                        LocalDate.of(2026, 12, 27)),
+                LocalDate.of(2026, 12, 27));
+    }
 }

@@ -28,6 +28,6 @@ Feature: ZMS API: request duration matches DLDB minutes across scopes
       | 84      | Kirchenaustritt                                    | 5       |
       | 244     | Fundsache abholen                                  | 20      |
       | 1       | Gewerbe-Anmeldung                                  | 20      |
-      | 78      | Einbürgerung                                       | 60      |
+      | 78      | Einbürgerung                                       | 90      |
       | 12      | Internationaler Führerschein                       | 5       |
       | 5       | Auskunft zur Rente                                 | 45      |

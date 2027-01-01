@@ -30,6 +30,7 @@ Feature: A technical admin can see the change history of opening hours
     And I select for appointment desks under "Insgesamt" the count 1.
     And I select for appointment desks under "Internet" the count 1.
     And I click the button "Alle Änderungen aktivieren" in the administration.
+    And I open a day where the saved weekend opening hours are listed.
     And I open the opening hour with the note "<TestData.Anmerkung>" for editing.
     And I open the opening-hours accordion "<TestData.Anmerkung>".
     And I replace the opening-hours note "Geaendert".

@@ -27,4 +27,5 @@ Feature: Opening hours for the current week including Sunday can be created.
 		And I select for appointment desks under "Insgesamt" the count 1.
 		And I select for appointment desks under "Internet" the count 1.
 		And I click the button "Alle Änderungen aktivieren" in the administration.
+		And I open a day where the saved weekend opening hours are listed.
 		Then the active opening hours with the note "<TestData.Anmerkung>" should be deletable.
