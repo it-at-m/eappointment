@@ -9761,7 +9761,7 @@
                     "url": "https:\/\/stadt.muenchen.de\/en\/buergerservice\/terminvereinbarung.html\/#\/services\/1071907\/locations\/10471",
                     "appointment": {
                         "link": "https:\/\/stadt.muenchen.de\/en\/buergerservice\/terminvereinbarung.html\/#\/services\/1071907\/locations\/10471",
-                        "slots": "1",
+                        "slots": "18",
                         "external": false,
                         "allowed": true
                     },
@@ -9769,11 +9769,11 @@
                         "description": null,
                         "link": "https:\/\/stadt.muenchen.de\/en\/buergerservice\/terminvereinbarung.html\/#\/services\/1071907"
                     },
-                    "duration": 60
+                    "duration": 90
                 }
             ],
             "showAlternativeLocations": true,
-            "slotTimeInMinutes": 60,
+            "slotTimeInMinutes": 5,
             "forceSlotTimeUpdate": true
         },
         {

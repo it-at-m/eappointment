@@ -1,6 +1,9 @@
 package zms.ataf.helpers;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -78,6 +81,31 @@ public final class FixtureHolidays {
             cursor = cursor.plusDays(1);
         }
         return cursor;
+    }
+
+    /**
+     * First day in {@code start}..{@code end} on which the day view lists the current-week
+     * weekend series. The form keeps the start weekday and adds Saturday and Sunday.
+     * A series longer than one day is hidden on a V11 holiday, matching
+     * {@code Availability::isOpenedOnDate}.
+     */
+    public static LocalDate firstDayWhereCurrentWeekWeekendHoursAreListed(LocalDate start, LocalDate end) {
+        long durationDays = ChronoUnit.DAYS.between(start, end);
+        EnumSet<DayOfWeek> weekdays = EnumSet.of(start.getDayOfWeek(), DayOfWeek.SUNDAY);
+        if (start.getDayOfWeek() != DayOfWeek.SUNDAY) {
+            weekdays.add(DayOfWeek.SATURDAY);
+        }
+        for (LocalDate day = start; !day.isAfter(end); day = day.plusDays(1)) {
+            if (!weekdays.contains(day.getDayOfWeek())) {
+                continue;
+            }
+            if (durationDays > 1 && CLOSED.contains(day)) {
+                continue;
+            }
+            return day;
+        }
+        throw new IllegalStateException(
+                "No day from " + start + " to " + end + " lists the weekend opening hours.");
     }
 
     /**
