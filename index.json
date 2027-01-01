@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2027-01-01T13:45:31.665Z",
+  "publishedAt": "2027-01-01T15:18:35.258Z",
   "branches": [
     {
       "name": "next",
@@ -594,6 +594,12 @@
       "slug": "test-zms-3507-zmsalt-3541-spontankunden-weiterleiten",
       "runId": "39102201508",
       "runStartedAt": "2026-10-18T05:55:09Z"
+    },
+    {
+      "name": "test-zms-automation-expectations",
+      "slug": "test-zms-automation-expectations",
+      "runId": "53151628393",
+      "runStartedAt": "2027-01-01T14:26:18Z"
     },
     {
       "name": "test-zms-opening-hours-holiday-dialog",
