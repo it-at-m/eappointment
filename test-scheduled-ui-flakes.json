@@ -1,10 +1,10 @@
 {
   "branch": "test-scheduled-ui-flakes",
   "branchSlug": "test-scheduled-ui-flakes",
-  "runId": "53276290580",
-  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276290580",
-  "runStartedAt": "2027-01-02T09:07:39Z",
-  "publishedAt": "2027-01-02T09:16:41.355Z",
+  "runId": "53283060969",
+  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
+  "runStartedAt": "2027-01-02T10:12:49Z",
+  "publishedAt": "2027-01-02T10:22:31.503Z",
   "features": {
     "feature-ui-zmsadmin-slot-calculation-zmskvr-1509-zmskvr-1501-forty-five-minute-slot": {
       "status": "passed",
@@ -45,20 +45,34 @@
     "feature-ui-zmscitizenview-calendar-zmskvr-82-zmskvr-391-several-offices": {
       "status": "passed",
       "shard": "custom",
-      "browser": "edge",
-      "rel": "ui/zmscitizenview/calendar/zmskvr-82_zmskvr-391_several_offices.feature",
-      "runId": "53276290580",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276290580",
-      "runStartedAt": "2027-01-02T09:07:39Z",
+      "browser": "chrome",
       "browsers": {
+        "chrome": {
+          "status": "passed",
+          "shard": "custom",
+          "runId": "53283060969",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
+          "runStartedAt": "2027-01-02T10:12:49Z"
+        },
         "edge": {
           "status": "passed",
           "shard": "custom",
-          "runId": "53276290580",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276290580",
-          "runStartedAt": "2027-01-02T09:07:39Z"
+          "runId": "53283060969",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
+          "runStartedAt": "2027-01-02T10:12:49Z"
+        },
+        "firefox": {
+          "status": "passed",
+          "shard": "custom",
+          "runId": "53283060969",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
+          "runStartedAt": "2027-01-02T10:12:49Z"
         }
-      }
+      },
+      "rel": "ui/zmscitizenview/calendar/zmskvr-82_zmskvr-391_several_offices.feature",
+      "runId": "53283060969",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
+      "runStartedAt": "2027-01-02T10:12:49Z"
     }
   }
 }
