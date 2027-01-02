@@ -1,0 +1,46 @@
+{
+  "branch": "test-scheduled-ui-flakes",
+  "branchSlug": "test-scheduled-ui-flakes",
+  "runId": "53276293162",
+  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276293162",
+  "runStartedAt": "2027-01-02T09:07:41Z",
+  "publishedAt": "2027-01-02T09:16:12.537Z",
+  "features": {
+    "feature-ui-zmsadmin-slot-calculation-zmskvr-1509-zmskvr-1501-forty-five-minute-slot": {
+      "status": "passed",
+      "shard": "custom",
+      "browser": "chrome",
+      "rel": "ui/zmsadmin/slot-calculation/zmskvr-1509_zmskvr-1501_forty_five_minute_slot.feature",
+      "runId": "53276293162",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276293162",
+      "runStartedAt": "2027-01-02T09:07:41Z",
+      "browsers": {
+        "chrome": {
+          "status": "passed",
+          "shard": "custom",
+          "runId": "53276293162",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276293162",
+          "runStartedAt": "2027-01-02T09:07:41Z"
+        }
+      }
+    },
+    "feature-ui-zmscitizenview-slot-calculation-zmskvr-1509-zmskvr-1501-forty-five-minute-slot": {
+      "status": "passed",
+      "shard": "custom",
+      "browser": "chrome",
+      "rel": "ui/zmscitizenview/slot-calculation/zmskvr-1509_zmskvr-1501_forty_five_minute_slot.feature",
+      "runId": "53276293162",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276293162",
+      "runStartedAt": "2027-01-02T09:07:41Z",
+      "browsers": {
+        "chrome": {
+          "status": "passed",
+          "shard": "custom",
+          "runId": "53276293162",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276293162",
+          "runStartedAt": "2027-01-02T09:07:41Z"
+        }
+      }
+    }
+  }
+}

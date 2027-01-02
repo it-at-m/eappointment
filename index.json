@@ -1,5 +1,5 @@
 {
-  "publishedAt": "2027-01-02T08:24:27.197Z",
+  "publishedAt": "2027-01-02T09:16:12.537Z",
   "branches": [
     {
       "name": "next",
@@ -564,6 +564,12 @@
       "slug": "renovate-next-quay.io-keycloak-keycloak-26.x",
       "runId": "36842239847",
       "runStartedAt": "2026-10-01T09:21:53Z"
+    },
+    {
+      "name": "test-scheduled-ui-flakes",
+      "slug": "test-scheduled-ui-flakes",
+      "runId": "53276293162",
+      "runStartedAt": "2027-01-02T09:07:41Z"
     },
     {
       "name": "test-zms-1808-zms-2702-book-button",
