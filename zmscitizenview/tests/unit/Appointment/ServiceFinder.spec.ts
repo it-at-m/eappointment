@@ -181,6 +181,7 @@ describe("ServiceFinder", () => {
               "noItemFoundMessage",
               "itemTitle",
               "modelValue",
+              "sortSearchResults",
             ],
             emits: ["update:modelValue"],
           },
@@ -209,6 +210,16 @@ describe("ServiceFinder", () => {
       await nextTick();
       expect(wrapper.find(".muc-select-stub").exists()).toBe(true);
     });
+
+    it("should enable relevance-based sorting for the service search", async () => {
+      const wrapper = createWrapper(null);
+      await nextTick();
+
+      const select = wrapper.findComponent({ name: "MucSelect" });
+
+      expect(select.exists()).toBe(true);
+      expect(select.props("sortSearchResults")).toBe(true);
+    })
   });
 
   describe("Service Search", () => {

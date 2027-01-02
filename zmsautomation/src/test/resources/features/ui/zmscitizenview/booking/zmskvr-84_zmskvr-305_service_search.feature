@@ -9,7 +9,9 @@ Feature: CitizenView: search for a service
   # A suggestion link opens Leistung with that service at count 1.
   # Reloading returns to the search.
   # Clicking the field, or tabbing to it and pressing Enter, opens the list underneath.
-  # The list is alphabetical, and typing keeps only the services that contain the text.
+  # The list is alphabetical when no search term is entered.
+  # Search results are ranked by relevance and sorted alphabetically within each rank.
+  # The result order is updated whenever the search input changes.
   # A single letter matches more services than the field shows, so Wohnsitzanmeldung is found with Wohnsitz.
   # Choosing a row opens Leistung. No appointment is booked.
 
@@ -33,8 +35,15 @@ Feature: CitizenView: search for a service
     When I type "Wohnsitz" into the service search
     Then the service list only shows services containing "Wohnsitz"
     And the service list includes "Wohnsitzanmeldung" and not "Reisepass"
+    When I type "R" into the service search
+    Then the service list only shows services containing "R"
+    And the service list is ranked by relevance for "R"
+    When I type "Re" into the service search
+    Then the service list only shows services containing "Re"
+    And the service list is ranked by relevance for "Re"
     When I type "Reise" into the service search
     Then the service list only shows services containing "Reise"
+    And the service list is ranked by relevance for "Reise"
     And the service list includes "Reisepass" and not "Personalausweis"
     When I choose "Reisepass" from the service list
     Then the service combination step should be visible

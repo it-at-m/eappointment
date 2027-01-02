@@ -498,6 +498,10 @@ public class CitizenViewPage extends BasePage {
         serviceFinder.assertServiceListAlphabetical();
     }
 
+    public void assertServiceListRankedByRelevance(String query) {
+        serviceFinder.assertServiceListRankedByRelevance(query);
+    }
+
     public void typeIntoServiceSearch(String query) {
         serviceFinder.typeIntoServiceSearch(query);
     }
