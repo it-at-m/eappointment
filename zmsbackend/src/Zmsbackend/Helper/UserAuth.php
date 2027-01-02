@@ -17,13 +17,8 @@ class UserAuth
         $useraccountQuery = new \BO\Zmsbackend\Useraccount\Service\Useraccount();
         $useraccount = $useraccountQuery->readEntity($entity->getId());
         // TODO: Remove the password fields when password authentication is removed in the future
-        $originalPassword = $useraccount->password;
-        $useraccount = $useraccount->withVerifiedHash($entity->password);
-        // Only write if password was actually updated (rehashing needed) for system users
-        if ($useraccount->password !== $originalPassword) {
-            $useraccount = $useraccountQuery->writeUpdatedEntity($useraccount->getId(), $useraccount);
-        }
-        return $useraccount;
+        static::testPasswordMatching($useraccount, $entity->password);
+        return static::persistUpgradedCredential($useraccount, $entity->password);
     }
 
     /**
@@ -31,12 +26,8 @@ class UserAuth
      */
     public static function testPasswordMatching(\BO\Zmsentities\Useraccount $useraccount, string $password): bool
     {
-        // Do you have old, turbo-legacy, non-crypt hashes?
         // TODO: Remove the password fields when password authentication is removed in the future
-        $result = (strpos($useraccount->password, '$') !== 0) ?
-            ($useraccount->password === md5($password)) :
-            password_verify($password, $useraccount->password);
-        if (! $result) {
+        if (! $useraccount->passwordMatches($password)) {
             $exception = new \BO\Zmsbackend\Useraccount\Exception\InvalidCredentials();
             $exception->data['password']['messages'] = [
                 'Der Nutzername und das Passwort passen nicht zusammen'
@@ -44,6 +35,19 @@ class UserAuth
             throw $exception;
         }
         return true;
+    }
+
+    public static function persistUpgradedCredential(
+        \BO\Zmsentities\Useraccount $useraccount,
+        string $password
+    ): \BO\Zmsentities\Useraccount {
+        if (!$useraccount->isPasswordNeedingRehash()) {
+            return $useraccount;
+        }
+        $upgraded = clone $useraccount;
+        $upgraded->upgradeMatchedCredential($password);
+        return (new \BO\Zmsbackend\Useraccount\Service\Useraccount())
+            ->writeUpdatedEntity($upgraded->getId(), $upgraded);
     }
 
 
@@ -69,13 +73,8 @@ class UserAuth
                 throw $exception;
             }
             $useraccount = $useraccountQuery->readEntity($basicAuth['username']);
-            $originalPassword = $useraccount->password;
-            $useraccount = $useraccount->withVerifiedHash($basicAuth['password']);
             static::testPasswordMatching($useraccount, $basicAuth['password']);
-            // Only write if password was actually updated (rehashing needed) for system users
-            if ($useraccount->password !== $originalPassword) {
-                $useraccount = $useraccountQuery->writeUpdatedEntity($useraccount->getId(), $useraccount);
-            }
+            $useraccount = static::persistUpgradedCredential($useraccount, $basicAuth['password']);
         } elseif ($xAuthKey) {
             $useraccount = $useraccountQuery->readEntityByAuthKey($xAuthKey);
         }

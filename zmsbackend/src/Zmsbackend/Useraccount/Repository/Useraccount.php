@@ -52,6 +52,22 @@ class Useraccount extends \BO\Zmsbackend\Query\Base implements \BO\Zmsbackend\Qu
             user.`Name`=?
     ';
 
+    const string QUERY_READ_LEGACY_STORED_CREDENTIALS = '
+        SELECT
+            user.`NutzerID` AS id,
+            user.`Name` AS loginName,
+            user.`Passworthash` AS password
+        FROM ' . self::TABLE . ' user
+        WHERE CHAR_LENGTH(user.`Passworthash`) = 32
+    ';
+
+    const string QUERY_WRITE_WRAPPED_STORED_CREDENTIAL = '
+        UPDATE ' . self::TABLE . '
+        SET `Passworthash` = ?
+        WHERE `NutzerID` = ?
+            AND `Passworthash` = ?
+    ';
+
     const QUERY_WRITE_ASSIGNED_DEPARTMENTS = '
         REPLACE INTO
             ' . self::TABLE_ASSIGNMENT . '

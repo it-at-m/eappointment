@@ -373,4 +373,68 @@ class UseraccountTest extends EntityCommonTests
         $this->assertSame('johndoe', $entity->id);
         $this->assertTrue($entity->testValid());
     }
+
+    public function testPasswordMatchesLegacyAndModernCredentials()
+    {
+        $legacy = new $this->entityclass([
+            'id' => 'testuser',
+            'password' => '128196aca512b2989d1d442455a57629',
+        ]);
+        $this->assertTrue($legacy->passwordMatches('vorschau'));
+        $this->assertFalse($legacy->passwordMatches('wrong-password'));
+
+        $modern = new $this->entityclass([
+            'id' => 'testuser',
+            'password' => password_hash('vorschau', PASSWORD_DEFAULT),
+        ]);
+        $this->assertTrue($modern->passwordMatches('vorschau'));
+        $this->assertFalse($modern->passwordMatches('wrong-password'));
+    }
+
+    public function testPasswordMatchesWrappedLegacyCredential()
+    {
+        $entity = new $this->entityclass([
+            'id' => 'testuser',
+            'password' => '128196aca512b2989d1d442455a57629',
+        ]);
+        $entity->wrapLegacyStoredCredential();
+        $this->assertFalse($entity->isLegacyStoredCredential());
+        $this->assertTrue($entity->isWrappedStoredCredential());
+        $this->assertTrue($entity->passwordMatches('vorschau'));
+        $this->assertFalse($entity->passwordMatches('wrong-password'));
+        $this->assertFalse($entity->passwordMatches('legacy:128196aca512b2989d1d442455a57629'));
+        $this->assertFalse($entity->passwordMatches('128196aca512b2989d1d442455a57629'));
+    }
+
+    public function testWithVerifiedHashUpgradesLegacyAndWrappedCredentials()
+    {
+        $legacy = new $this->entityclass([
+            'id' => 'testuser',
+            'password' => '128196aca512b2989d1d442455a57629',
+        ]);
+        $upgradedLegacy = $legacy->withVerifiedHash('vorschau');
+        $this->assertNotSame($legacy->password, $upgradedLegacy->password);
+        $this->assertTrue(password_verify('vorschau', $upgradedLegacy->password));
+
+        $wrapped = new $this->entityclass([
+            'id' => 'testuser',
+            'password' => '128196aca512b2989d1d442455a57629',
+        ]);
+        $wrapped->wrapLegacyStoredCredential();
+        $wrappedHash = $wrapped->password;
+        $upgradedWrapped = $wrapped->withVerifiedHash('vorschau');
+        $this->assertNotSame($wrappedHash, $upgradedWrapped->password);
+        $this->assertTrue(password_verify('vorschau', $upgradedWrapped->password));
+        $this->assertFalse($upgradedWrapped->passwordMatches('wrong-password'));
+    }
+
+    public function testWithVerifiedHashKeepsCredentialWhenPasswordIsWrong()
+    {
+        $entity = new $this->entityclass([
+            'id' => 'testuser',
+            'password' => '128196aca512b2989d1d442455a57629',
+        ]);
+        $unchanged = $entity->withVerifiedHash('wrong-password');
+        $this->assertSame($entity->password, $unchanged->password);
+    }
 }

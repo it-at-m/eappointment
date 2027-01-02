@@ -46,6 +46,7 @@
         <file name="zmsbackend/bin/importTestData" />
         <file name="zmsbackend/bin/migrate" />
         <file name="zmsbackend/bin/resetApiQuota" />
+        <file name="zmsbackend/bin/rewriteAccountCredentials" />
         <file name="zmsbackend/bin/resetGhostWorkstationCount" />
         <file name="zmsbackend/bin/resetWorkstations" />
         <file name="zmsbackend/bin/queueMailReminder" />

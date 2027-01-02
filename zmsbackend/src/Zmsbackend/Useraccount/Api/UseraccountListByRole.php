@@ -28,6 +28,9 @@ class UseraccountListByRole extends \BO\Zmsbackend\Api\BaseController
         $workstation = (new \BO\Zmsbackend\Helper\User($request, 1))->checkPermissions('useraccount');
 
         $useraccountList = (new \BO\Zmsbackend\Useraccount\Service\Useraccount())->readListRole($roleName, 0, $workstation);
+        foreach ($useraccountList as $useraccount) {
+            $useraccount->withoutStoredCredential();
+        }
 
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
         $message->data = $useraccountList;

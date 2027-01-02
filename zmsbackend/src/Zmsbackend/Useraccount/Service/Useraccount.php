@@ -774,6 +774,53 @@ class Useraccount extends \BO\Zmsbackend\Base
         return $this->readEntity($entity->getId(), $resolveReferences, true);
     }
 
+    /**
+     * @return list<array{id: int|string, loginName: string, password: string}>
+     */
+    public function readLegacyStoredCredentials(): array
+    {
+        $rows = $this->fetchAll(
+            \BO\Zmsbackend\Useraccount\Repository\Useraccount::QUERY_READ_LEGACY_STORED_CREDENTIALS
+        );
+        $legacyRows = [];
+        foreach ($rows as $row) {
+            $entity = new Entity([
+                'id' => $row['loginName'],
+                'password' => $row['password'],
+            ]);
+            if ($entity->isLegacyStoredCredential()) {
+                $legacyRows[] = [
+                    'id' => $row['id'],
+                    'loginName' => $row['loginName'],
+                    'password' => $row['password'],
+                ];
+            }
+        }
+        return $legacyRows;
+    }
+
+    public function writeWrappedStoredCredential(
+        int|string $id,
+        string $loginName,
+        string $currentHash,
+        string $wrappedHash
+    ): bool {
+        $updated = $this->fetchAffected(
+            \BO\Zmsbackend\Useraccount\Repository\Useraccount::QUERY_WRITE_WRAPPED_STORED_CREDENTIAL,
+            [$wrappedHash, $id, $currentHash]
+        );
+        if ($updated < 1) {
+            return false;
+        }
+        $entity = $this->readEntity($loginName, 0, true);
+        if ($entity) {
+            $this->removeCache($entity);
+        } else {
+            $this->removeCache(new Entity(['id' => $loginName]));
+        }
+        return true;
+    }
+
     public function deleteEntity(string $loginName): bool
     {
         // Read entity before deletion to get cache info

@@ -34,6 +34,9 @@ class WorkstationPassword extends \BO\Zmsbackend\Api\BaseController
         \BO\Zmsbackend\Helper\UserAuth::testPasswordMatching($useraccount, $input['password']);
         if (isset($input['changePassword'])) {
             $useraccount->password = $useraccount->getHash(reset($input['changePassword']));
+        } elseif ($useraccount->isPasswordNeedingRehash()) {
+            $useraccount = clone $useraccount;
+            $useraccount->upgradeMatchedCredential($input['password']);
         }
 
         $message = \BO\Zmsbackend\Api\Response\Message::create($request);
