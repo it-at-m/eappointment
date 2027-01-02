@@ -1,5 +1,6 @@
 import BaseView from '../../../lib/baseview'
 import $ from 'jquery'
+import { trackEvent } from '../../../lib/matomo'
 
 window.refreshCounter = null;
 
@@ -76,11 +77,21 @@ class View extends BaseView {
 
     loadParked() {
         this.cleanInstance();
-        const url = `${this.includeUrl}/workstation/process/parked/`
-        return this.loadInto(url).then(() => {
-            this.onNextProcess();
-            this.updateURL();
-        });
+        const url = `${this.includeUrl}/workstation/process/parked/?noredirect=1`;
+
+        return super.loadCall(url, 'GET', null, this.showLoader).then(
+            (response) => {
+                if (response?.parked === true) {
+                    trackEvent('Sachbearbeiterplatz', 'park_appointment');
+                }
+
+                return this.load().then(() => {
+                    this.onNextProcess();
+                    this.updateURL();
+                });
+            },
+            (err) => this.loadErrorCallback(err.source, err.url)
+        );
     }
 
     // if process is called and button "nein, nächster Kunde bitte" is clicked, delete process from workstation and call next

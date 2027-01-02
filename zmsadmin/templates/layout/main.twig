@@ -96,6 +96,28 @@
 
     </div>
     {#<script src="{{ includeUrl }}/_js/vendor.js?version={{ currentVersion() }}"></script>#}
+    {# Matomo Tracking #}
+    {% set trackingPages = {
+        'counter': 'Tresen',
+        'workstation': 'Sachbearbeiterplatz',
+        'overallcalendar': 'Gesamtübersicht'
+    } %}
+
+    {% set routeName = currentRoute().name %}
+
+    {% if getSystemStatus('ZMS_MATOMO_ENABLED') is same as('true')
+        and trackingPages[routeName] is defined
+        and exception is empty %}
+
+        <div id="matomo-tracking"
+            hidden
+            data-url="{{ getSystemStatus('ZMS_MATOMO_URL')|e('html_attr') }}"
+            data-site-id="{{ getSystemStatus('ZMS_MATOMO_SITE_ID')|e('html_attr') }}"
+            data-page="{{ routeName|e('html_attr') }}"
+            data-title="{{ trackingPages[routeName]|e('html_attr') }}">
+        </div>
+
+    {% endif %}
     <script src="{{ includeUrl }}/_js/index.js?version={{ currentVersion() }}"></script>
     {#<script src="{{ includeUrl }}/_js/index.js?2"></script>#}
     {% block javascript %}

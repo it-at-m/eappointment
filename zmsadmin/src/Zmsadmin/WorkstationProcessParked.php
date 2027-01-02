@@ -24,11 +24,15 @@ class WorkstationProcessParked extends BaseController
         $workstation = \App::$http->readGetResult('/workstation/', ['resolveReferences' => 2])->getEntity();
         $validator = $request->getAttribute('validator');
         $noRedirect = $validator->getParameter('noredirect')->isNumber()->getValue();
+        $parked = false;
+
         if ($workstation->process['id']) {
             \App::$http->readDeleteResult('/workstation/process/parked/')->getEntity();
+            $parked = true;
         }
+
         if (1 == $noRedirect) {
-            return $response;
+            return Render::withJson($response, ['parked' => $parked]);
         }
         return Render::redirect(
             'workstationProcessCallButton',
