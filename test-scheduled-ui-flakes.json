@@ -1,10 +1,10 @@
 {
   "branch": "test-scheduled-ui-flakes",
   "branchSlug": "test-scheduled-ui-flakes",
-  "runId": "53284347561",
-  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53284347561",
-  "runStartedAt": "2027-01-02T10:25:02Z",
-  "publishedAt": "2027-01-02T10:33:19.133Z",
+  "runId": "53296275108",
+  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53296275108",
+  "runStartedAt": "2027-01-02T12:18:07Z",
+  "publishedAt": "2027-01-02T12:27:52.155Z",
   "features": {
     "feature-ui-zmsadmin-slot-calculation-zmskvr-1509-zmskvr-1501-forty-five-minute-slot": {
       "status": "passed",
@@ -64,29 +64,29 @@
         "chrome": {
           "status": "passed",
           "shard": "custom",
-          "runId": "53283060969",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
-          "runStartedAt": "2027-01-02T10:12:49Z"
+          "runId": "53296275108",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53296275108",
+          "runStartedAt": "2027-01-02T12:18:07Z"
         },
         "edge": {
           "status": "passed",
           "shard": "custom",
-          "runId": "53283060969",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
-          "runStartedAt": "2027-01-02T10:12:49Z"
+          "runId": "53296275108",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53296275108",
+          "runStartedAt": "2027-01-02T12:18:07Z"
         },
         "firefox": {
           "status": "passed",
           "shard": "custom",
-          "runId": "53283060969",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
-          "runStartedAt": "2027-01-02T10:12:49Z"
+          "runId": "53296275108",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53296275108",
+          "runStartedAt": "2027-01-02T12:18:07Z"
         }
       },
       "rel": "ui/zmscitizenview/calendar/zmskvr-82_zmskvr-391_several_offices.feature",
-      "runId": "53283060969",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
-      "runStartedAt": "2027-01-02T10:12:49Z"
+      "runId": "53296275108",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53296275108",
+      "runStartedAt": "2027-01-02T12:18:07Z"
     }
   }
 }
