@@ -1,11 +1,11 @@
 -- The five-minute migration runs before the hourly import. The live Munich
--- transform publishes 5-minute slots and service counts of duration/5. The
--- bundled fallback still carries the older slot lengths, and the import writes
--- those lengths back onto providers, service counts, and opening hours.
--- calculateSlots then runs on that grid. A 45-minute service left at 1 slot
--- books as 5 minutes.
+-- transform and the bundled fallback now both publish 5-minute slots and
+-- service counts of duration/5. The import still writes provider slot length,
+-- service counts, and opening hours. If any of those come back above 5 minutes,
+-- calculateSlots books on that grid. A 45-minute service left at 1 slot then
+-- shows as 5 minutes.
 --
--- Scale the restored counts and put slot length back to 5 before minutely.
+-- Scale any restored counts and put slot length back to 5 before minutely.
 -- Appointment caps were already scaled before the import, and V001 pins
 -- Einbürgerung, so slotsPerAppointment stays unchanged here.
 -- ZMSKVR-1501 / ZMSKVR-1509 / ZMSKVR-1627
