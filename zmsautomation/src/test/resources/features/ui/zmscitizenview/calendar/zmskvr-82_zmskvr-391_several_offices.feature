@@ -12,7 +12,9 @@ Feature: Several offices on the calendar
   # and that name has no frequency rank, so it follows the ranked offices.
   # A busy day groups times by hour. Each office with a slot in the open hour is a map-pin heading,
   # in that same order. An office with no slot in that hour is skipped.
-  # Früher starts disabled. Später opens the next hour and Früher returns to the first hour.
+  # The map-pin check may open a later hour when Ruppertstraße has no slot in the first hour.
+  # The pager check then returns to the first hour. Früher starts disabled.
+  # Später opens the next hour and Früher returns to the first hour.
   # Clearing the first shown office removes it from the available times.
   # Ausweis-Abholung is bookable at one office, so Ort is a tile. That day is grouped by hour,
   # with no location heading and no Früher or Später.

@@ -26,6 +26,12 @@ public class CitizenViewPageContext extends Context {
     public static final String TITLE = "Terminvereinbarung Bürgeransicht Webcomponent";
     /** Firefox can report the previous document title for a moment after a same-tab jump-in. */
     private static final int TITLE_SETTLE_SECONDS = 15;
+    /**
+     * Firefox has aborted a jump-in at 30s while the Vite page was still loading, then left the
+     * shell half painted. Give that first load longer, and reload if the combination step never appears.
+     */
+    private static final int JUMP_IN_PAGE_LOAD_SECONDS = 90;
+    private static final int JUMP_IN_LOAD_ATTEMPTS = 3;
 
     private WindowType windowType;
     public String lastCitizenViewUrl;
@@ -123,30 +129,58 @@ public class CitizenViewPageContext extends Context {
         String base = hashIdx >= 0 ? citizenViewUrl.substring(0, hashIdx) : citizenViewUrl;
         // A hash change on the open page does not remount the widget, so a second booking
         // stays on the confirmation of the first. A new query loads the jump-in from scratch.
-        String jumpInUrl = appendJumpInQuery(base, exclusiveLocation, false) + route;
+        boolean alreadyOpen = false;
         try {
             String currentUrl = DRIVER.getCurrentUrl();
-            if (currentUrl != null && currentUrl.startsWith(base.split("\\?")[0])) {
-                jumpInUrl = appendJumpInQuery(base, exclusiveLocation, true) + route;
-            }
+            alreadyOpen = currentUrl != null && currentUrl.startsWith(base.split("\\?")[0]);
         } catch (RuntimeException ignored) {
             ScenarioLogManager.getLogger().debug("Jump-in has no current page yet.");
         }
+        String jumpInUrl = appendJumpInQuery(base, exclusiveLocation, alreadyOpen) + route;
+        boolean settled = false;
+        for (int attempt = 1; attempt <= JUMP_IN_LOAD_ATTEMPTS; attempt++) {
+            if (attempt > 1) {
+                jumpInUrl = appendJumpInQuery(base, exclusiveLocation, true) + route;
+                ScenarioLogManager.getLogger().warn(
+                        "Jump-in page stayed half blank, reloading {} (attempt {}/{}).",
+                        jumpInUrl, attempt, JUMP_IN_LOAD_ATTEMPTS);
+            }
+            openJumpIn(jumpInUrl);
+            // Snapshot the title only after the new document's <title> is in place. A stale
+            // title leaves this tab registered under the previous page, and the next
+            // assertion then waits for a second window that never opens.
+            waitForCitizenViewTitle();
+            WindowControls.updateWindowList(DriverUtil.getDriver(), windowType);
+            FrameControls.setCurrentFrame(FrameControls.DEFAULT_CONTENT);
+            // Vue + offices-and-services fetch: wait until error callout or combination UI is present
+            settled = waitJumpInDomSettled();
+            if (settled) {
+                break;
+            }
+        }
+        ScenarioLogManager.getLogger().info("Jump-in loaded: {}", jumpInUrl);
+        rememberAppointmentCredentialsFromLaterResponses();
+        if (!settled) {
+            ScenarioLogManager.getLogger().warn(
+                    "Jump-in DOM still unsettled after {} loads (half-blank risk).", JUMP_IN_LOAD_ATTEMPTS);
+        }
+    }
+
+    private void openJumpIn(String jumpInUrl) {
+        Duration previous = DRIVER.manage().timeouts().getPageLoadTimeout();
+        DRIVER.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(JUMP_IN_PAGE_LOAD_SECONDS));
         try {
             DRIVER.navigate().to(jumpInUrl);
         } catch (TimeoutException e) {
-            ScenarioLogManager.getLogger().warn("Jump-in navigation timed out, continuing.", e);
+            ScenarioLogManager.getLogger().warn("Jump-in navigation timed out, stopping the load.", e);
+            try {
+                ((JavascriptExecutor) DRIVER).executeScript("window.stop();");
+            } catch (RuntimeException ignored) {
+                // The browser may already have aborted the load.
+            }
+        } finally {
+            DRIVER.manage().timeouts().pageLoadTimeout(previous);
         }
-        // Snapshot the title only after the new document's <title> is in place. A stale
-        // title leaves this tab registered under the previous page, and the next
-        // assertion then waits for a second window that never opens.
-        waitForCitizenViewTitle();
-        WindowControls.updateWindowList(DriverUtil.getDriver(), windowType);
-        FrameControls.setCurrentFrame(FrameControls.DEFAULT_CONTENT);
-        ScenarioLogManager.getLogger().info("Jump-in loaded: {}", jumpInUrl);
-        rememberAppointmentCredentialsFromLaterResponses();
-        // Vue + offices-and-services fetch: wait until error callout or combination UI is present
-        waitJumpInDomSettled();
     }
 
     /**
@@ -208,10 +242,21 @@ public class CitizenViewPageContext extends Context {
         }
     }
 
-    /** Poll shadow DOM until invalid jump-in, Weiter, or Service Finder copy appears (max ~25s). */
-    void waitJumpInDomSettled() {
+    /**
+     * Poll visible shadow DOM until invalid jump-in, Weiter, or the service search appears.
+     * A jump-in hides the search block while the preselected service is still loading.
+     * That hidden label must not count as settled, or a half-blank page skips the reload.
+     */
+    boolean waitJumpInDomSettled() {
         String script =
-                "function walk(n){var s='';if(!n)return s;if(n.nodeType===3)return n.nodeValue||'';"
+                "function hidden(n){var el=n&&n.nodeType===1?n:n&&n.parentElement;"
+                        + "while(el){if(el.hidden)return true;"
+                        + "try{var st=getComputedStyle(el);if(st.display==='none'||st.visibility==='hidden')return true;}catch(e){}"
+                        + "if(el.parentElement){el=el.parentElement;continue;}"
+                        + "var root=el.getRootNode&&el.getRootNode();el=(root&&root.host)?root.host:null;}"
+                        + "return false;}"
+                        + "function walk(n){var s='';if(!n||hidden(n))return s;"
+                        + "if(n.nodeType===3)return n.nodeValue||'';"
                         + "if(n.shadowRoot)s+=walk(n.shadowRoot);var c=n.childNodes;if(c)for(var i=0;i<c.length;i++)s+=walk(c[i]);return s;}"
                         + "var t=walk(document.body);"
                         + "return t.indexOf('Diese Ansicht kann nicht geladen werden')>=0||t.indexOf('This view cannot be loaded')>=0"
@@ -222,7 +267,7 @@ public class CitizenViewPageContext extends Context {
             try {
                 Object o = ((org.openqa.selenium.JavascriptExecutor) DRIVER).executeScript(script);
                 if (Boolean.TRUE.equals(o)) {
-                    return;
+                    return true;
                 }
             } catch (Exception e) {
                 ScenarioLogManager.getLogger().debug("waitJumpInDomSettled: {}", e.toString());
@@ -231,10 +276,10 @@ public class CitizenViewPageContext extends Context {
                 Thread.sleep(400L);
             } catch (InterruptedException ie) {
                 Thread.currentThread().interrupt();
-                return;
+                return false;
             }
         }
-        ScenarioLogManager.getLogger().warn("Jump-in DOM still unsettled after 25s (half-blank risk).");
+        return false;
     }
 
     /** A mail link can be the first citizen page. Open it when no window is registered, otherwise switch to the open one. */

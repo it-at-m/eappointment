@@ -1189,6 +1189,8 @@ public final class TimeSlotStep {
     /** Früher is a disabled ghost button. Später is an enabled ghost button. */
     public void assertCalendarGhostPagerStartsAtFirstGroup() {
         context.set();
+        // The map-pin check pages Später when Ruppertstraße has no slot in the first hour.
+        rewindCalendarHourToStart();
         JsonNode buttons = new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
                 .until(d -> {
                     JsonNode node = calendarGhostButtons();
@@ -1200,6 +1202,31 @@ public final class TimeSlotStep {
                 });
         assertGhostButton(buttons.path("earlier"), "Früher", "chevron-left", true);
         assertGhostButton(buttons.path("later"), "Später", "chevron-right", false);
+    }
+
+    /** Click Früher until the open calendar hour is the first group of the day. */
+    private void rewindCalendarHourToStart() {
+        for (int step = 0; step < 16; step++) {
+            JsonNode buttons = calendarGhostButtons();
+            if (!buttons.path("earlier").path("present").asBoolean()
+                    || buttons.path("earlier").path("disabled").asBoolean()) {
+                return;
+            }
+            String current = hourLabelOrEmpty(calendarSnapshot());
+            JsonNode clicked = json.citizenJson(
+                    "(function(){var btn=findButton(document.body,'Früher');if(!btn)return {clicked:false};"
+                            + "if(isDisabled(btn))return {clicked:false,disabled:true};"
+                            + "var inner=btn.shadowRoot&&btn.shadowRoot.querySelector('button');"
+                            + "(inner||btn).click();return {clicked:true};})()");
+            Assert.assertTrue(clicked.path("clicked").asBoolean(), "Could not click Früher: " + clicked);
+            new WebDriverWait(DriverUtil.getDriver(), Duration.ofSeconds(defaultWaitSeconds))
+                    .until(d -> {
+                        String label = hourLabelOrEmpty(calendarSnapshot());
+                        return !label.isEmpty() && !label.equals(current) ? label : null;
+                    });
+            waitUntilAppointmentSlotsReadyQuiet(Math.min(30, slotBookingWaitTimeoutSeconds()));
+        }
+        Assert.fail("Calendar Früher stayed enabled after rewinding to the first hour");
     }
 
     public void moveCalendarHour(boolean later) {
