@@ -258,3 +258,55 @@
         cursor: pointer;
     }
 }
+
+#appointment-datepicker .react-datepicker__day {
+    box-shadow: inset 0 0 0 1px #ccc;
+}
+
+#appointment-datepicker .react-datepicker__day:not([aria-disabled="true"]):hover {
+    outline: 1px solid #000;
+    outline-offset: -1px;
+}
+
+#appointment-datepicker .react-datepicker__day:not(.react-datepicker__day--selected) {
+    &.appointment-day-unavailable {
+        background-color: $color-calendar-disabled;
+
+        &:hover {
+            background-color: #e4e4e4;
+        }
+    }
+
+    &.appointment-day-full {
+        background-color: $color-calendar-destructive-bg;
+        background-image: linear-gradient(
+            to bottom,
+            $color-calendar-destructive-marker 5px,
+            transparent 5px
+        );
+
+        &:hover {
+            background-color: #f4d0cf;
+        }
+    }
+
+    &:is(.appointment-day-unavailable, .appointment-day-full) {
+        color: $color-text-lightest;
+
+        &:is(.react-datepicker__day--keyboard-selected, :focus-visible) {
+            box-shadow: inset 0 0 0 2px currentColor;
+        }
+    }
+}
+
+#appointment-datepicker .react-datepicker__children-container {
+    clear: both;
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
+#appointment-datepicker .appointment-datepicker-status:not(:empty) {
+    padding: 0 0.75em 0.65em;
+    text-align: center;
+}

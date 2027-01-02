@@ -417,6 +417,9 @@ use Slim\Routing\RouteCollectorProxy;
 \App::$slim->map(['GET', 'POST'], '/appointmentForm/', \BO\Zmsadmin\AppointmentForm::class)
     ->setName("appointment_form");
 
+\App::$slim->get('/appointmentForm/available-days/', \BO\Zmsadmin\AppointmentFormAvailableDays::class)
+    ->setName("appointment_form_available_days");
+
 \App::$slim->get('/appointmentForm/processlist/free/', \BO\Zmsadmin\AppointmentFormFreeProcessList::class)
     ->setName("appointment_form_free_processes");
 

@@ -26,7 +26,23 @@ class Datepicker extends React.Component {
             this.datepicker.input.ariaLive = "polite";
 
         document.addEventListener("keydown", this.escHandler, false);
-      }
+    }
+
+    componentDidUpdate(_previousProps, previousState) {
+        if (previousState.datePickerIsOpen === this.state.datePickerIsOpen) {
+            return;
+        }
+
+        if (this.state.datePickerIsOpen) {
+            this.props.onOpen?.(this.state.startDate);
+        } else {
+            this.props.onClose?.();
+        }
+    }
+
+    componentWillUnmount() {
+        document.removeEventListener("keydown", this.escHandler, false);
+    }
 
     escHandler(event) {
         if (event.key === "Escape") {
@@ -96,6 +112,8 @@ class Datepicker extends React.Component {
                     selected={this.state.startDate}
                     onChange={this.handleChange}
                     excludeDates={this.props.excludeDates}
+                    dayClassName={this.props.dayClassName}
+                    onMonthChange={this.props.onMonthChange}
                     minDate={this.props.minDate}
                     maxDate={this.props.maxDate}
                     showYearDropdown={false}
@@ -111,7 +129,9 @@ class Datepicker extends React.Component {
                     previousMonthAriaLabel="vorheriger Monat"
                     nextMonthAriaLabel="nächster Monat"
                     monthAriaLabelPrefix="Monat"
-                />
+                >
+                    {this.props.children}
+                </DatePicker>
                 <a href="#" className="calendar-placement icon" title="Kalender öffnen" aria-label="Kalender öffnen" onClick={this.handleIcon} onKeyDown={this.keyDownHandler}>
                     <i className="far fa-calendar-alt" aria-hidden="true" />
                 </a>

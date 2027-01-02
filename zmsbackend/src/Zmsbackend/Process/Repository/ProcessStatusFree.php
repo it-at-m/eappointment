@@ -18,7 +18,11 @@ class ProcessStatusFree extends \BO\Zmsbackend\Query\Base
             CONCAT(year, "-", month, "-", day, " ", time) AS appointments__0__date,
             slotsRequired AS appointments__0__slotCount,
             scopeID AS scope__id
-        FROM (
+        FROM (' . self::QUERY_AVAILABLE_STARTS . ') AS available
+        INNER JOIN slot_sequence sq ON sq.slotsequence <= available.free
+    ';
+
+    private const string QUERY_AVAILABLE_STARTS = '
             SELECT s.year, s.month, s.day, s.time, s.scopeID,
                 IF(a.multiple_slots_allowed, c.slotsRequired, :forceRequiredSlots) AS slotsRequired,
                 COUNT(DISTINCT h.slotID) AS ancestorCount,
@@ -44,8 +48,27 @@ class ProcessStatusFree extends \BO\Zmsbackend\Query\Base
             ' . \BO\Zmsbackend\Day\Repository\Day::QUERY_ON_APPOINTMENT_INTERVAL . '
             GROUP BY s.slotID
             HAVING ancestorCount >= slotsRequired
-        ) AS available
-        INNER JOIN slot_sequence sq ON sq.slotsequence <= available.free
+        ';
+
+    const string QUERY_SELECT_FREE_DATES = '
+        SELECT year, month, day, MAX(time) AS lastTime
+        FROM (' . self::QUERY_AVAILABLE_STARTS . ') AS available
+        WHERE free > 0
+        GROUP BY year, month, day
+    ';
+
+    const string QUERY_SELECT_SCHEDULED_INTERNAL_DATES = '
+        SELECT s.year, s.month, s.day, MAX(s.time) AS lastTime
+        FROM calendarscope c
+        INNER JOIN slot s ON c.scopeID = s.scopeID %s
+        WHERE s.status IN ("free", "full")
+            AND s.intern > 0
+            AND NOT EXISTS (
+                SELECT 1 FROM closures cc
+                WHERE cc.StandortID = s.scopeID AND cc.year = s.year
+                    AND cc.month = s.month AND cc.day = s.day
+            )
+        GROUP BY s.year, s.month, s.day
     ';
 
     /** Free five-minute steps for clerk bookings that do not fit in a single opening section. */
