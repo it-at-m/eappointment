@@ -103,19 +103,7 @@ class ReportWaitingService
                 ->withMaxByHour($this->hashset)
                 ->withMaxAndAverageFromWaitingTime();
 
-            // Apply extra ReportHelper processing
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waitingtime');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waitingtime_termin');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waytime');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waytime_termin');
-
-            // per-date max/avg for total
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waitingtime_total');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waytime_total');
-
-            // global max/avg for total
-            $exchangeWaiting = ReportHelper::withGlobalMaxAndAverage($exchangeWaiting, 'waitingtime_total');
-            $exchangeWaiting = ReportHelper::withGlobalMaxAndAverage($exchangeWaiting, 'waytime_total');
+            $exchangeWaiting = ReportHelper::withWaitingMaxAndAverages($exchangeWaiting);
 
             return $exchangeWaiting;
         } catch (Exception $exception) {
@@ -209,15 +197,7 @@ class ReportWaitingService
             $exchangeWaiting = $exchangeWaiting->withMaxByHour($this->hashset)
                 ->withMaxAndAverageFromWaitingTime();
 
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waitingtime');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waitingtime_termin');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waytime');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waytime_termin');
-
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waitingtime_total');
-            $exchangeWaiting = ReportHelper::withMaxAndAverage($exchangeWaiting, 'waytime_total');
-            $exchangeWaiting = ReportHelper::withGlobalMaxAndAverage($exchangeWaiting, 'waitingtime_total');
-            $exchangeWaiting = ReportHelper::withGlobalMaxAndAverage($exchangeWaiting, 'waytime_total');
+            $exchangeWaiting = ReportHelper::withWaitingMaxAndAverages($exchangeWaiting);
 
             return $exchangeWaiting;
         }

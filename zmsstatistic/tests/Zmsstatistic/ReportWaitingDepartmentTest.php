@@ -118,7 +118,7 @@ class ReportWaitingDepartmentTest extends Base
             (string) $response->getBody()
         );
         $this->assertStringContainsString('532', (string) $response->getBody());
-        $this->assertStringContainsString('294', (string) $response->getBody());
+        $this->assertStringContainsString('176:24', (string) $response->getBody());
     }
 
     public function testWithDownloadXLSX()
