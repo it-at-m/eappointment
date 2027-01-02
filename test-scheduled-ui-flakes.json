@@ -1,46 +1,74 @@
 {
   "branch": "test-scheduled-ui-flakes",
   "branchSlug": "test-scheduled-ui-flakes",
-  "runId": "53283060969",
-  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283060969",
-  "runStartedAt": "2027-01-02T10:12:49Z",
-  "publishedAt": "2027-01-02T10:22:31.503Z",
+  "runId": "53283063455",
+  "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283063455",
+  "runStartedAt": "2027-01-02T10:12:50Z",
+  "publishedAt": "2027-01-02T10:23:55.134Z",
   "features": {
     "feature-ui-zmsadmin-slot-calculation-zmskvr-1509-zmskvr-1501-forty-five-minute-slot": {
       "status": "passed",
       "shard": "custom",
       "browser": "chrome",
-      "rel": "ui/zmsadmin/slot-calculation/zmskvr-1509_zmskvr-1501_forty_five_minute_slot.feature",
-      "runId": "53276293162",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276293162",
-      "runStartedAt": "2027-01-02T09:07:41Z",
       "browsers": {
         "chrome": {
           "status": "passed",
           "shard": "custom",
-          "runId": "53276293162",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276293162",
-          "runStartedAt": "2027-01-02T09:07:41Z"
+          "runId": "53283063455",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283063455",
+          "runStartedAt": "2027-01-02T10:12:50Z"
+        },
+        "edge": {
+          "status": "passed",
+          "shard": "custom",
+          "runId": "53283063455",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283063455",
+          "runStartedAt": "2027-01-02T10:12:50Z"
+        },
+        "firefox": {
+          "status": "passed",
+          "shard": "custom",
+          "runId": "53283063455",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283063455",
+          "runStartedAt": "2027-01-02T10:12:50Z"
         }
-      }
+      },
+      "rel": "ui/zmsadmin/slot-calculation/zmskvr-1509_zmskvr-1501_forty_five_minute_slot.feature",
+      "runId": "53283063455",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283063455",
+      "runStartedAt": "2027-01-02T10:12:50Z"
     },
     "feature-ui-zmscitizenview-slot-calculation-zmskvr-1509-zmskvr-1501-forty-five-minute-slot": {
-      "status": "passed",
+      "status": "failed",
       "shard": "custom",
       "browser": "chrome",
-      "rel": "ui/zmscitizenview/slot-calculation/zmskvr-1509_zmskvr-1501_forty_five_minute_slot.feature",
-      "runId": "53276293162",
-      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276293162",
-      "runStartedAt": "2027-01-02T09:07:41Z",
       "browsers": {
         "chrome": {
           "status": "passed",
           "shard": "custom",
-          "runId": "53276293162",
-          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53276293162",
-          "runStartedAt": "2027-01-02T09:07:41Z"
+          "runId": "53283063455",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283063455",
+          "runStartedAt": "2027-01-02T10:12:50Z"
+        },
+        "edge": {
+          "status": "passed",
+          "shard": "custom",
+          "runId": "53283063455",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283063455",
+          "runStartedAt": "2027-01-02T10:12:50Z"
+        },
+        "firefox": {
+          "status": "failed",
+          "shard": "custom",
+          "runId": "53283063455",
+          "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283063455",
+          "runStartedAt": "2027-01-02T10:12:50Z"
         }
-      }
+      },
+      "rel": "ui/zmscitizenview/slot-calculation/zmskvr-1509_zmskvr-1501_forty_five_minute_slot.feature",
+      "runId": "53283063455",
+      "runUrl": "https://github.com/it-at-m/eappointment/actions/runs/53283063455",
+      "runStartedAt": "2027-01-02T10:12:50Z"
     },
     "feature-ui-zmscitizenview-calendar-zmskvr-82-zmskvr-391-several-offices": {
       "status": "passed",
