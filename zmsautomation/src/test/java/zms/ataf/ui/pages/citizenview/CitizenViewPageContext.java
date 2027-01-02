@@ -242,10 +242,21 @@ public class CitizenViewPageContext extends Context {
         }
     }
 
-    /** Poll shadow DOM until invalid jump-in, Weiter, or Service Finder copy appears (max ~25s). */
+    /**
+     * Poll visible shadow DOM until invalid jump-in, Weiter, or the service search appears.
+     * A jump-in hides the search block while the preselected service is still loading.
+     * That hidden label must not count as settled, or a half-blank page skips the reload.
+     */
     boolean waitJumpInDomSettled() {
         String script =
-                "function walk(n){var s='';if(!n)return s;if(n.nodeType===3)return n.nodeValue||'';"
+                "function hidden(n){var el=n&&n.nodeType===1?n:n&&n.parentElement;"
+                        + "while(el){if(el.hidden)return true;"
+                        + "try{var st=getComputedStyle(el);if(st.display==='none'||st.visibility==='hidden')return true;}catch(e){}"
+                        + "if(el.parentElement){el=el.parentElement;continue;}"
+                        + "var root=el.getRootNode&&el.getRootNode();el=(root&&root.host)?root.host:null;}"
+                        + "return false;}"
+                        + "function walk(n){var s='';if(!n||hidden(n))return s;"
+                        + "if(n.nodeType===3)return n.nodeValue||'';"
                         + "if(n.shadowRoot)s+=walk(n.shadowRoot);var c=n.childNodes;if(c)for(var i=0;i<c.length;i++)s+=walk(c[i]);return s;}"
                         + "var t=walk(document.body);"
                         + "return t.indexOf('Diese Ansicht kann nicht geladen werden')>=0||t.indexOf('This view cannot be loaded')>=0"
